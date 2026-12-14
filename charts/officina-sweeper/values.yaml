@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+lab:
+  # DNS zone of the lab; the image is pulled from harbor.<dnsZone>/officina-mirror
+  # unless platform.mirror is set.
+  dnsZone: lab.example
+
+platform:
+  # Lab mirror of every locked image (registry and project). Empty: derived
+  # from lab.dnsZone.
+  mirror: ""
+
+image:
+  # Path of the image below the mirror.
+  path: officina-sdv/officina-sweeper
+  # Locked digest of the released image (lock entry officina-sweeper), set by
+  # the deployer. Never a tag.
+  digest: ""
+
+replicas: 1

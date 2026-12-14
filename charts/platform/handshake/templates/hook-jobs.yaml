@@ -1,0 +1,30 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The jobs of this chart run as hooks after a sync, and Argo CD starts a sync
+only when the state it compares differs from the cluster. A hook is not
+part of that state: a job that becomes renderable (the image digest
+arrives after the first sync) or whose inputs change would never run. This
+ConfigMap is part of the compared state and holds the SHA-256 of every hook
+job's manifest, so that either change starts a sync, which runs the
+readiness guard and then the jobs. Nothing reads it.
+*/ -}}
+{{- if include "handshake.released" . }}
+{{- $jobs := list }}
+{{- if .Values.components.storage }}{{ $jobs = append $jobs "storage" }}{{ end }}
+{{- if .Values.components.clients }}{{ $jobs = concat $jobs (list "sso" "harbor" "rgw" "rotate-harbor-admin") }}{{ end }}
+{{- if $jobs }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-hook-jobs
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+data:
+  {{- range $jobs }}
+  officina-handshake-{{ . }}: {{ include (printf "handshake.job.%s" .) $ | sha256sum }}
+  {{- end }}
+{{- end }}
+{{- end }}

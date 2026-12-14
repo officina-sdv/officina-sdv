@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Non-reproducible fixture: writes the build time into the image, so two
+# builds of the same commit give different digests.
+FROM docker.io/library/busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+RUN date -u +%s%N > /built-at

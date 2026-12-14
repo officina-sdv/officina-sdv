@@ -1,0 +1,125 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected result of `plan` for each broken configuration in this directory.
+# The key is the file name without ".yaml". `field` is the dotted path of the
+# offending field, with list indices in brackets (for example
+# servers[1].hostname); `reason` is the text the error must contain; `exit` is
+# the exit status. No error may contain file content.
+cases:
+  missing-lab-name:
+    field: lab.name
+    reason: required field is missing
+    exit: 2
+  bad-lab-name:
+    field: lab.name
+    reason: must be a DNS label
+    exit: 2
+  bad-dns-zone:
+    field: lab.dnsZone
+    reason: must be a DNS zone
+    exit: 2
+  unknown-field:
+    field: colour
+    reason: unknown field
+    exit: 2
+  two-servers:
+    field: servers
+    reason: at least three servers are required
+    exit: 2
+  duplicate-hostname:
+    field: servers[1].hostname
+    reason: hostname is not unique
+    exit: 2
+  duplicate-address:
+    field: servers[1].address
+    reason: address is not unique
+    exit: 2
+  bad-pool:
+    field: servers[0].pool
+    reason: unknown node pool
+    exit: 2
+  inline-pem:
+    field: certificateAuthority.privateKey
+    reason: secret material must be given as a file path
+    exit: 2
+  inline-password:
+    field: access.password
+    reason: secret material must be given as a file path
+    exit: 2
+  secret-path-outside:
+    field: certificateAuthority.privateKey.path
+    reason: secret file must be under /run/secrets/officina/
+    exit: 2
+  branch-revision:
+    field: git.revision
+    reason: must be a commit SHA
+    exit: 2
+  retention-0:
+    field: evidence.retentionDays
+    reason: must be between 1 and 3650
+    exit: 2
+  retention-3651:
+    field: evidence.retentionDays
+    reason: must be between 1 and 3650
+    exit: 2
+  conformance-not-boolean:
+    field: conformance.enabled
+    reason: must be true or false
+    exit: 2
+  secrets-max-age-6:
+    field: secrets.maxAgeDays
+    reason: must be between 7 and 365
+    exit: 2
+  secrets-max-age-366:
+    field: secrets.maxAgeDays
+    reason: must be between 7 and 365
+    exit: 2
+  bad-email:
+    field: administrator.email
+    reason: must be an email address
+    exit: 2
+  long-admin-name:
+    field: administrator.name
+    reason: must be at most 128 characters
+    exit: 2
+  bad-access-user:
+    field: access.user
+    reason: must be a valid user name
+    exit: 2
+  bad-profile:
+    field: profile
+    reason: must be one of small, minimum, reference
+    exit: 2
+  small-without-conformance:
+    field: profile
+    reason: "the small profile is allowed only on test labs; set conformance.enabled: true"
+    exit: 2
+  small-conformance-false:
+    field: profile
+    reason: "the small profile is allowed only on test labs; set conformance.enabled: true"
+    exit: 2
+  existing-cluster-minimum:
+    field: existingCluster
+    reason: "an existing cluster is allowed only with profile: small"
+    exit: 2
+  existing-cluster-with-servers:
+    field: servers
+    reason: must be absent with existingCluster
+    exit: 2
+  existing-cluster-with-access:
+    field: access
+    reason: must be absent with existingCluster
+    exit: 2
+  existing-cluster-two-devices:
+    field: existingCluster.cephDevices
+    reason: at least three devices are required, one per node
+    exit: 2
+  existing-cluster-bad-device:
+    field: existingCluster.cephDevices[1].device
+    reason: must be a loop device /dev/loop<n>
+    exit: 2
+  existing-cluster-kubeconfig-outside:
+    field: existingCluster.kubeconfig.path
+    reason: secret file must be under /run/secrets/officina/
+    exit: 2

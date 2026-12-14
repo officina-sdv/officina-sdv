@@ -1,0 +1,56 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The sso job, the first hook after a sync of the Application handshake
+(PostSync, sync wave 0): realm officina, its roles, groups and clients, the
+break-glass user, the first administrator and the client secrets in the
+secret store. The jobs of the later waves start only when it has succeeded.
+
+The job signs in to the identity provider with the handshake's own client.
+On the first run that client does not exist yet: the job then creates it
+with the temporary administrator the identity provider's operator keeps in
+the Secret keycloak-initial-admin, and deletes that administrator. The Role
+below lets the handshake read that one Secret and nothing else in the
+identity provider's namespace; it is part of the sync, so it exists before
+the job starts.
+*/ -}}
+{{- define "handshake.job.sso" -}}
+{{ include "handshake.clientJob" (dict "root" . "name" "sso" "hook" "PostSync" "wave" 0
+  "args" (list "sso" (printf "--admin-email=%s" .Values.administrator.email) (printf "--admin-name=%s" .Values.administrator.name)
+    "--temp-admin-secret=keycloak/keycloak-initial-admin")) }}
+{{- end -}}
+{{- if .Values.components.clients }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-handshake-temporary-admin
+  namespace: keycloak
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [keycloak-initial-admin]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-handshake-temporary-admin
+  namespace: keycloak
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-handshake-temporary-admin
+subjects:
+  - kind: ServiceAccount
+    name: officina-handshake
+    namespace: officina-handshake
+{{- end }}
+{{- if and .Values.components.clients (include "handshake.released" .) }}
+---
+{{ include "handshake.job.sso" . }}
+{{- end }}

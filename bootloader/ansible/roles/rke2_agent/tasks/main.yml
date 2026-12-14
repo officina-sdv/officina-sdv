@@ -1,0 +1,117 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# RKE2 agent on a server outside the control plane, from the locked
+# artefacts. It joins the cluster through the first server with its pool's
+# label and taint (RKE2 node-label and node-taint, read at registration
+# only; later pool changes are made by the deployer through the Kubernetes
+# API), and pulls the add-on images from the signed copies in the lab
+# registry, whose CA it trusts.
+
+- name: Create the RKE2 directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - {path: /etc/rancher/rke2, mode: "0750"}
+    - {path: /etc/rancher/rke2/config.yaml.d, mode: "0750"}
+    - {path: /var/lib/rancher/rke2/agent/images, mode: "0750"}
+    - {path: /var/lib/officina/artefacts, mode: "0750"}
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Copy the RKE2 artefacts
+  ansible.builtin.copy:
+    src: "{{ officina_artefacts_dir }}/{{ item.file }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0640"
+  loop:
+    - {file: "{{ rke2_agent_tarball }}", dest: "/var/lib/officina/artefacts/{{ rke2_agent_tarball }}"}
+    - {file: "{{ rke2_agent_images_tarball }}", dest: "/var/lib/rancher/rke2/agent/images/{{ rke2_agent_images_tarball }}"}
+  loop_control:
+    label: "{{ item.file }}"
+
+- name: Hash the RKE2 artefacts on the server
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    checksum_algorithm: sha256
+  loop:
+    - "/var/lib/officina/artefacts/{{ rke2_agent_tarball }}"
+    - "/var/lib/rancher/rke2/agent/images/{{ rke2_agent_images_tarball }}"
+  register: rke2_agent_artefacts
+
+- name: Check the RKE2 artefacts against the lock
+  ansible.builtin.assert:
+    that:
+      - rke2_agent_artefacts.results[0].stat.checksum == rke2_agent_sha256
+      - rke2_agent_artefacts.results[1].stat.checksum == rke2_agent_images_sha256
+    fail_msg: an RKE2 artefact does not match its SHA-256 in the component lock
+    quiet: true
+  when: not ansible_check_mode
+
+- name: Install RKE2
+  ansible.builtin.unarchive:
+    src: "/var/lib/officina/artefacts/{{ rke2_agent_tarball }}"
+    dest: /usr/local
+    remote_src: true
+    creates: /usr/local/bin/rke2
+  when: not ansible_check_mode
+
+- name: Read the cluster join token
+  ansible.builtin.slurp:
+    src: /etc/rancher/rke2/officina-token
+  delegate_to: "{{ officina_first_server }}"
+  run_once: true
+  register: rke2_agent_token
+  failed_when: false
+  no_log: true
+
+- name: Install the lab CA certificate for the lab registry
+  ansible.builtin.copy:
+    src: "{{ officina_ca_certificate }}"
+    dest: /etc/rancher/rke2/officina-lab-ca.crt
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart the RKE2 agent
+
+- name: Trust the lab CA for pulls from the lab registry
+  ansible.builtin.template:
+    src: registries.yaml.j2
+    dest: /etc/rancher/rke2/registries.yaml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart the RKE2 agent
+
+- name: Write the RKE2 agent configuration
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/rke2/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart the RKE2 agent
+
+- name: Write the pool of the node for its registration
+  ansible.builtin.template:
+    src: pool.yaml.j2
+    dest: /etc/rancher/rke2/config.yaml.d/50-officina-pool.yaml
+    owner: root
+    group: root
+    mode: "0600"
+    force: false
+
+- name: Start the RKE2 agent
+  ansible.builtin.systemd_service:
+    name: rke2-agent.service
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode

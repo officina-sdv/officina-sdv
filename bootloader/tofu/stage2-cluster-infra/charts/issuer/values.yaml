@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Name of the ClusterIssuer.
+name: officina-lab-ca
+# Secret in cert-manager's namespace with the CA certificate and key, created
+# by the deployer through the Kubernetes API.
+caSecretName: officina-lab-ca

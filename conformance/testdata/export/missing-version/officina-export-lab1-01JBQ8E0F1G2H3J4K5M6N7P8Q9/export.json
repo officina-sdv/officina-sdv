@@ -1,0 +1,44 @@
+{
+  "apiVersion": "evidence.officina-sdv.github.io/v1alpha1",
+  "buckets": [
+    {
+      "bytes": 3279,
+      "name": "officina-evidence",
+      "objectVersions": 3
+    },
+    {
+      "bytes": 1645,
+      "name": "officina-audit",
+      "objectVersions": 1
+    }
+  ],
+  "exportRunId": "01JBQ8E0F1G2H3J4K5M6N7P8Q9",
+  "exportedAt": "2026-10-29T12:00:00Z",
+  "kind": "EvidenceExport",
+  "labName": "lab1",
+  "manifestSha256": "94420dafabfbc785f958ef7f4484b22fde1b617a1e9fd9a213c7e7d56d32d079",
+  "operator": "jdoe",
+  "prefixes": [
+    {
+      "bucket": "officina-evidence",
+      "objectVersions": 1,
+      "prefix": "records/"
+    },
+    {
+      "bucket": "officina-evidence",
+      "objectVersions": 0,
+      "prefix": "conformance/"
+    },
+    {
+      "bucket": "officina-evidence",
+      "objectVersions": 1,
+      "prefix": "smoke/"
+    }
+  ],
+  "signingPublicKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfixture\n-----END PUBLIC KEY-----\n",
+  "verification": {
+    "mismatched": [],
+    "missing": [],
+    "verifiedAt": "2026-10-29T12:05:00Z"
+  }
+}

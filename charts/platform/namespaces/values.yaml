@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Values of the wave-0 namespaces. The root chart passes the lab values and
+# the bootstrap exception list.
+
+lab:
+  # Addresses of the lab servers: the API server and host-network callers.
+  serverAddresses: []
+
+ingress:
+  # Address of the shared gateway (every *.<zone> name resolves to it).
+  address: ""
+
+# The bootstrap exception list (charts/officina-sdv/bootstrap-exceptions.yaml),
+# passed by the root chart; a namespace it does not list is restricted.
+bootstrapExceptions: {}
+
+# Ports of the platform services the namespaces reach.
+ports:
+  # The gateway, for the registry, the secret store and the identity
+  # provider by their lab names.
+  gateway: 443
+  # Kyverno's admission webhooks, called by the API server.
+  kyvernoWebhook: 9443
+  openbao: 8200
+  keycloak: 8443
+  # The port of the S3 store's RGW pods is not listed here: the root
+  # application passes its one declaration as
+  # global.objectStore.gatewayPodPort.

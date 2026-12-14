@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: officina-sdv
+description: >-
+  The root GitOps application of an Officina SDV lab: one Argo CD Application
+  per platform component, ordered in the sync waves namespaces, secrets,
+  databases, identity, tools, clients and API. Argo CD starts a wave only when
+  every Application of the previous wave is healthy.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

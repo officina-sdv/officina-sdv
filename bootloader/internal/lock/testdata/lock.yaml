@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: ceph
+    kind: image
+    version: v20.2.4
+    source: quay.io/ceph/ceph
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: LGPL-2.1-or-later
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/ceph.spdx.json
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  - name: busybox
+    kind: image
+    version: "1.37.0"
+    source: docker.io/library/busybox
+    digest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+    licence: GPL-2.0-only
+    stage: deployer
+    sbom:
+      path: charts/officina-sdv/sbom/busybox.spdx.json
+      sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  - name: openbao
+    kind: image
+    version: 2.7.2
+    source: openbao/openbao
+    digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+    licence: MPL-2.0
+    stage: stage3
+    bootstrapException: true
+    sbom:
+      path: charts/officina-sdv/sbom/openbao.spdx.json
+      sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  - name: cert-manager
+    kind: chart
+    version: v1.21.3
+    source: oci://quay.io/jetstack/charts/cert-manager
+    digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+    licence: Apache-2.0
+    stage: stage2
+    chart:
+      name: cert-manager
+      images: [ceph]
+  - name: go
+    kind: toolchain
+    version: 1.27.3
+    source: https://go.dev/dl/
+    licence: BSD-3-Clause
+    stage: deployer

@@ -1,0 +1,153 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bootstrap exceptions of the lab.
+#
+# signature: the components that run before signed-image admission exists, so
+# their images cannot be signed mirror references. An entry is of one of two
+# kinds, in its own namespace only:
+#   images        repositories; a pod is outside the signature policy when
+#                 every one of its images is of a listed repository
+#   pinnedImages  repository@digest, exactly as the component lock pins the
+#                 image; only that image skips verification (with or without
+#                 a tag before the digest), and every other image of the pod
+#                 is verified. The same image in another namespace is refused.
+# Cilium, CoreDNS, metrics-server, Rook and Ceph are not listed: they run from
+# signed mirror references.
+#
+# podSecurity: the namespaces that cannot enforce the "restricted" profile,
+# with every component whose pods may run outside it, how those pods are
+# recognised, why, and on which nodes. Every other pod in these namespaces
+# must meet "restricted". CoreDNS and metrics-server run under "restricted"
+# in kube-system and are not listed.
+#
+# The root chart reads this file once and passes it to the admission and
+# namespace charts.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: rke2
+    namespace: kube-system
+    images:
+      - docker.io/rancher/hardened-etcd
+      - docker.io/rancher/hardened-kubernetes
+      - docker.io/rancher/rke2-cloud-provider
+      - docker.io/rancher/klipper-helm
+    reason: >-
+      The RKE2 static control-plane pods start before admission exists; the
+      helm-install job of RKE2's runtime classes chart runs before admission
+      and again only when an RKE2 upgrade changes that chart
+  - component: local-path-provisioner
+    namespace: local-path-storage
+    images:
+      - docker.io/rancher/local-path-provisioner
+    reason: >-
+      Installed at stage 2, before the lab registry and admission exist; its
+      helper image is re-pointed to a signed mirror reference and is not listed
+  - component: cert-manager
+    namespace: cert-manager
+    images:
+      - quay.io/jetstack/cert-manager-controller
+      - quay.io/jetstack/cert-manager-webhook
+      - quay.io/jetstack/cert-manager-cainjector
+      - quay.io/jetstack/cert-manager-startupapicheck
+    reason: Installed at stage 2, before the lab registry and admission exist
+  # One image pinned by the digest of the lock (openbao-image), not a
+  # repository: the audit forwarder beside it is a signed mirror reference
+  # and is verified like every other image of the namespace.
+  - component: openbao
+    namespace: openbao
+    pinnedImages:
+      - quay.io/openbao/openbao@sha256:5046911075e137e154ce49ab051502f4ec7cf367d484ae4a4dce665d9b90561f
+    reason: Holds the platform signing key, so it runs before any image can be signed
+  - component: harbor
+    namespace: harbor
+    images:
+      - docker.io/goharbor/harbor-core
+      - docker.io/goharbor/harbor-jobservice
+      - docker.io/goharbor/harbor-portal
+      - docker.io/goharbor/registry-photon
+      - docker.io/goharbor/harbor-registryctl
+      - docker.io/goharbor/harbor-db
+      - docker.io/goharbor/valkey-photon
+      - docker.io/goharbor/trivy-adapter-photon
+    reason: The lab registry itself, which holds the signed mirror of every other image
+podSecurity:
+  - namespace: kube-system
+    level: privileged
+    reason: The container network and the control plane need host network, host paths and kernel access
+    components:
+      - name: cilium
+        pods: {ownerKind: DaemonSet, names: [cilium], match: exact}
+        reason: Host network, BPF and kernel access for the container network
+        placement: {nodes: node-level}
+      - name: cilium-envoy
+        pods: {ownerKind: DaemonSet, names: [cilium-envoy], match: exact}
+        reason: Host network for the data path of the shared Gateway
+        placement: {nodes: node-level}
+      - name: cilium-operator
+        pods: {ownerKind: Deployment, names: [cilium-operator], match: exact}
+        reason: >-
+          Requires hostNetwork because it must run before the container network
+          exists; the three lab servers cannot set a node aside for it without
+          losing high availability of the platform
+        placement: {nodes: shared, successor: platform}
+      - name: rke2-control-plane
+        pods:
+          ownerKind: StaticPod
+          names: [etcd, kube-apiserver, kube-controller-manager, kube-scheduler, cloud-controller-manager]
+          match: exact
+        reason: >-
+          Host network and host paths of the control plane; the three lab
+          servers all hold a control-plane and etcd member, so none can be set
+          aside without losing high availability
+        placement: {nodes: shared, successor: control-plane}
+  - namespace: local-path-storage
+    level: privileged
+    reason: Helper pods create and delete volume directories on the node that holds each volume
+    components:
+      - name: local-path-helper
+        pods: {ownerKind: BarePod, names: [helper-pod-], match: prefix}
+        reason: >-
+          hostPath to create and delete volume directories on the node that
+          holds the volume; every lab server holds platform volumes, so none can
+          be set aside without losing three-way storage replication
+        placement: {nodes: shared, successor: storage}
+  - namespace: rook-ceph
+    level: privileged
+    reason: The Ceph daemons need host paths and the raw officina-ceph partition
+    components:
+      - name: ceph-mon
+        pods: {ownerKind: Deployment, names: [rook-ceph-mon-], match: prefix}
+        reason: >-
+          hostPath for dataDirHostPath; one monitor runs on each of the three
+          lab servers, so none can be set aside without losing three-way
+          storage replication
+        placement: {nodes: shared, successor: storage}
+      - name: ceph-mgr
+        pods: {ownerKind: Deployment, names: [rook-ceph-mgr-], match: prefix}
+        reason: >-
+          hostPath for dataDirHostPath; the three lab servers cannot set a node
+          aside for storage without losing three-way storage replication
+        placement: {nodes: shared, successor: storage}
+      - name: ceph-osd
+        pods: {ownerKind: Deployment, names: [rook-ceph-osd-], match: prefix}
+        reason: >-
+          Privileged access to the raw officina-ceph partition; one OSD runs on
+          each of the three lab servers, so none can be set aside without
+          losing three-way storage replication
+        placement: {nodes: shared, successor: storage}
+      - name: ceph-osd-prepare
+        pods: {ownerKind: Job, names: [rook-ceph-osd-prepare-], match: prefix}
+        reason: >-
+          Privileged access to prepare the raw officina-ceph partition on each
+          of the three lab servers, none of which can be set aside without
+          losing three-way storage replication
+        placement: {nodes: shared, successor: storage}
+      - name: ceph-rgw
+        pods: {ownerKind: Deployment, names: [rook-ceph-rgw-], match: prefix}
+        reason: >-
+          hostPath for dataDirHostPath and the runtime user of Ceph; the three
+          lab servers cannot set a node aside for storage without losing
+          three-way storage replication
+        placement: {nodes: shared, successor: storage}

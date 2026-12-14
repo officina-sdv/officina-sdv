@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected: allowed (signed mirror image by digest).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: signed-hello
+  namespace: officina-smoke
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: hello
+      image: registry.officina.test/officina-mirror/officina-smoke/hello@sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]

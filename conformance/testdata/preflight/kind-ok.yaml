@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Facts of an existing kind cluster, as the deployer reads them through the
+# Kubernetes API: three Ready nodes of the locked minor version, no
+# container network installed, the service range 10.43.0.0/16, kind's
+# default storage removed and the API server's authentication configuration
+# in place.
+nodes:
+  - {name: officina-lab0-control-plane, ready: true, kubeletVersion: v1.36.1}
+  - {name: officina-lab0-worker, ready: true, kubeletVersion: v1.36.1}
+  - {name: officina-lab0-worker2, ready: true, kubeletVersion: v1.36.1}
+daemonSets: []
+storageClasses: []
+namespaces: [default, kube-system, kube-public, kube-node-lease]
+apiServerArgs:
+  - --authentication-config=/etc/kubernetes/officina/authentication-config.yaml
+  - --audit-policy-file=/etc/kubernetes/officina/audit-policy.yaml
+  - --audit-webhook-config-file=/etc/kubernetes/officina/audit-webhook.yaml
+  - --service-cluster-ip-range=10.43.0.0/16

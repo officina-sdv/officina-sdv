@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Wipes the officina-ceph partition: its file system and Ceph signatures are
+# zapped and its first 100 MiB are zeroed, so that it is again a raw,
+# unformatted partition. The partition table is not changed.
+
+- name: Find the officina-ceph partition
+  ansible.builtin.command: blkid -o device -t PARTLABEL=officina-ceph
+  register: ceph_partition_reset_device
+  changed_when: false
+  failed_when: ceph_partition_reset_device.stdout_lines | length != 1
+
+- name: Zap the signatures of the officina-ceph partition
+  ansible.builtin.command: wipefs --all {{ ceph_partition_reset_device.stdout_lines[0] }}
+  register: ceph_partition_reset_wipefs
+  changed_when: ceph_partition_reset_wipefs.stdout | length > 0
+
+- name: Zero the start of the officina-ceph partition
+  ansible.builtin.command: >-
+    dd if=/dev/zero of={{ ceph_partition_reset_device.stdout_lines[0] }}
+    bs=1M count={{ ceph_partition_reset_zero_mib }} oflag=direct,dsync status=none
+  changed_when: true

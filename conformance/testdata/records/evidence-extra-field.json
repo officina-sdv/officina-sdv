@@ -1,0 +1,109 @@
+{
+  "apiVersion": "evidence.officina-sdv.github.io/v1alpha1",
+  "evidenceId": "unexpected",
+  "header": {
+    "configHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "deployerDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "deployerImage": "ghcr.io/officina-sdv/officina-bootloader",
+    "endedAt": "2026-10-29T11:10:00Z",
+    "gitRevision": "0123456789abcdef0123456789abcdef01234567",
+    "labName": "lab1",
+    "profile": "minimum",
+    "target": "servers",
+    "operator": {
+      "declaredName": "jdoe",
+      "osUser": "officina",
+      "username": "jdoe",
+      "verified": false
+    },
+    "signingKeyFingerprint": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "signingPublicKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfixturefixturefixturefixturefixturefixturefixturefixturefixtureAA==\n-----END PUBLIC KEY-----\n",
+    "startedAt": "2026-10-29T08:00:00Z",
+    "uploadedLate": false
+  },
+  "kind": "InstallEvidenceRecord",
+  "manifest": {
+    "components": [
+      {
+        "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "kind": "chart",
+        "licence": "Apache-2.0",
+        "name": "cert-manager",
+        "version": "1.21.3"
+      },
+      {
+        "bootstrapException": false,
+        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "kind": "image",
+        "name": "officina-bootloader",
+        "signed": true,
+        "version": "0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    "deviations": [],
+    "running": [
+      {
+        "container": "cert-manager-controller",
+        "image": "harbor.lab1.example.org/officina-mirror/jetstack/cert-manager-controller@sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "imageID": "harbor.lab1.example.org/officina-mirror/jetstack/cert-manager-controller@sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "namespace": "cert-manager",
+        "pod": "cert-manager-6b8f9c7d5-abcde"
+      }
+    ]
+  },
+  "outcome": {
+    "exitCode": 0,
+    "result": "completed",
+    "stageReached": 5
+  },
+  "recordId": "01JBQ5X3Z9K8M2N4P6R7T0V1W2",
+  "smoke": {
+    "checks": [
+      {
+        "details": {
+          "clusterAdminSubjects": [],
+          "helmControllerDisabled": true
+        },
+        "endedAt": "2026-10-29T11:00:05Z",
+        "name": "smoke.cluster",
+        "observations": [],
+        "startedAt": "2026-10-29T11:00:00Z",
+        "suite": "smoke",
+        "verdict": "pass"
+      },
+      {
+        "endedAt": "2026-10-29T11:00:20Z",
+        "name": "smoke.evidence-worm",
+        "startedAt": "2026-10-29T11:00:05Z",
+        "suite": "smoke",
+        "verdict": "pass"
+      }
+    ],
+    "verdict": "pass"
+  },
+  "timings": {
+    "firstPlanAt": "2026-10-29T07:30:00Z",
+    "hardware": [
+      {
+        "cpuCores": 16,
+        "dataDiskBytes": 322122547200,
+        "hostname": "node1",
+        "memoryBytes": 68719476736,
+        "os": "Ubuntu 24.04"
+      }
+    ],
+    "installDurationSeconds": 13800,
+    "stages": [
+      {
+        "endedAt": "2026-10-29T08:05:00Z",
+        "name": "stage0",
+        "startedAt": "2026-10-29T08:00:00Z"
+      },
+      {
+        "endedAt": "2026-10-29T11:10:00Z",
+        "name": "stage5",
+        "startedAt": "2026-10-29T11:00:00Z"
+      }
+    ]
+  }
+}

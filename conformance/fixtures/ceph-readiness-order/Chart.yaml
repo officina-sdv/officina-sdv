@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: ceph-readiness-order
+version: 0.1.0
+# Test fixture only; it is not included in the platform root chart.
+description: Isolated Argo ordering check with a fresh read-only Ceph guard

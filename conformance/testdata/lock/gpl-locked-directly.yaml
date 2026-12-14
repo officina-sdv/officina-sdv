@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A GPL component locked directly. The class entry distribution-packages never
+# covers it; without a component entry of its own it fails.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: gpl-helper
+    kind: binary
+    version: 1.4.0
+    source: https://download.example.org/gpl-helper-1.4.0-linux-amd64.tar.gz
+    digest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+    licence: GPL-2.0-only
+    stage: deployer

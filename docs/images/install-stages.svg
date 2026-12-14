@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The Officina SDV Authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="230" viewBox="0 0 980 230" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <title>Officina SDV installation stages</title>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#33557a"/>
+    </marker>
+  </defs>
+  <rect width="980" height="230" fill="#ffffff"/>
+  <g stroke="#33557a" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="120" y1="80" x2="140" y2="80"/>
+    <line x1="260" y1="80" x2="280" y2="80"/>
+    <line x1="400" y1="80" x2="420" y2="80"/>
+    <line x1="540" y1="80" x2="560" y2="80"/>
+    <line x1="680" y1="80" x2="700" y2="80"/>
+    <line x1="820" y1="80" x2="840" y2="80"/>
+  </g>
+  <rect x="10" y="40" width="110" height="80" rx="8" fill="#fff4e0" stroke="#a66b00"/>
+  <text x="65" y="72" text-anchor="middle" font-weight="bold">plan</text>
+  <text x="65" y="92" text-anchor="middle">checks, lists</text>
+  <text x="65" y="108" text-anchor="middle">every change</text>
+  <rect x="140" y="40" width="120" height="80" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="200" y="64" text-anchor="middle" font-weight="bold">stage 1</text>
+  <text x="200" y="84" text-anchor="middle">OS settings,</text>
+  <text x="200" y="100" text-anchor="middle">RKE2, add-ons,</text>
+  <text x="200" y="116" text-anchor="middle">unseal key</text>
+  <rect x="280" y="40" width="120" height="80" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="340" y="64" text-anchor="middle" font-weight="bold">stage 2</text>
+  <text x="340" y="84" text-anchor="middle">local volumes,</text>
+  <text x="340" y="100" text-anchor="middle">cert-manager,</text>
+  <text x="340" y="116" text-anchor="middle">gateway</text>
+  <rect x="420" y="40" width="120" height="80" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="480" y="64" text-anchor="middle" font-weight="bold">stage 3</text>
+  <text x="480" y="84" text-anchor="middle">Harbor, OpenBao,</text>
+  <text x="480" y="100" text-anchor="middle">signed mirror,</text>
+  <text x="480" y="116" text-anchor="middle">Argo CD</text>
+  <rect x="560" y="40" width="120" height="80" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="620" y="64" text-anchor="middle" font-weight="bold">stage 4</text>
+  <text x="620" y="84" text-anchor="middle">GitOps installs</text>
+  <text x="620" y="100" text-anchor="middle">the platform;</text>
+  <text x="620" y="116" text-anchor="middle">all healthy</text>
+  <rect x="700" y="40" width="120" height="80" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="760" y="64" text-anchor="middle" font-weight="bold">stage 5</text>
+  <text x="760" y="84" text-anchor="middle">16 smoke</text>
+  <text x="760" y="100" text-anchor="middle">checks</text>
+  <rect x="840" y="40" width="130" height="80" rx="8" fill="#f3e5f5" stroke="#6a1b9a"/>
+  <text x="905" y="64" text-anchor="middle" font-weight="bold">evidence</text>
+  <text x="905" y="84" text-anchor="middle">installation</text>
+  <text x="905" y="100" text-anchor="middle">record, write-once</text>
+  <text x="905" y="116" text-anchor="middle">in officina-evidence</text>
+  <text x="490" y="170" text-anchor="middle">The first installation hands over the unseal-key shares (stage 1), the recovery shares (stage 3)</text>
+  <text x="490" y="190" text-anchor="middle">and the first administrator's one-time password (stage 4) in the hand-over file on your machine.</text>
+</svg>

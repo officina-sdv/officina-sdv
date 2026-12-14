@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Read-only probe of OpenBao's static unseal key on every lab server: the
+# presence and SHA-256 of the key file, never its content. The deployer runs
+# it before stage 1 to decide which key to place.
+
+- name: Unseal key state
+  hosts: servers
+  become: true
+  gather_facts: false
+  vars:
+    openbao_unseal_key_path: /var/lib/officina/openbao-unseal/unseal.key
+  tasks:
+    - name: Probe the unseal key file
+      ansible.builtin.stat:
+        path: "{{ openbao_unseal_key_path }}"
+        get_checksum: true
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false

@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rules of Argo CD's application controller (ClusterRole
+# officina-argocd-controller) that only a test lab needs: the kinds that the
+# GitOps charts render with conformance.enabled true and not without it.
+# Stage 3 adds them to the rules of argocd-clusterrole.yaml only when the lab
+# configuration enables conformance; ci.charts derives them from the
+# rendering with conformance enabled and refuses any of them in the base
+# file.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-argocd-controller
+rules:
+  - apiGroups: [cert-manager.io]
+    resources: [clusterissuers]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [referencegrants]
+    verbs: [get, list, watch, create, update, patch, delete]

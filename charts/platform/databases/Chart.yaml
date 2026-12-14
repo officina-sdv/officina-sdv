@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: databases
+description: >-
+  Databases of the lab (GitOps wave 2): the CloudNativePG operator in
+  cnpg-system and the PostgreSQL cluster of the identity provider in keycloak,
+  with its two alternating login roles; this chart owns both namespaces, their
+  Pod Security labels and every NetworkPolicy of keycloak.
+type: application
+version: 0.1.0
+appVersion: "1.30.1"
+dependencies:
+  # The locked chart, committed in charts/ (placed by `make chart-deps`).
+  - name: cloudnative-pg
+    version: 0.29.1
+    repository: https://cloudnative-pg.github.io/charts

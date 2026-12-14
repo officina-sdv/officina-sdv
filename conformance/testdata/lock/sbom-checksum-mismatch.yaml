@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# An image entry whose SBOM does not match the recorded checksum.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: example-app
+    kind: image
+    version: 1.0.0
+    source: quay.io/example/app
+    digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/example-app.spdx.json
+      sha256: "0000000000000000000000000000000000000000000000000000000000000000"

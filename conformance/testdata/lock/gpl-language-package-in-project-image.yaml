@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A project image (built by the project, builtFrom set) whose SBOM lists the GPL
+# language package that approvals/language-package-approved.yaml approves for an
+# unmodified upstream image of the same name: a package approval never covers a
+# project-built image.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: debian-13-slim
+    kind: image
+    version: "13.1"
+    source: docker.io/library/debian
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: MIT
+    stage: deployer
+    sbom:
+      path: charts/officina-sdv/sbom/debian-13-slim.spdx.json
+      sha256: 13c1662a1fabc8829924e3d565b195fa183d28d6951554b064092b05de1c5d54
+  - name: example-py
+    kind: image
+    version: 1.0.0
+    source: ghcr.io/officina-sdv/example-py
+    digest: sha256:7777777777777777777777777777777777777777777777777777777777777777
+    licence: Apache-2.0
+    stage: gitops
+    builtFrom: 0123456789abcdef0123456789abcdef01234567
+    baseImage: debian-13-slim
+    sbom:
+      path: charts/officina-sdv/sbom/example-py.spdx.json
+      sha256: 0708cab64e1a0f4e6224d0772e0f38ec740b1731f508c684bae922eb78295de8

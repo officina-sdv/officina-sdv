@@ -1,0 +1,1 @@
+{"apiVersion":"ceph.rook.io/v1","kind":"CephObjectStore","metadata":{"generation":1,"name":"officina","namespace":"rook-ceph","resourceVersion":"11","uid":"store-one"},"status":{"observedGeneration":1,"phase":"Ready"}}

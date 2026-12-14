@@ -1,0 +1,174 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. Copyright The Officina SDV Authors.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://officina-sdv.github.io/schemas/bootloader/v1alpha1/lab-config.json",
+  "title": "LabConfig",
+  "description": "Input of officina-bootloader. Holds no secrets: secret material is named only by path (SecretFileRef). Validation beyond this schema (file existence, CA key match, DNS, hardware, clock) is done by `plan` preflight.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "lab", "ingress", "certificateAuthority", "administrator"],
+  "allOf": [
+    {
+      "if": {"required": ["poc"], "properties": {"poc": {"required": ["cephAuthWarningReadiness"], "properties": {"cephAuthWarningReadiness": {"required": ["enabled"], "properties": {"enabled": {"const": true}}}}}}},
+      "then": {"required": ["profile", "existingCluster", "conformance"], "properties": {"profile": {"const": "small"}, "conformance": {"required": ["enabled"], "properties": {"enabled": {"const": true}}}}}
+    },
+    {
+      "if": { "required": ["profile"], "properties": { "profile": { "const": "small" } } },
+      "then": {
+        "required": ["conformance"],
+        "properties": { "conformance": { "required": ["enabled"], "properties": { "enabled": { "const": true } } } }
+      }
+    },
+    {
+      "if": { "required": ["existingCluster"] },
+      "then": {
+        "required": ["profile"],
+        "properties": { "profile": { "const": "small" } },
+        "not": { "anyOf": [{ "required": ["servers"] }, { "required": ["access"] }] }
+      },
+      "else": { "required": ["servers", "access"] }
+    }
+  ],
+  "properties": {
+    "apiVersion": { "const": "bootloader.officina-sdv.github.io/v1alpha1" },
+    "kind": { "const": "LabConfig" },
+    "lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "dnsZone"],
+      "properties": {
+        "name": { "$ref": "#/$defs/dnsLabel" },
+        "dnsZone": { "type": "string", "pattern": "^(?=.{1,253}$)([a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$" }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address"],
+      "properties": {
+        "address": { "type": "string", "anyOf": [{ "format": "ipv4" }, { "format": "ipv6" }] }
+      }
+    },
+    "servers": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hostname", "address"],
+        "properties": {
+          "hostname": { "$ref": "#/$defs/dnsLabel" },
+          "address": { "type": "string", "anyOf": [{ "format": "ipv4" }, { "format": "ipv6" }] },
+          "pool": { "$ref": "#/$defs/pool", "default": "platform" },
+          "controlPlane": { "type": "boolean" }
+        }
+      }
+    },
+    "certificateAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["certificate", "privateKey"],
+      "properties": {
+        "certificate": { "$ref": "#/$defs/path", "description": "PEM intermediate CA certificate, optionally followed by its chain up to the root." },
+        "privateKey": { "$ref": "#/$defs/secretFileRef" }
+      }
+    },
+    "administrator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["email"],
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user", "sshPrivateKey", "knownHosts"],
+      "properties": {
+        "user": { "type": "string", "pattern": "^[a-z_][a-z0-9_-]{0,31}$" },
+        "sshPrivateKey": { "$ref": "#/$defs/secretFileRef" },
+        "knownHosts": { "$ref": "#/$defs/path" }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "format": "uri", "default": "https://github.com/officina-sdv/officina-sdv.git" },
+        "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Commit SHA only; branch and tag names are refused. Default: the commit the deployer image was built from, which is always a pinning commit (see the image pinning scheme in the documentation of components.lock.yaml)." }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "retentionDays": { "type": "integer", "minimum": 1, "maximum": 3650, "default": 1095 }
+      }
+    },
+    "secrets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxAgeDays": { "type": "integer", "minimum": 7, "maximum": 365, "default": 30, "description": "Maximum age of every generated secret that the platform can rotate. The scheduled rotation renews a secret before it reaches this age; apply renews only secrets already older than it." }
+      }
+    },
+    "poc": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"cephAuthWarningReadiness": {
+        "type": "object", "additionalProperties": false,
+        "properties": {"enabled": {"type": "boolean", "default": false, "description": "Isolated small existing-cluster test lab only: permit exactly the two insecure-key warnings with fresh identity-bound storage observations. Keeps warnings visible and all data-health checks strict."}}
+      }}
+    },
+    "conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": false, "description": "True only on test labs. Adds what the conformance scenarios need and no product function uses: the officina-conformance namespace and its identity, the secret-store role officina-smoke, the gateway listener for conf-renewal.<dnsZone> and the matching rights of the GitOps controller. False installs none of them." },
+        "handshakeImage": { "type": "string", "pattern": "^[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9._-]+)+@sha256:[0-9a-f]{64}$", "description": "Test labs only (requires conformance.enabled: true): a test-only officina-handshake image by digest, used while the component lock pins no released image. It is mirrored, scanned and signed like a locked image. Refused when the lock pins a released image." }
+      }
+    },
+    "profile": {
+      "enum": ["small", "minimum", "reference"],
+      "default": "minimum",
+      "description": "Lab profile: a value set of server minimums, component replicas and resources, and check applicability. minimum: the lab profile for evaluation on modest hardware. reference: the reference hardware and its thresholds. small: test labs only (requires conformance.enabled: true), three small virtual servers on one workstation or an existing local cluster; not supported for work labs. Fixed at the first install."
+    },
+    "existingCluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kubeconfig", "cephDevices"],
+      "description": "Test labs only (requires profile: small): install the platform stages onto an existing local cluster created with kind instead of servers. servers and access must then be absent.",
+      "properties": {
+        "kubeconfig": { "$ref": "#/$defs/secretFileRef", "description": "The cluster's administrator credential, used only to obtain the deployer's short-lived client certificate." },
+        "cephDevices": {
+          "type": "array",
+          "minItems": 3,
+          "description": "One loop device per node for its object-store daemon.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["node", "device"],
+            "properties": {
+              "node": { "$ref": "#/$defs/dnsLabel" },
+              "device": { "type": "string", "pattern": "^/dev/loop[0-9]+$" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "dnsLabel": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$" },
+    "path": { "type": "string", "pattern": "^/" },
+    "secretFileRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/run/secrets/officina/[^/]+$" }
+      }
+    },
+    "pool": { "enum": ["platform", "storage", "build", "rbe", "vecu", "sim", "rt-hil", "ai"] }
+  }
+}

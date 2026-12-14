@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# One AppProject: sources only from the platform repository, destinations
+# only the platform namespaces of this cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: officina-sdv
+  namespace: {{ .Release.Namespace }}
+spec:
+  description: Officina SDV platform
+  sourceRepos:
+    - {{ .Values.git.url | quote }}
+  destinations:
+    {{- range .Values.destinations }}
+    - server: https://kubernetes.default.svc
+      namespace: {{ . | quote }}
+    {{- end }}
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+# Exactly one root Application, at the configured revision.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: officina-sdv
+  namespace: {{ .Release.Namespace }}
+  labels:
+    officina-sdv.github.io/installed-by: officina-bootloader
+    officina-sdv.github.io/stage: stage3
+    officina-sdv.github.io/component: officina-sdv
+spec:
+  project: officina-sdv
+  source:
+    repoURL: {{ .Values.git.url | quote }}
+    targetRevision: {{ .Values.git.revision | quote }}
+    path: charts/officina-sdv
+    helm:
+      valuesObject:
+        {{- toYaml .Values.rootValues | nindent 8 }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Release.Namespace }}
+  # Argo CD's application controller adds these two finalizers to an
+  # Application whose chart has a pre-delete hook (admission: Kyverno's
+  # webhook clean-up) and removes them when it has none. They are the
+  # controller's, not this chart's: the root Application neither reports them
+  # as a difference nor removes them when it syncs. Nothing else of a child
+  # Application is ignored.
+  ignoreDifferences:
+    - group: argoproj.io
+      kind: Application
+      jqPathExpressions:
+        - '.metadata.finalizers[]? | select(. == "pre-delete-finalizer.argocd.argoproj.io" or . == "pre-delete-finalizer.argocd.argoproj.io/cleanup")'
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true

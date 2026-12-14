@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: a pinned image named by tag instead of by digest.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: openbao
+    namespace: openbao
+    pinnedImages:
+      - quay.io/openbao/openbao:2.7.2
+    reason: Holds the signing key, so it runs before any image can be signed
+podSecurity: []

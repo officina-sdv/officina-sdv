@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The curl pipeline of the page is not registered: fails.
+commands:
+  - command: sha256sum -c MANIFEST.sha256
+    page: docs/guide.md
+    check: conf.destroy-guard
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false

@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The ingress address, given only to the gateway's Service and announced on
+# the lab network over L2.
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: officina-ingress
+spec:
+  blocks:
+    - cidr: {{ printf "%s/32" .Values.ingressAddress }}
+  serviceSelector:
+    matchLabels:
+      io.cilium.gateway/owning-gateway: {{ .Values.gatewayName }}
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: officina-ingress
+spec:
+  loadBalancerIPs: true
+  externalIPs: false
+  serviceSelector:
+    matchLabels:
+      io.cilium.gateway/owning-gateway: {{ .Values.gatewayName }}

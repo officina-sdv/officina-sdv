@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Stage 1: operating-system baseline and RKE2 on every lab server. The
+# deployer runs this playbook in check mode for plan (nothing changes on a
+# server), and for apply first on the first server, then on the other
+# control-plane servers, then on the agents (servers outside the control
+# plane). The cluster add-ons are applied by the deployer itself.
+
+- name: Operating system and cluster
+  hosts: servers
+  become: true
+  gather_facts: false
+  vars: &officina_vars
+    officina_repo_dir: "{{ playbook_dir }}/../.."
+    officina_artefacts_dir: "{{ officina_repo_dir }}/artefacts"
+    officina_lock: "{{ lookup('ansible.builtin.file', officina_repo_dir ~ '/charts/officina-sdv/components.lock.yaml') | from_yaml }}"
+    officina_root_values: "{{ lookup('ansible.builtin.file', officina_repo_dir ~ '/charts/officina-sdv/values.yaml') | from_yaml }}"
+  roles:
+    - role: node_pools
+    - role: os_baseline
+    - role: apiserver_auth_config
+    - role: apiserver_cert_sync
+    - role: rke2_server
+    - role: csr_signer
+    - role: openbao_unseal_key
+
+- name: Agents outside the control plane
+  hosts: agents
+  become: true
+  gather_facts: false
+  vars: *officina_vars
+  roles:
+    - role: node_pools
+    - role: os_baseline
+    - role: rke2_agent

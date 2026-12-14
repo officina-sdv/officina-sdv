@@ -1,0 +1,34 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 2 (databases): the identity provider's database and the S3 store. The
+storage wiring is in this wave, not with the other clients: the evidence
+bucket must exist, with object lock, before the first evidence record, and
+it needs only the Kubernetes service-account issuer, which exists from the
+start.
+*/ -}}
+{{- $mirror := required "platform.mirror is required" .Values.platform.mirror }}
+{{- /* The secret rotation disables the previous database login role in the
+Cluster (NOLOGIN, password removed) and enables it again on the next
+rotation: Argo CD leaves the managed roles as the rotation set them. */}}
+{{ include "officina.application" (dict "root" . "name" "databases" "wave" "databases" "chart" "databases" "namespace" "keycloak" "serverSideApply" true
+  "values" (printf "bootstrapExceptions: %s\ncloudnative-pg:\n  image:\n    repository: %s/cloudnative-pg/cloudnative-pg"
+    (include "officina.bootstrapExceptions" .) $mirror)
+  "ignoreDifferences" "- group: postgresql.cnpg.io\n  kind: Cluster\n  name: keycloak-db\n  namespace: keycloak\n  jsonPointers:\n    - /spec/managed/roles") }}
+---
+{{- /* The operator chart installs into the destination; the Ceph cluster goes to rook-ceph.
+On an existing cluster (lab.cephDevices set) the OSDs run on loop devices,
+which the operator then allows. */}}
+{{- $receiptOwnership := "" }}
+{{- if .Values.readiness.enabled }}
+{{- $receiptOwnership = "- group: ceph.rook.io\n  kind: CephCluster\n  name: rook-ceph\n  namespace: rook-ceph\n  jqPathExpressions:\n    - '.metadata.annotations | keys[] as $k | select($k | startswith(\"officina-sdv.github.io/cr-\")) | .[$k]'" }}
+{{- end }}
+{{ include "officina.application" (dict "ignoreDifferences" $receiptOwnership "root" . "name" "object-store" "wave" "databases" "chart" "object-store" "namespace" "rook-ceph-operator"
+  "values" (printf "bootstrapExceptions: %s\nrook-ceph:\n  image:\n    repository: %s/rook/ceph%s"
+    (include "officina.bootstrapExceptions" .) $mirror
+    (ternary "\n  allowLoopDevices: true" "" (not (empty .Values.lab.cephDevices))))) }}
+---
+{{- /* The storage job only; administrator.* is passed to handshake (wave 5) only. */}}
+{{ include "officina.application" (dict "root" . "name" "handshake-storage" "wave" "databases" "chart" "handshake" "namespace" "officina-handshake"
+  "values" (printf "components:\n  storage: true\n%s\nevidence:\n  retentionDays: %d\nsecrets:\n  maxAgeDays: %d" (include "officina.handshakeImage" .) (int .Values.evidence.retentionDays) (int .Values.secrets.maxAgeDays))) }}

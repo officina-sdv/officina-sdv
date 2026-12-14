@@ -1,0 +1,52 @@
+{
+  "custom_stats": {},
+  "global_custom_stats": {},
+  "plays": [
+    {
+      "play": {
+        "duration": {"start": "2026-10-30T09:00:00.000000Z", "end": "2026-10-30T09:01:10.000000Z"},
+        "id": "0242ac11-0002-0001-0000-000000000001",
+        "name": "Operating system and cluster"
+      },
+      "tasks": [
+        {
+          "task": {"duration": {"start": "2026-10-30T09:00:01.000000Z", "end": "2026-10-30T09:00:05.000000Z"}, "id": "0242ac11-0002-0001-0000-000000000010", "name": "os_baseline : Set the time zone"},
+          "hosts": {
+            "node1": {"action": "community.general.timezone", "changed": false},
+            "node2": {"action": "community.general.timezone", "changed": false},
+            "node3": {"action": "community.general.timezone", "changed": false}
+          }
+        },
+        {
+          "task": {"duration": {"start": "2026-10-30T09:00:05.000000Z", "end": "2026-10-30T09:00:09.000000Z"}, "id": "0242ac11-0002-0001-0000-000000000011", "name": "os_baseline : Create the data mount point"},
+          "hosts": {
+            "node1": {"action": "ansible.builtin.file", "changed": true, "diff": [{"before": {"path": "/var/lib/officina", "state": "absent"}, "after": {"path": "/var/lib/officina", "state": "directory"}}]},
+            "node2": {"action": "ansible.builtin.file", "changed": true, "diff": [{"before": {"path": "/var/lib/officina", "state": "absent"}, "after": {"path": "/var/lib/officina", "state": "directory"}}]},
+            "node3": {"action": "ansible.builtin.file", "changed": true, "diff": [{"before": {"path": "/var/lib/officina", "state": "absent"}, "after": {"path": "/var/lib/officina", "state": "directory"}}]}
+          }
+        },
+        {
+          "task": {"duration": {"start": "2026-10-30T09:00:09.000000Z", "end": "2026-10-30T09:00:20.000000Z"}, "id": "0242ac11-0002-0001-0000-000000000012", "name": "rke2_server : Write the RKE2 server configuration"},
+          "hosts": {
+            "node1": {"action": "ansible.builtin.template", "changed": true, "diff": [{"before": "", "after": "cni: none\ndisable-kube-proxy: true\n", "before_header": "/etc/rancher/rke2/config.yaml", "after_header": "dynamically generated"}]},
+            "node2": {"action": "ansible.builtin.template", "changed": true, "diff": [{"before": "", "after": "cni: none\ndisable-kube-proxy: true\n", "before_header": "/etc/rancher/rke2/config.yaml", "after_header": "dynamically generated"}]},
+            "node3": {"action": "ansible.builtin.template", "changed": true, "diff": [{"before": "", "after": "cni: none\ndisable-kube-proxy: true\n", "before_header": "/etc/rancher/rke2/config.yaml", "after_header": "dynamically generated"}]}
+          }
+        },
+        {
+          "task": {"duration": {"start": "2026-10-30T09:00:20.000000Z", "end": "2026-10-30T09:00:21.000000Z"}, "id": "0242ac11-0002-0001-0000-000000000013", "name": "rke2_agent : Write the RKE2 agent configuration"},
+          "hosts": {
+            "node1": {"action": "ansible.builtin.template", "changed": false, "skipped": true, "skip_reason": "Conditional result was False"},
+            "node2": {"action": "ansible.builtin.template", "changed": false, "skipped": true, "skip_reason": "Conditional result was False"},
+            "node3": {"action": "ansible.builtin.template", "changed": false, "skipped": true, "skip_reason": "Conditional result was False"}
+          }
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "node1": {"changed": 2, "failures": 0, "ignored": 0, "ok": 3, "rescued": 0, "skipped": 1, "unreachable": 0},
+    "node2": {"changed": 2, "failures": 0, "ignored": 0, "ok": 3, "rescued": 0, "skipped": 1, "unreachable": 0},
+    "node3": {"changed": 2, "failures": 0, "ignored": 0, "ok": 3, "rescued": 0, "skipped": 1, "unreachable": 0}
+  }
+}

@@ -1,0 +1,1 @@
+{"id":"01JBQ7A0B1C2D3E4F5G6H7J8K9","time":"2026-10-30T09:00:00Z","operator":{"username":"admin","verified":false},"account":"harbor/admin","address":"10.42.1.17","expected":false,"auditEventId":"01JBQ7A0B1C2D3E4F5G6H7J8KA","rotation":{"status":"pending"},"rotationJob":"rotate-harbor-admin"}

@@ -1,0 +1,112 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The conformance identity, on test labs only. Its records go under
+conformance/ in the evidence bucket, through the STS role
+conformance-writer, which trusts this service account.
+*/ -}}
+{{- if .Values.conformance.enabled }}
+{{ include "officina.namespace" (dict "root" . "name" "officina-conformance"
+  "egress" (list (dict "name" "allow-s3-egress" "toNamespaces" (list "rook-ceph") "toPods" (dict "app" "rook-ceph-rgw") "ports" (list (dict "port" (include "officina.s3PodPort" .)))))) }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: officina-conformance
+  namespace: officina-conformance
+automountServiceAccountToken: false
+---
+# Test certificates of the conformance scenarios (the one-hour certificate of
+# conf.cert-renewal for conf-renewal.<zone>, Secret
+# officina-conformance/conf-renewal-tls) are issued from the lab CA, so they
+# chain to the configured CA like every served certificate.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: officina-conformance-ca
+spec:
+  ca:
+    secretName: {{ .Values.certManager.caSecretName }}
+---
+# The deployer adds the listener conf-renewal to the shared Gateway on test
+# labs (stage 2); it serves the Secret conf-renewal-tls of this namespace,
+# which this grant allows and nothing else.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: officina-gateway-conf-renewal
+  namespace: officina-conformance
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      namespace: {{ .Values.gateway.namespace }}
+  to:
+    - group: ""
+      kind: Secret
+      name: conf-renewal-tls
+---
+# The conformance runner's identity-provider client credentials: the
+# handshake sso job writes them here, and the rotation workflow after a
+# rotation; the runner reads them with its own short-lived certificate.
+# Nothing else in this namespace is open to officina-handshake. (Kubernetes
+# cannot limit create to a name, so create covers the namespace's Secrets.)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-conformance-credentials
+  namespace: officina-conformance
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [{{ .Values.runnerCredentials.secretName }}]
+    verbs: [get, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-conformance-credentials
+  namespace: officina-conformance
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-conformance-credentials
+subjects:
+  {{- range .Values.runnerCredentials.writers }}
+  - kind: ServiceAccount
+    namespace: officina-handshake
+    name: {{ . }}
+  {{- end }}
+---
+# The stable smoke users' passwords: the sso job, which creates the smoke
+# users, writes them here (create comes from the Role above); the runner
+# reads them with its own short-lived certificate.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-conformance-smoke-users
+  namespace: officina-conformance
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [{{ .Values.runnerCredentials.smokeUsersSecretName }}]
+    verbs: [get, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-conformance-smoke-users
+  namespace: officina-conformance
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-conformance-smoke-users
+subjects:
+  - kind: ServiceAccount
+    namespace: officina-handshake
+    name: {{ .Values.runnerCredentials.smokeUsersWriter }}
+{{- end }}

@@ -1,0 +1,35 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 4 (tools), workflow tools: one Application per component of the
+workflows chart, each in its own namespace. The image repositories come from
+platform.mirror; the locked tags and digests are in the chart's values.
+*/ -}}
+{{- $mirror := required "platform.mirror is required" .Values.platform.mirror }}
+{{ include "officina.application" (dict "root" . "name" "kueue" "wave" "tools" "chart" "workflows" "namespace" "kueue-system" "serverSideApply" true
+  "values" (printf "bootstrapExceptions: %s\ncomponents:\n  kueue: true\nkueue:\n  controllerManager:\n    manager:\n      image:\n        repository: %s/kueue/kueue"
+    (include "officina.bootstrapExceptions" .) $mirror)) }}
+---
+{{- /* The JetStream EventBus runs only the locked NATS images (lock entries
+nats-image, nats-metrics-exporter-image, nats-config-reloader-image). The
+controller refuses to start without a NATS Streaming version, and the
+platform locks no NATS Streaming image: the one entry names none, so an
+EventBus of that kind cannot run. */}}
+{{- $jetstream := printf "  configs:\n    nats:\n      versions:\n        - version: disabled\n          natsStreamingImage: \"\"\n          metricsExporterImage: \"\"\n    jetstream:\n      versions:\n        - version: 2.15.2\n          natsImage: %s/library/nats:2.15.2@sha256:991242c32d2738ffd358fd6614dd96c735017b4b3b34bfdb2c52a072d66db211\n          metricsExporterImage: %s/natsio/prometheus-nats-exporter:0.20.3@sha256:4b8ddc1c86fec360b5cd3d5e1fbc6fb52bdafd5805bba3901cc52926538af255\n          configReloaderImage: %s/natsio/nats-server-config-reloader:0.25.0@sha256:24bacde6b844f8875f93424ed153d33b3d9e9367fcccc14b683eb71fab3a4d8c\n          startCommand: /nats-server"
+  $mirror $mirror $mirror }}
+{{ include "officina.application" (dict "root" . "name" "argo-events" "wave" "tools" "chart" "workflows" "namespace" "argo-events"
+  "values" (printf "bootstrapExceptions: %s\ncomponents:\n  events: true\nargo-events:\n  global:\n    image:\n      repository: %s/argoproj/argo-events\n%s"
+    (include "officina.bootstrapExceptions" .) $mirror $jetstream)) }}
+---
+{{- /* The executor reads and writes artefacts with a role of the S3 store's
+token service, which it reaches on the S3 store's port. The list is passed
+whole from here because the locked chart does not evaluate templates in it. */}}
+{{- $executorEnv := list
+  (dict "name" "AWS_ROLE_ARN" "value" "arn:aws:iam:::role/argo-artifacts-rw")
+  (dict "name" "AWS_WEB_IDENTITY_TOKEN_FILE" "value" "/var/run/secrets/sts.rgw.officina/token")
+  (dict "name" "AWS_ENDPOINT_URL_STS" "value" (printf "http://rook-ceph-rgw-officina.rook-ceph.svc:%s" (include "officina.s3Port" .)))
+  (dict "name" "AWS_REGION" "value" "us-east-1") }}
+{{ include "officina.application" (dict "root" . "name" "argo-workflows" "wave" "tools" "chart" "workflows" "namespace" "argo-workflows"
+  "values" (printf "bootstrapExceptions: %s\ncomponents:\n  workflows: true\nargo-workflows:\n  crds:\n    upgradeJob:\n      image:\n        registry: %s\n  controller:\n    image:\n      registry: %s\n  executor:\n    image:\n      registry: %s\n    env: %s"
+    (include "officina.bootstrapExceptions" .) $mirror $mirror $mirror ($executorEnv | toJson))) }}

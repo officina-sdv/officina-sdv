@@ -1,0 +1,34 @@
+{
+  "versions": [
+    {
+      "bucket": "officina-evidence",
+      "key": "records/lab1/2026/10/01JBQ5X3Z9K8M2N4P6R7T0V1W2.json",
+      "sha256": "f8fbad623de68dc01172b00c0e4a323f7591e2e15084f06e545b58568be02782",
+      "versionId": "v1-rec"
+    },
+    {
+      "bucket": "officina-evidence",
+      "key": "smoke/01JBQ5X3Z9K8M2N4P6R7T0V1W2",
+      "sha256": "e50024aa3a153feaf9d4c0f72baa560ffddf99ff666104350af06c5c134341f8",
+      "versionId": "v1-smk"
+    },
+    {
+      "bucket": "officina-audit",
+      "key": "audit/deployer/2026/10/29/01JBQ7A0B1C2D3E4F5G6H7J8K9.ndjson",
+      "sha256": "e0edfe13f88902a55d74d252a7959b40d258f2852ec4500e43a3bab82d94ebe0",
+      "versionId": "v1-aud"
+    },
+    {
+      "bucket": "officina-evidence",
+      "key": "conformance/lab1/2026/10/01JBQ6A0B1C2D3E4F5G6H7J8K9.json",
+      "sha256": "d82020ee451372216860043c2118c40bc6a2d713bf98b6f0508c7b7010eff491",
+      "versionId": "v1-cnf"
+    },
+    {
+      "bucket": "officina-evidence",
+      "key": "conformance/lab1/2026/10/01JBQ6A0B1C2D3E4F5G6H7J8K9/runner.log",
+      "sha256": "3ab5238103524cb3bf969a6638e18df09e81893212216c4fdbcd71c735d0a316",
+      "versionId": "v1-log"
+    }
+  ]
+}

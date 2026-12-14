@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Audit sidecar of every OpenBao replica, merged into OpenBao's chart values
+# by the deployer. Fluent Bit follows the file audit device on the persistent
+# audit volume, keeps its read offset on the same volume, and forwards every
+# record to Service audit-collector in officina-audit-collector, retrying
+# without limit. Until the collector exists (GitOps wave 4) the sidecar keeps
+# retrying and the file stays the record.
+#
+# The image is set by the deployer to the pinned Fluent Bit image (lock entry
+# fluent-bit-image), by digest.
+server:
+  extraContainers:
+    - name: audit-forwarder
+      args:
+        - --flush=1
+        - --input=tail
+        - --prop=path=/openbao/audit/audit.log
+        - --prop=db=/openbao/audit/audit-forwarder.db
+        - --prop=db.sync=full
+        - --prop=read_from_head=true
+        - --prop=tag=openbao.audit
+        - --output=forward
+        - --prop=match=*
+        - --prop=host=audit-collector.officina-audit-collector.svc
+        - --prop=port=24224
+        - --prop=retry_limit=no_limits
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 1000
+        capabilities:
+          drop: [ALL]
+        seccompProfile:
+          type: RuntimeDefault
+      volumeMounts:
+        - name: audit
+          mountPath: /openbao/audit

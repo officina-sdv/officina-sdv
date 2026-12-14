@@ -1,0 +1,14 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 5 (clients): the handshake chart with every template except the
+storage job: single sign-on, the registry, secret store and S3 store
+wiring, the break-glass jobs, the CI robot Secrets and the secret rotation.
+It is the only Application that receives the first administrator's
+contact, so a contact change is one planned change on it.
+*/ -}}
+{{ include "officina.application" (dict "root" . "name" "handshake" "wave" "clients" "chart" "handshake" "namespace" "officina-handshake"
+  "values" (printf "components:\n  clients: true\n%s\nadministrator:\n  email: %s\n  name: %s\nci:\n  identities: %s\nevidence:\n  retentionDays: %d\nsecrets:\n  maxAgeDays: %d"
+    (include "officina.handshakeImage" .) (.Values.administrator.email | toJson) (.Values.administrator.name | toJson) (.Values.ci.identities | toJson)
+    (int .Values.evidence.retentionDays) (int .Values.secrets.maxAgeDays))) }}

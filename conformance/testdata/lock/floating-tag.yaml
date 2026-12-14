@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The image source carries a tag, which can move; sources name the repository only.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: example-app
+    kind: image
+    version: 1.0.0
+    source: quay.io/example/app:1.0.0
+    digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/example-app.spdx.json
+      sha256: 970b6501ea87a3d27c5a6523576c07ac31a6fd4f3a1383c5f13fa9c144e07fcf

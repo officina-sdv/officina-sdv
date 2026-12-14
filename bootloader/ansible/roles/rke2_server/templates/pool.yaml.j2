@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Pool of the node at its registration. RKE2 reads node-label and node-taint
+# only when the node registers; later pool changes are made by
+# officina-bootloader through the Kubernetes API.
+node-label:
+{% for label in node_pools_labels %}
+  - {{ label }}
+{% endfor %}
+{% if node_pools_taints | length > 0 %}
+node-taint:
+{% for taint in node_pools_taints %}
+  - {{ taint }}
+{% endfor %}
+{% endif %}

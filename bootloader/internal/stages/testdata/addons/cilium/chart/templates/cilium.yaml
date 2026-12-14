@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: cilium
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels:
+      k8s-app: cilium
+  template:
+    metadata:
+      labels:
+        k8s-app: cilium
+    spec:
+      containers:
+        - name: cilium-agent
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          env:
+            - name: KUBERNETES_SERVICE_HOST
+              value: "{{ .Values.k8sServiceHost }}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cilium-operator
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels:
+      name: cilium-operator
+  template:
+    metadata:
+      labels:
+        name: cilium-operator
+    spec:
+      containers:
+        - name: cilium-operator
+          image: "{{ .Values.operator.image.repository }}@{{ .Values.operator.image.digest }}"

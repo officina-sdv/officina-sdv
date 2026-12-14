@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lab reset, run by destroy only after the evidence export is verified:
+# every server goes back to its state before the first apply. RKE2 is
+# uninstalled, the lab's directories, the unseal key (below
+# /var/lib/officina) and the local volumes are removed, the operating-system
+# settings of stage 1 are undone, and the officina-ceph partition is wiped so
+# that the next plan accepts it as a raw partition. The officina-data
+# partition stays mounted at /var/lib/officina; only its content goes.
+
+- name: Lab reset
+  hosts: servers:agents
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Uninstall RKE2 on the control-plane servers
+      ansible.builtin.command: /usr/local/bin/rke2-uninstall.sh
+      args:
+        removes: /usr/local/bin/rke2-uninstall.sh
+      when: officina_control_plane | bool
+
+    - name: Uninstall RKE2 on the agents
+      ansible.builtin.command: /usr/local/bin/rke2-agent-uninstall.sh
+      args:
+        removes: /usr/local/bin/rke2-agent-uninstall.sh
+      when: not (officina_control_plane | bool)
+
+    - name: Stop and disable the host firewall
+      ansible.builtin.systemd_service:
+        name: officina-firewall.service
+        state: stopped
+        enabled: false
+      failed_when: false
+
+    - name: Remove the lab's directories and the operating-system settings of stage 1
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /var/lib/rancher
+        - /var/lib/rook
+        - /etc/rancher
+        - /etc/officina
+        - /etc/systemd/system/officina-firewall.service
+        - /etc/modules-load.d/officina.conf
+        - /etc/sysctl.d/90-officina.conf
+
+    - name: Find the content of the data partition
+      ansible.builtin.find:
+        paths: /var/lib/officina
+        file_type: any
+        hidden: true
+      register: reset_data
+
+    - name: Remove the content of the data partition (local volumes, unseal key, audit log)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ reset_data.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Reload the system manager
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: Wipe the officina-ceph partition
+      ansible.builtin.include_role:
+        name: ceph_partition_reset

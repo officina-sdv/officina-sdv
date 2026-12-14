@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# GPL CI tools locked as a binary and as a hash-pinned Python requirements file;
+# approvals/ci-tool.yaml approves each with the scope "CI tool, not shipped".
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: golangci-lint
+    kind: binary
+    version: v2.15.0
+    source: https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-amd64.tar.gz
+    digest: sha256:8888888888888888888888888888888888888888888888888888888888888888
+    licence: GPL-3.0-only
+    stage: deployer
+  - name: yamllint
+    kind: toolchain
+    version: 1.38.0
+    source: ci/requirements/yamllint.txt
+    digest: sha256:9999999999999999999999999999999999999999999999999999999999999999
+    licence: GPL-3.0-or-later
+    stage: deployer

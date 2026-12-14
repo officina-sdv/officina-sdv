@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Example description of a test lab on an existing local kind cluster, read
+# by lab-runner kind create|unseal-key|delete and by the conformance runner
+# (`run --lab <file>`). Example values only; this file holds no secret. The
+# test-lab guide (docs/guides/test-lab.md) explains every field.
+
+# Lab name and DNS zone; they must equal lab.name and lab.dnsZone of the lab
+# configuration.
+name: lab0
+dnsZone: lab0.example.org
+target: kind
+
+# The deployer's lab configuration for this lab: profile: small,
+# conformance.enabled: true and existingCluster.
+config: /home/maintainer/officina-lab0/config/lab.yaml
+
+kind:
+  # The nodes are officina-lab0-control-plane, -worker and -worker2.
+  cluster: officina-lab0
+  # The lock entries of the node image (pinned by digest) and the binary.
+  nodeImage: kind-node
+  binary: kind
+  # Node directories, loop device files and rendered files; removed by
+  # lab-runner kind delete.
+  stateDir: /home/maintainer/officina-lab0/kind
+  # The deployer's existing-cluster unseal-key directory on its state
+  # volume, mounted on every node.
+  unsealKeyDir: /home/maintainer/officina-lab0/state/existing-cluster/openbao-unseal
+  # The administrator kubeconfig that lab-runner kind create writes (0600).
+  kubeconfig: /home/maintainer/officina-lab0/secrets/kubeconfig
+  # The lab CA certificate, trusted by the nodes for harbor.<zone>.
+  labCA: /home/maintainer/officina-lab0/config/ca.crt
+  # Optional, test labs only: the test-only Git server of lab-runner kind
+  # git-server, at a free address of the kind network; the lab CA's key
+  # signs its certificate for git.<zone>.
+  # gitServer:
+  #   address: 172.18.255.54
+  #   caKey: /home/maintainer/officina-lab0/ca/lab-root-ca.key

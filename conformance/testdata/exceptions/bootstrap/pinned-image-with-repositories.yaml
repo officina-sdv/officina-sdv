@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: one entry that is both an exception by repository and one by
+# pinned image. An entry is one or the other.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: openbao
+    namespace: openbao
+    images:
+      - quay.io/openbao/openbao
+    pinnedImages:
+      - quay.io/openbao/openbao@sha256:5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+    reason: Holds the signing key, so it runs before any image can be signed
+podSecurity: []

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: identity
+description: >-
+  The identity provider (GitOps wave 3): the Keycloak Operator in keycloak,
+  with its two custom resource definitions, and a Keycloak with two replicas
+  on the CloudNativePG database of the databases chart, served through the
+  shared gateway at keycloak.<zone>. Realm, clients and users are configured
+  by the handshake sso job (wave 5). The namespace and every NetworkPolicy
+  of keycloak belong to the databases chart.
+type: application
+version: 0.1.0
+appVersion: "26.8.1"

@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Read-only preflight of one lab server. Every task only reads: no file, no
+# package and no service is created, changed or removed. The commands run even
+# when the play runs in check mode (check_mode: false), because reading is
+# their only effect. The result is the fact `preflight_facts`.
+
+- name: Read the operating system release
+  ansible.builtin.slurp:
+    src: /etc/os-release
+  register: preflight_os_release
+
+- name: Read the kernel release
+  ansible.builtin.command: uname -r
+  register: preflight_kernel
+  changed_when: false
+  check_mode: false
+
+- name: Count the CPU cores
+  ansible.builtin.command: nproc
+  register: preflight_cores
+  changed_when: false
+  check_mode: false
+
+- name: Read the memory size
+  ansible.builtin.slurp:
+    src: /proc/meminfo
+  register: preflight_meminfo
+
+- name: List the block devices with their GPT labels, file systems and mounts
+  ansible.builtin.command: lsblk -J -b -o NAME,SIZE,TYPE,TRAN,FSTYPE,PARTLABEL,MOUNTPOINT
+  register: preflight_lsblk
+  changed_when: false
+  check_mode: false
+
+- name: Read the network interfaces and their addresses
+  ansible.builtin.command: ip -j addr show
+  register: preflight_ip
+  changed_when: false
+  check_mode: false
+
+- name: Find the interface that holds the server address
+  ansible.builtin.set_fact:
+    preflight_interface: >-
+      {%- for i in preflight_ip.stdout | from_json
+          if i.addr_info | default([]) | selectattr('local', 'equalto', ansible_host | default(inventory_hostname)) | list | length > 0 -%}
+      {{ i.ifname if loop.first else '' }}
+      {%- endfor -%}
+
+- name: Read the speed of that interface
+  ansible.builtin.slurp:
+    src: "/sys/class/net/{{ preflight_interface }}/speed"
+  register: preflight_nic_speed
+  when: preflight_interface | length > 0
+  failed_when: false
+
+- name: Find the disks that hold officina-data and officina-ceph
+  ansible.builtin.set_fact:
+    preflight_lab_disks: >-
+      {{ preflight_lab_disks | default([]) + [item.name] }}
+  loop: "{{ (preflight_lsblk.stdout | from_json).blockdevices }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: >-
+    item.children | default([]) | selectattr('partlabel', 'in', ['officina-data', 'officina-ceph']) | list | length > 0
+
+- name: Read the transport of those disks
+  ansible.builtin.slurp:
+    src: "/sys/block/{{ item }}/device/transport"
+  register: preflight_transport
+  loop: "{{ preflight_lab_disks | default([]) }}"
+  failed_when: false
+
+- name: Resolve the device path of those disks (NVMe disks have no transport file)
+  ansible.builtin.stat:
+    path: "/sys/block/{{ item }}"
+    get_checksum: false
+  register: preflight_device_path
+  loop: "{{ preflight_lab_disks | default([]) }}"
+
+- name: Read the state of the time synchronisation service
+  ansible.builtin.command: timedatectl show -p NTPSynchronized --value
+  register: preflight_ntp
+  changed_when: false
+  check_mode: false
+
+- name: Sample the server clock
+  ansible.builtin.command: date +%s.%N
+  register: preflight_clock
+  changed_when: false
+  check_mode: false
+
+- name: Collect the preflight facts
+  ansible.builtin.set_fact:
+    preflight_facts:
+      os_release: "{{ preflight_os_release.content | b64decode }}"
+      kernel: "{{ preflight_kernel.stdout }}"
+      cores: "{{ preflight_cores.stdout | int }}"
+      meminfo: "{{ preflight_meminfo.content | b64decode }}"
+      block_devices: "{{ (preflight_lsblk.stdout | from_json).blockdevices }}"
+      interface: "{{ preflight_interface }}"
+      nic_speed_mbps: >-
+        {{ (preflight_nic_speed.content | default('') | b64decode | trim) if preflight_nic_speed.content is defined else '' }}
+      disk_transports: >-
+        {{ dict(preflight_transport.results | map(attribute='item')
+                | zip(preflight_transport.results | map(attribute='content', default='') | map('b64decode') | map('trim'))) }}
+      disk_paths: >-
+        {{ dict(preflight_device_path.results | map(attribute='item')
+                | zip(preflight_device_path.results | map(attribute='stat.lnk_source', default=''))) }}
+      ntp_synchronized: "{{ preflight_ntp.stdout | trim }}"
+      clock: "{{ preflight_clock.stdout | trim }}"

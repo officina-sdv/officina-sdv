@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: metrics-server
+version: 3.13.0
+appVersion: 0.8.0
+description: Test stand-in for the metrics-server chart.

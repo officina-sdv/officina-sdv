@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The namespace Kubernetes creates itself, present before the admission
+# controller: no Pod Security label and no NetworkPolicy. Expected: the
+# generating policy (generateExisting) adds the restricted label and the
+# default-deny ingress and egress policies.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: default
+  labels:
+    kubernetes.io/metadata.name: default

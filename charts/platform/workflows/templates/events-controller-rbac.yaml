@@ -1,0 +1,69 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The Argo Events controller's rights in the namespace it manages.
+
+The controller runs in argo-events and, namespaced, reconciles exactly one
+namespace: controller.rbac.managedNamespace, where the break-glass event
+path lives. The locked chart passes that namespace to the controller but
+renders the controller's Role and RoleBinding only in the release
+namespace, so on its own it serves only a controller that manages the
+namespace it runs in. Its one alternative is a ClusterRole, which the
+platform does not grant.
+
+The same rules as the locked chart's controller role are therefore rendered
+here, in the managed namespace, bound to the controller's service account.
+The chart tests compare the two and fail when a chart update changes them.
+*/ -}}
+{{- $events := index .Values "argo-events" | default dict -}}
+{{- $rbac := ($events.controller | default dict).rbac | default dict -}}
+{{- if and .Values.components.events $rbac.namespaced $rbac.managedNamespace (ne $rbac.managedNamespace .Release.Namespace) }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argo-events-controller-manager
+  namespace: {{ $rbac.managedNamespace }}
+rules:
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [create, patch]
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [argoproj.io]
+    resources:
+      - sensors
+      - sensors/finalizers
+      - sensors/status
+      - eventsources
+      - eventsources/finalizers
+      - eventsources/status
+      - eventbus
+      - eventbus/finalizers
+      - eventbus/status
+    verbs: [create, delete, deletecollection, get, list, patch, update, watch]
+  - apiGroups: [""]
+    resources: [pods, pods/exec, configmaps, services, persistentvolumeclaims]
+    verbs: [create, get, list, watch, update, patch, delete]
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create, get, list, update, patch, delete]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [create, get, list, watch, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argo-events-controller-manager
+  namespace: {{ $rbac.managedNamespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: argo-events-controller-manager
+subjects:
+  - kind: ServiceAccount
+    name: argo-events-controller-manager
+    namespace: {{ .Release.Namespace }}
+{{- end }}

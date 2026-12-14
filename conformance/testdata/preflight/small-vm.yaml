@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Facts of a small virtual server, as each server of the lab answers them:
+# 8 vCPU, a 16 GiB VM (MemTotal about 15.6 GiB), virtio disks with
+# partitions of 58, 80 and 120 GiB, and a virtual NIC that reports no link
+# speed. Sizes are GiB as lsblk reports them; memTotalKiB is the MemTotal
+# line of /proc/meminfo.
+osRelease: |
+  NAME="Ubuntu"
+  ID=ubuntu
+  VERSION_ID="24.04"
+kernel: 6.8.0-45-generic
+cores: 8
+memTotalKiB: 16357786
+ntp: "yes"
+disks:
+  - name: vda
+    tran: virtio
+    sizeGiB: 60
+    parts:
+      - {name: vda1, fstype: vfat, label: EFI, mount: /boot/efi, sizeGiB: 1}
+      - {name: vda2, fstype: ext4, mount: /, sizeGiB: 58}
+  - name: vdb
+    tran: virtio
+    sizeGiB: 80
+    parts:
+      - {name: vdb1, fstype: xfs, label: officina-data, mount: /var/lib/officina, sizeGiB: 80}
+  - name: vdc
+    tran: virtio
+    sizeGiB: 120
+    parts:
+      - {name: vdc1, label: officina-ceph, sizeGiB: 120}

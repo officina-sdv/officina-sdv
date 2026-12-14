@@ -1,0 +1,90 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The identity provider: two replicas on the database of the databases chart,
+reached only through the shared gateway, which terminates TLS for
+keycloak.<zone> as for every tool. Secret keycloak-db names the active login
+role and holds its password; when the rotation switches the role, the
+operator restarts the replicas one at a time.
+*/ -}}
+{{- $mirror := required "platform.mirror is required" .Values.platform.mirror -}}
+{{- $kc := .Values.keycloak -}}
+{{- $zone := required "lab.dnsZone is required" .Values.lab.dnsZone -}}
+apiVersion: k8s.keycloak.org/v2alpha1
+kind: Keycloak
+metadata:
+  name: {{ $kc.name }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    # The CRD comes with this chart; the resource follows it.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  # The locked upstream image is not prebuilt with deployment settings.
+  # Let the server build them on startup through the supported operator field.
+  startOptimized: false
+  instances: {{ $kc.instances }}
+  image: {{ printf "%s/%s@%s" $mirror .Values.images.keycloak.path .Values.images.keycloak.digest }}
+  db:
+    vendor: postgres
+    host: {{ $kc.db.host }}
+    port: {{ $kc.db.port }}
+    database: {{ $kc.db.database }}
+    usernameSecret:
+      name: {{ $kc.db.secret }}
+      key: username
+    passwordSecret:
+      name: {{ $kc.db.secret }}
+      key: password
+  http:
+    httpEnabled: true
+    httpPort: {{ $kc.httpPort }}
+  hostname:
+    hostname: {{ printf "https://keycloak.%s" $zone | quote }}
+    strict: true
+  proxy:
+    headers: xforwarded
+  # Event forwarding to the audit collector (keycloak-events.yaml).
+  additionalOptions:
+    {{- include "identity.eventOptions" . | nindent 4 }}
+  truststores:
+    lab-ca:
+      configMap:
+        name: lab-ca
+  # The operator's own Ingress and NetworkPolicy are not used: the gateway
+  # serves Keycloak and the databases chart owns the namespace's policies.
+  ingress:
+    enabled: false
+  networkPolicy:
+    enabled: false
+  resources:
+    {{- toYaml $kc.resources | nindent 4 }}
+  unsupported:
+    podTemplate:
+      spec:
+        securityContext:
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+        containers:
+          - securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: keycloak
+  namespace: {{ .Release.Namespace }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: {{ .Values.gateway.sectionName }}
+  hostnames:
+    - {{ printf "keycloak.%s" $zone | quote }}
+  rules:
+    - backendRefs:
+        - name: {{ printf "%s-service" $kc.name }}
+          port: {{ $kc.httpPort }}

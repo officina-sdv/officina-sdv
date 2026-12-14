@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The argument, command and environment references of arg-image-by-tag.yaml and
+# env-image-by-tag.yaml, as lab mirror references by a locked digest. Arguments
+# and environment values that are not image references are ignored.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workflow-controller
+  namespace: example
+spec:
+  selector:
+    matchLabels:
+      app: workflow-controller
+  template:
+    metadata:
+      labels:
+        app: workflow-controller
+    spec:
+      containers:
+        - name: controller
+          image: harbor.lab.example/officina-mirror/example/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          command:
+            - /bin/controller
+          args:
+            - --configmap
+            - workflow-controller-configmap
+            - --executor-image=harbor.lab.example/officina-mirror/example/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            - harbor.lab.example/officina-mirror/example/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            - --config=/etc/controller/config.yaml
+            - --listen=0.0.0.0:9090
+            - --server=https://kubernetes.default.svc/api
+            - --namespaced
+          env:
+            - name: ARGO_EVENTS_IMAGE
+              value: harbor.lab.example/officina-mirror/example/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            - name: IMAGE_PULL_POLICY
+              value: IfNotPresent
+            - name: TARGET_IMAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: images
+                  key: target

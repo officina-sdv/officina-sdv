@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# containerd trusts the lab CA for the lab registry, so the node pulls the
+# signed mirror references from harbor.<zone>. Managed by officina-bootloader.
+configs:
+  "harbor.{{ officina_dns_zone }}":
+    tls:
+      ca_file: /etc/rancher/rke2/officina-lab-ca.crt

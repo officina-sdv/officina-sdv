@@ -1,0 +1,14 @@
+{
+  "bucket": "officina-evidence",
+  "etag": "\"f8fbad623de68dc01172b00c0e4a323f\"",
+  "key": "records/lab1/2026/10/01JBQ5X3Z9K8M2N4P6R7T0V1W2.json",
+  "lastModified": "2026-10-29T10:00:00Z",
+  "objectLock": {
+    "legalHold": "OFF",
+    "mode": "COMPLIANCE",
+    "retainUntil": "2029-10-29T10:00:00Z"
+  },
+  "sha256": "f8fbad623de68dc01172b00c0e4a323f7591e2e15084f06e545b58568be02782",
+  "size": 3240,
+  "versionId": "v1-rec"
+}

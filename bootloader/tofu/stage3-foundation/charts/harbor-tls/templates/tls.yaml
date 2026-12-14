@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# One certificate per Harbor component, issued from the lab CA, in the
+# Secret <release>-<component>-tls that Harbor's internal TLS reads (tls.crt,
+# tls.key, ca.crt). Core's also names harbor.<zone>: the cluster resolver
+# answers that name with core's Service for in-cluster clients.
+{{- $ns := .Release.Namespace }}
+{{- range $c := list "core" "jobservice" "registry" "portal" "trivy" }}
+{{- $svc := printf "%s-%s" $.Values.release $c }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $svc }}
+  namespace: {{ $ns }}
+spec:
+  secretName: {{ $svc }}-tls
+  commonName: {{ $svc }}
+  dnsNames:
+    - {{ $svc }}
+    - {{ printf "%s.%s.svc" $svc $ns }}
+    - {{ printf "%s.%s.svc.cluster.local" $svc $ns }}
+    {{- if eq $c "core" }}
+    - {{ printf "harbor.%s" (required "dnsZone is required" $.Values.dnsZone) | quote }}
+    - localhost
+  ipAddresses:
+    - 127.0.0.1
+    {{- end }}
+  usages:
+    - server auth
+    - client auth
+  renewBeforePercentage: {{ $.Values.renewBeforePercentage }}
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: {{ $.Values.issuer }}
+{{- end }}
+---
+# The lab CA, with which the gateway verifies core and portal.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-ca
+  namespace: {{ $ns }}
+data:
+  ca.crt: {{ required "labCACertificate is required" .Values.labCACertificate | quote }}
+{{- range $c := list "core" "portal" }}
+{{- $svc := printf "%s-%s" $.Values.release $c }}
+---
+# The gateway speaks TLS to Harbor's {{ $c }} and verifies it with the lab CA.
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: {{ $svc }}
+  namespace: {{ $ns }}
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: {{ $svc }}
+  validation:
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: lab-ca
+    hostname: {{ printf "%s.%s.svc" $svc $ns }}
+{{- end }}

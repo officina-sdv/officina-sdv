@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected: allowed. The binding that RKE2's embedded helm-controller keeps for
+# its rke2-runtimeclasses chart, exactly as RKE2 creates it: the only binding to
+# cluster-admin that the guard accepts.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: helm-kube-system-rke2-runtimeclasses
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: helm-rke2-runtimeclasses
+    namespace: kube-system

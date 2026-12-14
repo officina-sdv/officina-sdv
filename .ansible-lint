@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# ansible-lint configuration, used by `make lint` on bootloader/ansible/.
+profile: production
+offline: true
+exclude_paths:
+  - .cache/

@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Component lock of the add-on fixtures. Digests are placeholders, except the
+# Gateway API CRD manifest, whose digest is the SHA-256 of the fixture file.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: gateway-api-crds
+    kind: binary
+    version: v1.6.3
+    source: https://example.test/gateway-api/v1.6.3/standard-install.yaml
+    digest: sha256:47d882e39e3ade385daf23fd9aca8ac87dbf7fd076c8ed102c0449fff474179e
+    licence: Apache-2.0
+    stage: stage1
+  - name: cilium-agent
+    kind: image
+    version: v1.20.4
+    source: quay.io/cilium/cilium
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: Apache-2.0
+    stage: stage1
+    sbom: {path: charts/officina-sdv/sbom/cilium-agent.spdx.json, sha256: "0000000000000000000000000000000000000000000000000000000000000000"}
+  - name: cilium-operator
+    kind: image
+    version: v1.20.4
+    source: quay.io/cilium/operator-generic
+    digest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+    licence: Apache-2.0
+    stage: stage1
+    sbom: {path: charts/officina-sdv/sbom/cilium-operator.spdx.json, sha256: "0000000000000000000000000000000000000000000000000000000000000000"}
+  - name: coredns-image
+    kind: image
+    version: 1.12.4
+    source: docker.io/coredns/coredns
+    digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+    licence: Apache-2.0
+    stage: stage1
+    sbom: {path: charts/officina-sdv/sbom/coredns-image.spdx.json, sha256: "0000000000000000000000000000000000000000000000000000000000000000"}
+  - name: metrics-server-image
+    kind: image
+    version: v0.8.0
+    source: registry.k8s.io/metrics-server/metrics-server
+    digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+    licence: Apache-2.0
+    stage: stage1
+    sbom: {path: charts/officina-sdv/sbom/metrics-server-image.spdx.json, sha256: "0000000000000000000000000000000000000000000000000000000000000000"}
+  - name: debian-13-slim
+    kind: image
+    version: "13.1"
+    source: docker.io/library/debian
+    digest: sha256:5555555555555555555555555555555555555555555555555555555555555555
+    licence: MIT
+    stage: deployer
+    sbom: {path: charts/officina-sdv/sbom/debian-13-slim.spdx.json, sha256: "0000000000000000000000000000000000000000000000000000000000000000"}

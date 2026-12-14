@@ -1,0 +1,33 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Daily rotation of the CI robot accounts whose secret has less than three
+days left, is missing or differs in the secret store.
+*/ -}}
+{{- if and .Values.components.clients (include "handshake.released" .) }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: officina-handshake-rotate-robots
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rotate-robots
+spec:
+  schedule: {{ .Values.clients.robotsSchedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            {{- include "handshake.labels" . | nindent 12 }}
+            app.kubernetes.io/component: rotate-robots
+        spec:
+          {{- include "handshake.clientPodSpec" (dict "root" . "name" "rotate-robots" "args" (list "rotate-robots") "serviceAccount" "officina-handshake") | nindent 10 }}
+{{- end }}

@@ -1,0 +1,37 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. Copyright The Officina SDV Authors.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://officina-sdv.github.io/schemas/platform/v1alpha1/licence-approvals.json",
+  "title": "LicenceApprovals",
+  "description": "Public record of explicit approvals for components whose licence needs one (GPL and AGPL family). File: licence-approvals.yaml at the repository root. Product terms only: no reference to internal decision records. Read by the lock check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "approvals"],
+  "properties": {
+    "apiVersion": { "const": "platform.officina-sdv.github.io/v1alpha1" },
+    "kind": { "const": "LicenceApprovals" },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scope", "rationale", "conditions", "approver", "date"],
+        "oneOf": [
+          { "required": ["component", "licence"], "not": { "anyOf": [ { "required": ["class"] }, { "required": ["licences"] } ] } },
+          { "required": ["class", "licences"], "not": { "anyOf": [ { "required": ["component"] }, { "required": ["licence"] } ] } }
+        ],
+        "properties": {
+          "component": { "type": "string", "description": "Name of a component in components.lock.yaml, or of a language package listed in the SBOM of an unmodified upstream image that the scope names. Component entries approve one directly locked component or one such package. The scope 'CI tool, not shipped' is accepted only for binary and toolchain entries of stage deployer." },
+          "licence": { "type": "string", "description": "Component entries only: SPDX expression, for example GPL-3.0-or-later." },
+          "class": { "const": "distribution-packages", "description": "Class entries only: approves the GPL and AGPL distribution packages (SBOM package URL type deb, rpm or apk), shipped unmodified, that are contained in locked base images or in the distribution layers of locked upstream images, or that a project Containerfile installs on top of a locked base image from the pinned distribution snapshot of the lock and lists in its package list. It never covers a directly locked component, a language package (pip, npm, go and similar) or a package from an unpinned source." },
+          "licences": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^A?GPL-[0-9.]+-(only|or-later)$" }, "description": "Class entries only: the SPDX identifiers the class covers." },
+          "scope": { "type": "string", "description": "Where the component may be shipped, for example 'officina-bootloader image, run as a separate program'." },
+          "rationale": { "type": "string", "minLength": 20 },
+          "conditions": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Obligations, for example licence notices in the image and a source offer with each release." },
+          "approver": { "type": "string", "description": "Role or name of the approving maintainer body, for example 'Officina SDV maintainers'." },
+          "date": { "type": "string", "format": "date" }
+        }
+      }
+    }
+  }
+}

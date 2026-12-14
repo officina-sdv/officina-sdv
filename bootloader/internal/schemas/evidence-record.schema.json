@@ -1,0 +1,197 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. Copyright The Officina SDV Authors.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://officina-sdv.github.io/schemas/platform/v1alpha1/evidence-record.json",
+  "title": "EvidenceRecord",
+  "description": "One record per apply that started changing the lab, completed or aborted. Object key records/<lab>/<YYYY>/<MM>/<runId>.json in bucket officina-evidence, written once with object lock COMPLIANCE. Holds no secrets. Checks are identified by their public check names only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "recordId", "header", "manifest", "smoke", "timings", "outcome"],
+  "allOf": [
+    {
+      "if": { "properties": { "outcome": { "properties": { "result": { "const": "completed" } } } } },
+      "then": {
+        "properties": {
+          "header": { "required": ["signingPublicKey", "signingKeyFingerprint"] },
+          "outcome": { "properties": { "stageReached": { "const": 5 } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "outcome": { "properties": { "result": { "const": "aborted" } } } } },
+      "then": {
+        "properties": {
+          "smoke": { "properties": { "verdict": { "const": "fail" } } },
+          "outcome": { "required": ["reason"], "properties": { "exitCode": { "not": { "const": 0 } } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "header": { "required": ["target"], "properties": { "target": { "const": "kind" } } } } },
+      "then": { "properties": { "header": { "properties": { "profile": { "const": "small" } } } } }
+    }
+  ],
+  "properties": {
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "stageReached", "exitCode"],
+      "properties": {
+        "result": { "enum": ["completed", "aborted"], "description": "aborted: the apply stopped after it started changing the lab." },
+        "stageReached": { "type": "integer", "minimum": 1, "maximum": 5, "description": "Last stage that started." },
+        "exitCode": { "type": "integer", "minimum": 0, "maximum": 9 },
+        "reason": { "type": "string", "maxLength": 500, "description": "Why the run stopped, in product terms; no secret values." }
+      }
+    },
+    "apiVersion": { "const": "evidence.officina-sdv.github.io/v1alpha1" },
+    "kind": { "const": "InstallEvidenceRecord" },
+    "recordId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$", "description": "ULID of the apply run." },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["labName", "profile", "target", "deployerImage", "deployerDigest", "gitRevision", "configHash", "startedAt", "endedAt", "operator"],
+      "properties": {
+        "labName": { "type": "string" },
+        "profile": { "enum": ["small", "minimum", "reference"], "description": "The lab's profile; the install-time limit applies only to minimum and reference." },
+        "target": { "enum": ["servers", "kind"], "description": "servers, or the platform stages on an existing local kind cluster (small profile only)." },
+        "deployerImage": { "type": "string" },
+        "deployerDigest": { "$ref": "#/$defs/digest" },
+        "gitRevision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "configHash": { "$ref": "#/$defs/digest" },
+        "signingPublicKey": { "type": "string", "pattern": "^-----BEGIN PUBLIC KEY-----" },
+        "signingKeyFingerprint": { "$ref": "#/$defs/digest" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "operator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["username", "verified"],
+          "properties": {
+            "username": { "type": "string", "description": "Identity-provider username when verified; otherwise the declared name." },
+            "verified": { "type": "boolean" },
+            "osUser": { "type": "string" },
+            "declaredName": { "type": "string" }
+          }
+        },
+        "uploadedLate": { "type": "boolean", "default": false, "description": "True if the record was kept locally as pending-upload and stored by a later apply." }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["components", "running", "deviations"],
+      "properties": {
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "kind", "version"],
+            "properties": {
+              "name": { "type": "string" },
+              "kind": { "enum": ["image", "chart", "toolchain", "binary", "os-package"] },
+              "version": { "type": "string" },
+              "digest": { "$ref": "#/$defs/digest" },
+              "mirror": { "type": "string" },
+              "signed": { "type": "boolean" },
+              "bootstrapException": { "type": "boolean" },
+              "licence": { "type": "string" }
+            }
+          }
+        },
+        "running": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["namespace", "pod", "container", "image", "imageID"],
+            "properties": {
+              "namespace": { "type": "string" },
+              "pod": { "type": "string" },
+              "container": { "type": "string" },
+              "image": { "type": "string" },
+              "imageID": { "type": "string" }
+            }
+          }
+        },
+        "deviations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["namespace", "pod", "container", "image", "reason"],
+            "properties": {
+              "namespace": { "type": "string" },
+              "pod": { "type": "string" },
+              "container": { "type": "string" },
+              "image": { "type": "string" },
+              "reason": { "enum": ["not-by-digest", "not-in-lock", "digest-mismatch", "unsigned"] }
+            }
+          }
+        }
+      }
+    },
+    "smoke": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "checks"],
+      "properties": {
+        "verdict": { "enum": ["pass", "fail"] },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/checkResult" } }
+      }
+    },
+    "timings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stages"],
+      "properties": {
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "startedAt", "endedAt"],
+            "properties": {
+              "name": { "type": "string" },
+              "startedAt": { "type": "string", "format": "date-time" },
+              "endedAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "firstPlanAt": { "type": "string", "format": "date-time", "description": "Time of the first plan on fresh servers; kept in the installation record on the deployer host's state volume, never on a lab server." },
+        "installDurationSeconds": { "type": "integer", "minimum": 0 },
+        "hardware": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hostname": { "type": "string" },
+              "cpuCores": { "type": "integer" },
+              "memoryBytes": { "type": "integer" },
+              "dataDiskBytes": { "type": "integer" },
+              "os": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "checkResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "suite", "verdict", "startedAt", "endedAt"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^(smoke|conf|ci)\\.[a-z0-9]+(-[a-z0-9]+)*$", "description": "Public check name, for example smoke.evidence-worm." },
+        "suite": { "enum": ["smoke", "conformance", "offline"] },
+        "verdict": { "enum": ["pass", "fail", "error"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "details": { "type": "object", "description": "Check-specific fields, documented with each check." },
+        "observations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

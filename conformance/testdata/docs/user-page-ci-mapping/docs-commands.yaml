@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A command on a user page maps to an offline check: fails, even though the
+# offline check runs that exact command form.
+commands:
+  - command: make lint
+    page: docs/guide.md
+    check: ci.lint
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false

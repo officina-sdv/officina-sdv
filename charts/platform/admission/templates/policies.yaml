@@ -1,0 +1,201 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The admission policies of the lab.
+
+officina-platform-signature  every container image of a pod must be pinned
+                             by digest and signed with the platform key; the
+                             transparency log and SCTs are not used (the
+                             lab's own key, no public services). Two kinds
+                             of signature exception, each in its own
+                             namespace only. By repository: a pod is outside
+                             the policy when every one of its images is of
+                             the entry's repositories. By pinned image: the
+                             policy does not select that one image at that
+                             one digest, so it is neither fetched nor
+                             verified, while every other image of the pod
+                             is; the same image in any other namespace is
+                             refused. The policy fetches every image it
+                             selects before it validates, so a pinned image
+                             is left out where images are selected, not in
+                             the validation.
+officina-rbac-guard          no binding to cluster-admin and no ClusterRole
+                             with every verb on every resource; the only
+                             exception is RKE2's runtime classes binding with
+                             exactly its one subject. An aggregated
+                             ClusterRole without rules of its own is allowed.
+officina-namespace-defaults  every namespace that no chart or stage owns gets
+                             a default-deny NetworkPolicy for ingress and
+                             egress, kept in sync, also for the namespaces
+                             that existed before admission (default,
+                             kube-public, kube-node-lease).
+officina-namespace-pod-security  the same namespaces get the restricted Pod
+                             Security label.
+*/ -}}
+{{- $key := .Values.platform.signingPublicKey | default "" -}}
+{{- $owned := .Values.ownedNamespaces -}}
+{{- $notOwned := printf "!(object.metadata.name in %s)" (toJson $owned) -}}
+{{- $signature := (.Values.bootstrapExceptions | default dict).signature | default list -}}
+{{- /* The entries by repository, and every pinned image with its namespace
+and the pattern of its references: the repository, an optional tag, the
+digest. */ -}}
+{{- $byRepository := list -}}
+{{- $pinned := list -}}
+{{- range $signature }}
+{{- if .images }}{{ $byRepository = append $byRepository . }}{{ end }}
+{{- $namespace := .namespace }}
+{{- range (.pinnedImages | default list) }}
+{{- $parts := splitList "@" . }}
+{{- if or (ne (len $parts) 2) (not (regexMatch "^sha256:[0-9a-f]{64}$" (last $parts))) }}
+{{- fail (printf "signature exception: pinned image %q is not repository@sha256:<digest>" .) }}
+{{- end }}
+{{- $pattern := printf "^%s(:[A-Za-z0-9_][A-Za-z0-9._-]{0,127})?@%s$" (regexQuoteMeta (first $parts)) (last $parts) }}
+{{- $pinned = append $pinned (dict "namespace" $namespace "pattern" $pattern) }}
+{{- end }}
+{{- end }}
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: officina-platform-signature
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  {{- with $byRepository }}
+  matchConditions:
+    {{- range . }}
+    - name: {{ printf "signature-exception-%s" .component | trunc 63 | trimSuffix "-" }}
+      expression: >-
+        !(request.namespace == {{ .namespace | quote }} &&
+        (object.spec.containers + (has(object.spec.initContainers) ? object.spec.initContainers : []))
+        .all(c, {{ toJson .images }}.exists(r, c.image.startsWith(r + '@') || c.image.startsWith(r + ':'))))
+    {{- end }}
+  {{- end }}
+  matchImageReferences:
+    {{- if $pinned }}
+    - expression: >-
+        !({{ range $i, $p := $pinned }}{{ if $i }} || {{ end }}ref.matches(r'{{ $p.pattern }}'){{ end }})
+    {{- else }}
+    - glob: "*"
+    {{- end }}
+  validationConfigurations:
+    required: true
+    verifyDigest: true
+    mutateDigest: false
+  attestors:
+    - name: platform
+      cosign:
+        key:
+          data: {{ $key | quote }}
+        ctlog:
+          insecureIgnoreTlog: true
+          insecureIgnoreSCT: true
+  validations:
+    {{- range $pinned }}
+    # A pinned image is not selected above in any namespace, so it is kept
+    # to its own namespace here.
+    - expression: >-
+        request.namespace == {{ .namespace | quote }} ||
+        !(object.spec.containers + (has(object.spec.initContainers) ? object.spec.initContainers : []) +
+        (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : []))
+        .exists(c, c.image.matches(r'{{ .pattern }}'))
+      message: an image that skips signature verification in namespace {{ .namespace }} runs nowhere else
+    {{- end }}
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.platform])).all(e, e > 0) &&
+        (!has(images.initContainers) || images.initContainers.map(image, verifyImageSignatures(image, [attestors.platform])).all(e, e > 0))
+      message: every image must be a signed mirror reference of the lab, pinned by digest
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: officina-rbac-guard
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [rbac.authorization.k8s.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [clusterrolebindings, rolebindings, clusterroles]
+  variables:
+    - name: rke2Binding
+      expression: >-
+        object.kind == 'ClusterRoleBinding' &&
+        object.metadata.name == {{ .Values.rke2Binding.name | quote }} &&
+        has(object.subjects) && size(object.subjects) == 1 &&
+        object.subjects[0].kind == {{ .Values.rke2Binding.subject.kind | quote }} &&
+        object.subjects[0].namespace == {{ .Values.rke2Binding.subject.namespace | quote }} &&
+        object.subjects[0].name == {{ .Values.rke2Binding.subject.name | quote }}
+  validations:
+    - expression: >-
+        !(object.kind in ['ClusterRoleBinding', 'RoleBinding']) ||
+        object.roleRef.name != 'cluster-admin' || variables.rke2Binding
+      message: bindings to cluster-admin are refused
+    # An aggregated ClusterRole has no rules of its own: the API server
+    # presents the list as null, which is evaluated like an absent one.
+    - expression: >-
+        object.kind != 'ClusterRole' || !has(object.rules) || object.rules == null ||
+        !object.rules.exists(r, has(r.verbs) && '*' in r.verbs && has(r.resources) && '*' in r.resources)
+      message: a ClusterRole with every verb on every resource is refused
+---
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: officina-namespace-defaults
+spec:
+  evaluation:
+    generateExisting:
+      enabled: true
+    synchronize:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  matchConditions:
+    - name: not-owned-by-a-chart-or-stage
+      expression: {{ $notOwned | quote }}
+  variables:
+    - name: namespace
+      expression: object.metadata.name
+    - name: defaultDeny
+      expression: >-
+        [{"apiVersion": "networking.k8s.io/v1", "kind": "NetworkPolicy",
+          "metadata": {"name": "officina-default-deny", "namespace": string(variables.namespace)},
+          "spec": {"podSelector": {}, "policyTypes": ["Ingress", "Egress"]}}]
+  generate:
+    - expression: generator.Apply(variables.namespace, variables.defaultDeny)
+---
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: officina-namespace-pod-security
+spec:
+  failurePolicy: Fail
+  evaluation:
+    mutateExisting:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  matchConditions:
+    - name: not-owned-by-a-chart-or-stage
+      expression: {{ $notOwned | quote }}
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{metadata: Object.metadata{labels: {"pod-security.kubernetes.io/enforce": "restricted"}}}

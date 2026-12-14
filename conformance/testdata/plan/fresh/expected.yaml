@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected plan for the fresh lab. A change without a reason must still carry a
+# non-empty reason.
+changeCount: 18
+infrastructure:
+  - {stage: stage1, resource: "node1/os_baseline : Create the data mount point", action: create}
+  - {stage: stage1, resource: "node2/os_baseline : Create the data mount point", action: create}
+  - {stage: stage1, resource: "node3/os_baseline : Create the data mount point", action: create}
+  - {stage: stage1, resource: "node1/rke2_server : Write the RKE2 server configuration", action: create}
+  - {stage: stage1, resource: "node2/rke2_server : Write the RKE2 server configuration", action: create}
+  - {stage: stage1, resource: "node3/rke2_server : Write the RKE2 server configuration", action: create}
+  - {stage: stage1, resource: Namespace/cilium-secrets, action: create}
+  - {stage: stage1, resource: Deployment/kube-system/cilium-operator, action: create}
+  - {stage: stage1, resource: ConfigMap/kube-system/coredns, action: create}
+  - {stage: stage2, resource: kubernetes_namespace_v1.officina_gateway, action: create}
+  - {stage: stage2, resource: helm_release.cert_manager, action: create}
+  - {stage: stage3, resource: kubernetes_namespace_v1.officina_system, action: create}
+  - {stage: stage3, resource: helm_release.openbao, action: create}
+  - {stage: stage3, resource: kubernetes_manifest.root_application, action: create}
+gitops:
+  - {application: officina-sdv, resource: Application/namespaces, action: create, reason: to be created}
+  - {application: officina-sdv, resource: Application/admission, action: create, reason: to be created}
+  - {application: officina-sdv, resource: Application/secret-stores, action: create, reason: to be created}
+  - {application: officina-sdv, resource: Application/handshake-storage, action: create, reason: to be created}
+drift: []

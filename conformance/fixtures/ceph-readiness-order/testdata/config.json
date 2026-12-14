@@ -1,0 +1,31 @@
+{
+  "policy": {
+    "Enabled": true,
+    "Profile": "small",
+    "Conformance": true,
+    "ExistingCluster": true,
+    "Store": "officina",
+    "ExpectedOSDs": [
+      0,
+      1,
+      2
+    ],
+    "GitRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ProducerDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "devices": [
+    {
+      "node": "node-a",
+      "device": "/dev/loop1"
+    },
+    {
+      "node": "node-b",
+      "device": "/dev/loop1"
+    },
+    {
+      "node": "node-c",
+      "device": "/dev/loop1"
+    }
+  ],
+  "cephImage": "mirror/ceph@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+}

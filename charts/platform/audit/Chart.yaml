@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: audit
+description: >-
+  The audit collector (GitOps wave 4): the namespace officina-audit-collector
+  with its policies, the Service audit-collector on the fixed address the API
+  server's audit webhook uses, its certificate from the lab CA, and Fluent
+  Bit with two replicas. It receives the API server's audit webhook, the
+  secret store's http audit device, the forwarded file audit stream of the
+  secret store's sidecars and the GitOps tool's Kubernetes events,
+  normalises each record to an AuditEvent and writes it to the write-once
+  bucket officina-audit with the collector's own static keys.
+type: application
+version: 0.1.0
+appVersion: "5.1.3"
+dependencies:
+  # The locked chart, committed in charts/ (placed by `make chart-deps`).
+  - name: fluent-bit
+    version: 0.58.3
+    repository: https://fluent.github.io/helm-charts

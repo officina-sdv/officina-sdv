@@ -1,0 +1,25 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The namespace of the enabled component, with its Pod Security labels and its
+NetworkPolicies, before the component itself:
+  kueue-system    API server; the API server calls the admission webhook and
+                  the visibility API
+  argo-events     API server
+  argo-workflows  API server; the CRD install hook Job runs here too
+*/ -}}
+{{- $p := .Values.ports -}}
+{{- $servers := list -}}
+{{- range .Values.lab.serverAddresses }}{{ $servers = append $servers (printf "%s/32" .) }}{{ end -}}
+{{- if .Values.components.kueue }}
+{{ include "officina.namespace" (dict "root" . "name" "kueue-system" "apiserver" true "wave" "-1"
+  "ingress" (list (dict "name" "allow-apiserver-to-kueue" "fromCIDRs" $servers
+    "ports" (list (dict "port" $p.kueueWebhook) (dict "port" $p.kueueVisibility))))) }}
+{{- end }}
+{{- if .Values.components.events }}
+{{ include "officina.namespace" (dict "root" . "name" "argo-events" "apiserver" true "wave" "-1") }}
+{{- end }}
+{{- if .Values.components.workflows }}
+{{ include "officina.namespace" (dict "root" . "name" "argo-workflows" "apiserver" true "wave" "-1") }}
+{{- end }}

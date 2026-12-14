@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Values of the metrics-server add-on, with a pod spec that passes Pod
+# Security restricted.
+image:
+  repository: lock-repository:metrics-server-image
+  tag: lock-tag-digest:metrics-server-image
+
+replicas: 2
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+  runAsGroup: 65534
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  # The chart's own container default is user 1000; keep the pod's user.
+  runAsUser: 65534
+  capabilities:
+    drop: [ALL]
+
+hostNetwork:
+  enabled: false

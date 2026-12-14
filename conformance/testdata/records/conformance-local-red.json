@@ -1,0 +1,30 @@
+{
+  "apiVersion": "evidence.officina-sdv.github.io/v1alpha1",
+  "kind": "ConformanceRun",
+  "runId": "01JBQ6C0D1E2F3G4H5J6K7M8N9",
+  "mode": "expect-red",
+  "gitRevision": "0123456789abcdef0123456789abcdef01234567",
+  "runner": {
+    "binary": {
+      "goVersion": "go1.27.3",
+      "vcsRevision": "0123456789abcdef0123456789abcdef01234567",
+      "vcsModified": false,
+      "sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "operator": {"username": "jdoe", "verified": false, "osUser": "jdoe", "declaredName": "jdoe"}
+  },
+  "startedAt": "2026-10-29T09:00:00Z",
+  "endedAt": "2026-10-29T09:02:00Z",
+  "verdict": "pass",
+  "suites": [
+    {
+      "suite": "offline",
+      "verdict": "pass",
+      "checks": [
+        {"name": "ci.spdx", "suite": "offline", "verdict": "fail", "startedAt": "2026-10-29T09:00:00Z", "endedAt": "2026-10-29T09:00:01Z", "observations": ["not implemented"]},
+        {"name": "ci.schemas", "suite": "offline", "verdict": "fail", "startedAt": "2026-10-29T09:00:01Z", "endedAt": "2026-10-29T09:00:02Z", "observations": ["not implemented"]}
+      ]
+    }
+  ],
+  "artefacts": []
+}

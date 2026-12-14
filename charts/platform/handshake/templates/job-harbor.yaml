@@ -1,0 +1,24 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The tool jobs after the sso job, one sync wave each, so that each starts
+when the one before it has succeeded: the registry (wave 1: OIDC settings,
+project membership, the robot accounts of ci.identities) and the S3 store
+(wave 3: identity provider trust, auditor-read). The registry job reads the
+client secret the sso job writes. No two jobs share a wave: several of them
+read a secret's metadata, change it and write it back. The secret store's
+sign-on is not configured here: the handshake's role in the secret store
+reads and writes only its KV entries.
+*/ -}}
+{{- define "handshake.job.harbor" -}}
+{{ include "handshake.clientJob" (dict "root" . "name" "harbor" "hook" "PostSync" "wave" 1 "args" (list "harbor")) }}
+{{- end -}}
+{{- define "handshake.job.rgw" -}}
+{{ include "handshake.clientJob" (dict "root" . "name" "rgw" "hook" "PostSync" "wave" 3 "args" (list "rgw")) }}
+{{- end -}}
+{{- if and .Values.components.clients (include "handshake.released" .) }}
+{{ include "handshake.job.harbor" . }}
+---
+{{ include "handshake.job.rgw" . }}
+{{- end }}

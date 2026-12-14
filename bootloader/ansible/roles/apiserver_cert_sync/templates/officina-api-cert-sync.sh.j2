@@ -1,0 +1,30 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Copies the api.{{ officina_dns_zone }} certificate issued by cert-manager into the
+# API server's SNI certificate files. Managed by officina-bootloader.
+set -euo pipefail
+
+kubectl=(/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml)
+dir=/var/lib/officina/api-tls
+ns={{ apiserver_cert_sync_namespace }}
+secret={{ apiserver_cert_sync_secret }}
+
+crt="$("${kubectl[@]}" -n "$ns" get secret "$secret" -o 'jsonpath={.data.tls\.crt}' 2>/dev/null || true)"
+key="$("${kubectl[@]}" -n "$ns" get secret "$secret" -o 'jsonpath={.data.tls\.key}' 2>/dev/null || true)"
+if [ -z "$crt" ] || [ -z "$key" ]; then
+  exit 0 # not issued yet
+fi
+
+umask 077
+tmp="$(mktemp -d "$dir/.sync.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+printf '%s' "$crt" | base64 -d > "$tmp/tls.crt"
+printf '%s' "$key" | base64 -d > "$tmp/tls.key"
+if cmp -s "$tmp/tls.crt" "$dir/tls.crt" && cmp -s "$tmp/tls.key" "$dir/tls.key"; then
+  exit 0
+fi
+# The key first, so that the pair is never a new certificate with an old key.
+mv "$tmp/tls.key" "$dir/tls.key"
+mv "$tmp/tls.crt" "$dir/tls.crt"

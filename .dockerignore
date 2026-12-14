@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Build context of the project images (the repository root). Keeps local tool
+# downloads and OpenTofu working files out of the context, so that a local
+# build sees what a clean checkout holds (including the committed chart
+# dependency archives).
+.tools/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+ci-results-*.json

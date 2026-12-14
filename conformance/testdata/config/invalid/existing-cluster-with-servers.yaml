@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# An existing cluster together with servers.
+apiVersion: bootloader.officina-sdv.github.io/v1alpha1
+kind: LabConfig
+profile: small
+lab: {name: lab0, dnsZone: lab0.example.org}
+ingress: {address: 192.0.2.20}
+servers:
+  - {hostname: node1, address: 192.0.2.11}
+  - {hostname: node2, address: 192.0.2.12}
+  - {hostname: node3, address: 192.0.2.13}
+existingCluster:
+  kubeconfig: {path: /run/secrets/officina/kubeconfig}
+  cephDevices:
+    - {node: officina-lab0-control-plane, device: /dev/loop20}
+    - {node: officina-lab0-worker, device: /dev/loop21}
+    - {node: officina-lab0-worker2, device: /dev/loop22}
+certificateAuthority:
+  certificate: /etc/officina/ca.crt
+  privateKey: {path: /run/secrets/officina/ca.key}
+administrator: {email: admin@example.org}
+conformance: {enabled: true}

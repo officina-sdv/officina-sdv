@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: a successor that is neither a pool of the node-pool scheme nor the
+# node role control-plane.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature: []
+podSecurity:
+  - namespace: rook-ceph
+    level: privileged
+    reason: Ceph daemons need host paths and the raw storage partition
+    components:
+      - name: ceph-rgw
+        pods: {ownerKind: Deployment, names: [rook-ceph-rgw-], match: prefix}
+        reason: hostPath for dataDirHostPath and the runtime user of Ceph
+        placement: {nodes: shared, successor: gpu}

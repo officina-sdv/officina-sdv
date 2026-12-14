@@ -1,0 +1,107 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The identity provider's PostgreSQL cluster: three instances on local
+storage, the database owned by a group role, and two managed login roles that
+alternate on rotation. Their passwords come from the secret store through
+ExternalSecrets created after the namespace; Secret keycloak-db names the
+active role and holds its password, which the identity provider reads, so the
+rotation can renew the inactive role and switch the identity provider to it.
+*/ -}}
+{{- $db := .Values.keycloakDB -}}
+{{- $store := .Values.secretStore -}}
+{{- $mirror := .Values.platform.mirror -}}
+{{- range $db.roles }}
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $db.name }}-{{ . | replace "_" "-" }}
+  namespace: keycloak
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  refreshInterval: {{ $store.refreshInterval }}
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: {{ $store.name }}
+  target:
+    name: {{ $db.name }}-{{ . | replace "_" "-" }}
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: {{ . }}
+        # The rotation removes a disabled role's password from the entry
+        # (the role is NOLOGIN and no longer reads this Secret), so a
+        # missing property renders an empty value instead of failing.
+        password: {{ printf "{{ index . %q }}" . | quote }}
+  dataFrom:
+    - extract:
+        key: {{ $db.secretStoreEntry }}
+---
+{{- end }}
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $db.name }}
+  namespace: keycloak
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  refreshInterval: {{ $store.refreshInterval }}
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: {{ $store.name }}
+  target:
+    name: {{ $db.name }}
+    creationPolicy: Owner
+    template:
+      data:
+        # The active role: the first one until the rotation records another.
+        username: {{ printf "{{ index . \"activeRole\" | default %q }}" (index $db.roles 0) | quote }}
+        password: {{ printf "{{ if eq (index . \"activeRole\" | default %q) %q }}{{ .%s }}{{ else }}{{ .%s }}{{ end }}" (index $db.roles 0) (index $db.roles 1) (index $db.roles 1) (index $db.roles 0) | quote }}
+  dataFrom:
+    - extract:
+        key: {{ $db.secretStoreEntry }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ $db.name }}
+  namespace: keycloak
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  instances: {{ $db.instances }}
+  imageName: {{ printf "%s/%s:%s@%s" $mirror $db.image.path $db.image.tag $db.image.digest }}
+  storage:
+    size: {{ $db.storage.size }}
+    storageClass: {{ $db.storage.storageClass }}
+  {{- with $db.resources }}
+  resources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with $db.parameters }}
+  postgresql:
+    parameters:
+      {{- range $k, $v := . }}
+      {{ $k }}: {{ $v | toString | quote }}
+      {{- end }}
+  {{- end }}
+  bootstrap:
+    initdb:
+      database: {{ $db.database }}
+      # A group role without login owns the database; the login roles are
+      # its members.
+      owner: {{ $db.database }}
+  managed:
+    roles:
+      {{- range $db.roles }}
+      - name: {{ . }}
+        ensure: present
+        login: true
+        inRoles: [{{ $db.database }}]
+        passwordSecret:
+          name: {{ $db.name }}-{{ . | replace "_" "-" }}
+      {{- end }}

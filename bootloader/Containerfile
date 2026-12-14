@@ -1,0 +1,180 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# officina-bootloader deployer image. Build context: the repository root.
+#
+# The binary carries its own hash: it is built once with an all-zero
+# placeholder, the SHA-256 of that build is the binary hash, and the shipped
+# binary is built again with the hash baked in at the placeholder's place.
+# Two builds are needed because labels cannot be set from a build step:
+#
+#   1. --target binary-hash --output type=local,dest=<dir>   writes binary.sha256
+#   2. --build-arg VCS_REVISION=<commit> --build-arg BINARY_SHA256=<hash>
+#
+# The distribution packages come only from the two pinned snapshots below, of
+# the same date: the Debian main archive and the Debian security archive.
+# Their list is bootloader/distribution-packages.txt; the build fails when the
+# installed packages differ from it. Regenerate it with
+#   --target package-list --output type=local,dest=bootloader
+# The release pins both snapshot URLs in the component lock.
+#
+# Every other input that is not in the repository (chart archives, release
+# manifests, tools, the ansible.posix collection and the OpenTofu providers)
+# is placed by `lock-tool --deployer-inputs`, verified against the component
+# lock or the modules' .terraform.lock.hcl.
+#
+# Build reproducibly with BuildKit, SOURCE_DATE_EPOCH set to the commit time
+# and rewrite-timestamp=true.
+
+ARG DISTRIBUTION_SNAPSHOT=https://snapshot.debian.org/archive/debian/20261027T000000Z/
+ARG DISTRIBUTION_SECURITY_SNAPSHOT=https://snapshot.debian.org/archive/debian-security/20261027T000000Z/
+
+FROM docker.io/library/golang:1.27.3-trixie@sha256:c65ecfe613b539ac74c62a4c3b2c27e8f8a6076384c8f27e8a3c0f3be17cc385 AS golang
+
+FROM golang AS build
+ARG VCS_REVISION=""
+ARG BINARY_SHA256=""
+ENV CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN set -eu; \
+    git config --global --add safe.directory /src; \
+    pkg=github.com/officina-sdv/officina-sdv/bootloader/internal/buildinfo; \
+    zeros=0000000000000000000000000000000000000000000000000000000000000000; \
+    build() { \
+      go build -trimpath -buildvcs=true \
+        -ldflags="-buildid= -X ${pkg}.vcsRevision=${VCS_REVISION} -X ${pkg}.binarySHA256=$1" \
+        -o "$2" ./bootloader/cmd/officina-bootloader; \
+    }; \
+    mkdir -p /out; \
+    build "$zeros" /out/placeholder-build; \
+    sha256sum /out/placeholder-build | cut -c1-64 > /out/binary.sha256; \
+    if [ -n "$BINARY_SHA256" ]; then \
+      if [ "$BINARY_SHA256" != "$(cat /out/binary.sha256)" ]; then \
+        echo "BINARY_SHA256 $BINARY_SHA256 does not match this build ($(cat /out/binary.sha256))" >&2; exit 1; \
+      fi; \
+      build "$BINARY_SHA256" /out/officina-bootloader; \
+    fi; \
+    rm /out/placeholder-build
+
+# Writes binary.sha256 for the second build.
+FROM scratch AS binary-hash
+COPY --from=build /out/binary.sha256 /binary.sha256
+
+# The lock-verified inputs and the repository files the deployer reads, laid
+# out as /usr/share/officina. Only tracked files are copied from the checkout,
+# and not the SBOMs of the other locked images, which the deployer does not
+# read and which an image scanner would report as this image's content.
+FROM build AS inputs
+RUN set -eu; \
+    go run ./conformance/lockcheck/cmd/lock-tool --deployer-inputs /share --cache /tmp/lock-cache; \
+    rm -rf /tmp/lock-cache; \
+    mv /share/bin /tools; \
+    mkdir -p /collections; \
+    mv /share/ansible/ansible-posix.tar.gz /collections/ansible-posix-2.2.2.tar.gz; \
+    rmdir /share/ansible; \
+    git ls-files -z -- charts bootloader/addons bootloader/ansible bootloader/tofu ':!charts/officina-sdv/sbom' | xargs -0 cp --parents -t /share; \
+    mkdir -p /share/licences; \
+    cp LICENSE /share/licences/; \
+    git ls-files -z -- bootloader/licences | xargs -0 -I{} cp {} /share/licences/; \
+    chmod -R u=rwX,go=rX /share /tools /collections
+
+# Debian base by digest, upgraded and with the packages Ansible and SSH need,
+# and the distribution's CA certificates (the deployer verifies the upstream
+# registries over HTTPS), from the two pinned snapshots only (main and
+# security archive of the same date). The CA bundle of the build stage is
+# mounted for the HTTPS download and not kept.
+FROM docker.io/library/debian:trixie-slim@sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4 AS runtime
+ARG DISTRIBUTION_SNAPSHOT
+ARG DISTRIBUTION_SECURITY_SNAPSHOT
+ENV LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 DEBIAN_FRONTEND=noninteractive
+RUN --mount=type=bind,from=golang,source=/etc/ssl/certs/ca-certificates.crt,target=/run/build-ca.crt \
+    set -eu; \
+    export PERL_HASH_SEED=0 PERL_PERTURB_KEYS=0; \
+    rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*; \
+    { \
+      echo "deb [check-valid-until=no] ${DISTRIBUTION_SNAPSHOT} trixie main"; \
+      echo "deb [check-valid-until=no] ${DISTRIBUTION_SECURITY_SNAPSHOT} trixie-security main"; \
+    } > /etc/apt/sources.list.d/snapshot.list; \
+    dpkg-query -W -f '${Package} ${Version}\n' | LC_ALL=C sort > /tmp/base.txt; \
+    ca=-oAcquire::https::CaInfo=/run/build-ca.crt; \
+    apt-get "$ca" update; \
+    apt-get "$ca" upgrade -y --no-install-recommends; \
+    apt-get "$ca" install -y --no-install-recommends python3 openssh-client ca-certificates; \
+    dpkg-query -W -f '${Package} ${Version}\n' | LC_ALL=C sort > /tmp/all.txt; \
+    mkdir -p /usr/share/officina; \
+    { \
+      echo '# SPDX-FileCopyrightText: 2026 The Officina SDV Authors'; \
+      echo '# SPDX-License-Identifier: Apache-2.0'; \
+      echo '#'; \
+      echo '# Distribution packages that the officina-bootloader image installs or'; \
+      echo '# upgrades on top of its base image from the pinned main and security archive'; \
+      echo '# snapshots (name version). Generated by the image build (target'; \
+      echo '# package-list); the build fails when it differs.'; \
+      LC_ALL=C comm -13 /tmp/base.txt /tmp/all.txt; \
+    } > /usr/share/officina/distribution-packages.txt; \
+    rm -rf /tmp/base.txt /tmp/all.txt /var/lib/apt/lists/* /var/cache/apt/*.bin \
+      /var/log/apt/* /var/log/dpkg.log /var/log/alternatives.log \
+      /var/cache/ldconfig/aux-cache /var/lib/dpkg/*-old /var/cache/debconf/*-old; \
+    find /usr/lib/python3* -name __pycache__ -type d -prune -exec rm -rf {} +
+
+FROM scratch AS package-list
+COPY --from=runtime /usr/share/officina/distribution-packages.txt /distribution-packages.txt
+
+# ansible-core and its dependencies from bootloader/requirements.txt (hashes,
+# wheels only, no compiled bytecode) and the ansible.posix collection from its
+# verified tarball, offline.
+FROM runtime AS ansible
+RUN --mount=type=bind,from=golang,source=/etc/ssl/certs/ca-certificates.crt,target=/run/build-ca.crt \
+    set -eu; \
+    ca=-oAcquire::https::CaInfo=/run/build-ca.crt; \
+    apt-get "$ca" update; \
+    apt-get "$ca" install -y --no-install-recommends python3-venv
+COPY bootloader/requirements.txt /tmp/requirements.txt
+COPY bootloader/ansible/requirements.yml /tmp/requirements.yml
+COPY --from=inputs /collections/ /tmp/collections/
+RUN set -eu; \
+    python3 -m venv /opt/officina/ansible; \
+    /opt/officina/ansible/bin/pip install --no-cache-dir --disable-pip-version-check --no-input \
+      --require-hashes --no-deps --only-binary :all: --no-compile -r /tmp/requirements.txt; \
+    /opt/officina/ansible/bin/pip uninstall -y --disable-pip-version-check pip; \
+    HOME=/tmp/home /opt/officina/ansible/bin/ansible-galaxy collection install --offline \
+      -r /tmp/requirements.yml -p /usr/share/ansible/collections; \
+    find /opt/officina /usr/share/ansible -name __pycache__ -type d -prune -exec rm -rf {} +
+
+FROM runtime
+ARG VCS_REVISION
+ARG BINARY_SHA256
+LABEL org.opencontainers.image.title="officina-bootloader" \
+      org.opencontainers.image.source="https://github.com/officina-sdv/officina-sdv" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.revision="${VCS_REVISION}" \
+      io.github.officina-sdv.bootloader.binary-sha256="${BINARY_SHA256}"
+RUN --mount=type=bind,source=bootloader/distribution-packages.txt,target=/tmp/distribution-packages.txt \
+    if ! cmp -s /tmp/distribution-packages.txt /usr/share/officina/distribution-packages.txt; then \
+      echo "the installed distribution packages differ from bootloader/distribution-packages.txt:" >&2; \
+      diff /tmp/distribution-packages.txt /usr/share/officina/distribution-packages.txt >&2; \
+      exit 1; \
+    fi
+COPY --from=ansible /opt/officina/ansible /opt/officina/ansible
+COPY --from=ansible /usr/share/ansible /usr/share/ansible
+COPY --from=inputs /tools/ /usr/local/bin/
+COPY --from=inputs /share/ /usr/share/officina/
+COPY --from=build /out/officina-bootloader /usr/local/bin/officina-bootloader
+# A non-root user with a home for SSH and Ansible, and the documented mount
+# points. /run/officina is mode 1777 like /tmp, because container engines
+# give the tmpfs mounted there this directory's mode with root as owner.
+RUN set -eu; \
+    echo 'officina:x:65532:65532:officina-bootloader:/home/officina:/usr/sbin/nologin' >> /etc/passwd; \
+    echo 'officina:x:65532:' >> /etc/group; \
+    mkdir -p /home/officina /etc/officina /run/secrets/officina /var/lib/officina-bootloader /run/officina; \
+    chown 65532:65532 /home/officina /var/lib/officina-bootloader; \
+    chmod 0700 /home/officina /var/lib/officina-bootloader; \
+    chmod 1777 /run/officina
+ENV PATH=/opt/officina/ansible/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    HOME=/home/officina \
+    TF_CLI_CONFIG_FILE=/usr/share/officina/bootloader/tofu/cli.tfrc
+USER 65532:65532
+ENTRYPOINT ["/usr/local/bin/officina-bootloader"]

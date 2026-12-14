@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Schema-valid, refused by the lock comparison: the signature list names a
+# component that is not in the lock (here: legacy-dashboard).
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: rke2
+    namespace: kube-system
+    images:
+      - docker.io/rancher/hardened-kubernetes
+    reason: RKE2 static control-plane pods start before admission exists
+  - component: local-path-provisioner
+    namespace: local-path-storage
+    images:
+      - docker.io/rancher/local-path-provisioner
+    reason: Installed at stage 2, before the lab registry and admission exist
+  - component: cert-manager
+    namespace: cert-manager
+    images:
+      - quay.io/jetstack/cert-manager-controller
+    reason: Installed at stage 2, before the lab registry and admission exist
+  - component: openbao
+    namespace: openbao
+    images:
+      - quay.io/openbao/openbao
+    reason: Holds the signing key, so it runs before any image can be signed
+  - component: harbor
+    namespace: harbor
+    images:
+      - docker.io/goharbor/harbor-core
+    reason: The lab registry itself, which holds the signed mirror
+  - component: legacy-dashboard
+    namespace: legacy-dashboard
+    images:
+      - docker.io/example/legacy-dashboard
+    reason: Not a pinned component of the lab
+podSecurity: []

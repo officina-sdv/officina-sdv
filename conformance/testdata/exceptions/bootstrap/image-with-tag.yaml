@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: an image entry with a tag instead of one bare repository.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: openbao
+    namespace: openbao
+    images:
+      - quay.io/openbao/openbao:2.7.2
+    reason: Holds the signing key, so it runs before any image can be signed
+podSecurity: []

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# recover-unseal-key reads shares from the terminal, but is registered as not
+# interactive: fails.
+commands:
+  - command: officina-bootloader recover-unseal-key
+    page: docs/guide.md
+    check: conf.unseal-recovery
+    kind: command
+    preconditions: [an installed lab]
+    substitutions: {}
+    interactive: none
+    destructive: true

@@ -1,0 +1,440 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Inventory of the third-party software in the officina-bootloader image, with
+# versions and licences. Generated from charts/officina-sdv/components.lock.yaml,
+# bootloader/requirements.txt, the SBOM of the base image
+# (charts/officina-sdv/sbom/debian-13-slim.spdx.json) and the package list of the
+# pinned Debian snapshot (bootloader/distribution-packages.txt). Regenerate it
+# whenever one of them changes; the snapshot packages' list is written by
+# make licence-inventory SBOM=<SPDX SBOM of the deployer image>.
+# Licence expressions are copied from the SBOM unchanged, so lines can be long.
+# yamllint disable rule:line-length
+image: officina-bootloader
+baseImage:
+  name: debian-13-slim
+  source: docker.io/library/debian
+  version: trixie-20261027-slim
+  digest: sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
+components:
+  - name: ansible-core
+    version: "2.21.5"
+    licence: GPL-3.0-or-later
+    source: bootloader/requirements.txt
+    digest: sha256:eb77d25b7ca0296d4448f50cc4864cb5eaaf1a1edb59f280dd206a9de2c0cbdf
+  - name: ansible-posix
+    version: "2.2.2"
+    licence: GPL-3.0-or-later
+    source: https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/ansible-posix-2.2.2.tar.gz
+    digest: sha256:00a58c5d804c9adc99c3c3dc1b9f2246f4bb5f7337941440e0956f0e31c3b82b
+  - name: opentofu
+    version: "v1.13.2"
+    licence: MPL-2.0
+    source: https://github.com/opentofu/opentofu/releases/download/v1.13.2/tofu_1.13.2_linux_amd64.tar.gz
+    digest: sha256:ac05d9952662c7db28dd57e93f0a68018837bfdf9342384ec0987977c16a9645
+  - name: tofu-provider-helm
+    version: "3.3.0"
+    licence: MPL-2.0
+    source: registry.opentofu.org/hashicorp/helm
+  - name: tofu-provider-kubernetes
+    version: "3.4.0"
+    licence: MPL-2.0
+    source: registry.opentofu.org/hashicorp/kubernetes
+  - name: helm
+    version: "v4.3.1"
+    licence: Apache-2.0
+    source: https://get.helm.sh/helm-v4.3.1-linux-amd64.tar.gz
+    digest: sha256:0403a88ae20913d11b10a2467b50087721fea7581736da6b9d3992f5357fe54b
+  - name: kubectl
+    version: "v1.36.5"
+    licence: Apache-2.0
+    source: https://dl.k8s.io/release/v1.36.5/bin/linux/amd64/kubectl
+    digest: sha256:33bc88a24c3b09cf55bfd59e6ca977881b61fc3f25ab65bc80c65b430248648e
+  - name: cosign
+    version: "v3.1.4"
+    licence: Apache-2.0
+    source: https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-linux-amd64
+    digest: sha256:424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa
+  - name: crane
+    version: "v0.22.1"
+    licence: Apache-2.0
+    source: https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
+    digest: sha256:0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0
+pythonPackages:
+  - name: ansible-core
+    version: "2.21.5"
+    licence: "GPL-3.0-or-later"
+  - name: cffi
+    version: "2.1.1"
+    licence: "MIT-0"
+  - name: cryptography
+    version: "50.0.2"
+    licence: "Apache-2.0 OR BSD-3-Clause"
+  - name: jinja2
+    version: "3.1.6"
+    licence: "BSD-3-Clause"
+  - name: markupsafe
+    version: "3.0.4"
+    licence: "BSD-3-Clause"
+  - name: packaging
+    version: "26.3"
+    licence: "Apache-2.0 OR BSD-2-Clause"
+  - name: pycparser
+    version: "3.12"
+    licence: "BSD-3-Clause"
+  - name: pyyaml
+    version: "6.0.3"
+    licence: "MIT"
+  - name: resolvelib
+    version: "1.2.1"
+    licence: "ISC"
+distributionPackages:
+  base:
+    - name: apt
+      version: "3.0.3"
+      licence: "GPL-2.0-or-later AND curl AND BSD-3-Clause AND MIT AND GPL-2.0-only"
+    - name: base-files
+      version: "13.8+deb13u7"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND LicenseRef-12c6299793cdf486"
+    - name: base-passwd
+      version: "3.6.7"
+      licence: "GPL-2.0-only AND LicenseRef-abb60753a4b5686d"
+    - name: bash
+      version: "5.2.37-2+b10"
+      licence: "GPL-3.0-or-later AND GPL-3.0-only AND LicenseRef-4f0e9e13bc07dfe0 AND GPL-2.0-or-later AND GPL-2.0-only AND GFDL-1.3-no-invariants-only AND GFDL-1.3-only AND Latex2e AND BSD-4-Clause-UC AND MIT AND LicenseRef-7d439129f49f8b4c"
+    - name: bsdutils
+      version: "1:2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: coreutils
+      version: "9.7-3"
+      licence: "GPL-3.0-or-later AND BSD-4-Clause-UC AND GPL-3.0-only AND ISC AND FSFULLR AND GFDL-1.3-no-invariants-only AND GFDL-1.3-only"
+    - name: dash
+      version: "0.5.12-12"
+      licence: "BSD-3-Clause AND LicenseRef-abb60753a4b5686d AND GPL-2.0-or-later AND GPL-2.0-only"
+    - name: debconf
+      version: "1.5.91"
+      licence: "BSD-2-Clause"
+    - name: debian-archive-keyring
+      version: "2025.1"
+      licence: "GPL-2.0-or-later"
+    - name: debianutils
+      version: "5.23.2"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND LicenseRef-abb60753a4b5686d AND SMAIL-GPL"
+    - name: diffutils
+      version: "1:3.10-4"
+      licence: "GPL-3.0-or-later AND FSFULLR AND LGPL-2.1-or-later AND LicenseRef-97d647789566534c AND GPL-3.0-only AND GPL-3.0-or-later WITH texinfo-exception AND LGPL-2.0-or-later AND GPL-2.0-or-later AND X11 AND FSFAP AND GFDL-1.3-no-invariants-only AND LGPL-3.0-or-later AND LGPL-3.0-only AND LicenseRef-abb60753a4b5686d AND LGPL-2.0-only AND LGPL-2.1-only AND GPL-2.0-only AND GFDL-1.3-only"
+    - name: dpkg
+      version: "1.22.22"
+      licence: "GPL-2.0-or-later AND LicenseRef-3684da1e0c7ec660 AND GPL-2.0-only"
+    - name: findutils
+      version: "4.10.0-3"
+      licence: "GFDL-1.3-no-invariants-or-later AND GPL-3.0-or-later AND FSFAP AND LicenseRef-15e6981ccfded7c7 AND LicenseRef-d18a04e4feb46ca4 AND FSFULLR AND GPL-2.0-or-later AND X11 AND LicenseRef-abb60753a4b5686d AND LGPL-2.1-or-later AND LicenseRef-ce67d673d70dc9d2 AND LGPL-2.0-or-later AND LGPL-3.0-or-later AND BSD-3-Clause AND LicenseRef-e2887b35a5eba0d0 AND LGPL-3.0-only AND ISC AND GFDL-1.3-only AND GPL-2.0-only AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only"
+    - name: gcc-14-base
+      version: "14.2.0-19"
+      licence: "GPL-2.0-or-later AND GPL-3.0-only AND GFDL-1.2-only AND Artistic-2.0 AND LGPL-2.0-or-later"
+    - name: grep
+      version: "3.11-4"
+      licence: "GPL-3.0-or-later AND GPL-3.0-only"
+    - name: gzip
+      version: "1.13-1+deb13u1"
+      licence: "GPL-3.0-or-later AND LicenseRef-d594a2107d8e7651 AND LicenseRef-d945c63a350cfc43 AND GPL-3.0-only AND LicenseRef-bfb7b77ebb9c4da0"
+    - name: hostname
+      version: "3.25"
+      licence: "GPL-2.0-only"
+    - name: init-system-helpers
+      version: "1.69~deb13u1"
+      licence: "BSD-3-Clause AND GPL-2.0-or-later AND GPL-2.0-only"
+    - name: libacl1
+      version: "2.3.2-2+b1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only"
+    - name: libapt-pkg7.0
+      version: "3.0.3"
+      licence: "GPL-2.0-or-later AND curl AND BSD-3-Clause AND MIT AND GPL-2.0-only"
+    - name: libattr1
+      version: "1:2.5.2-3"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only"
+    - name: libaudit-common
+      version: "1:4.0.2-2+deb13u1"
+      licence: "GPL-2.0-only AND LGPL-2.1-only AND GPL-1.0-only"
+    - name: libaudit1
+      version: "1:4.0.2-2+deb13u1"
+      licence: "GPL-2.0-only AND LGPL-2.1-only AND GPL-1.0-only"
+    - name: libblkid1
+      version: "2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: libbsd0
+      version: "0.12.2-2"
+      licence: "BSD-3-Clause AND LicenseRef-b5bd2b50139ca836 AND BSD-2-Clause-NetBSD AND LicenseRef-c35881024c8fc09f AND LicenseRef-a270d1754e380e49 AND LicenseRef-5cf40fe1fa67583b AND BSD-2-Clause AND LicenseRef-2efc8a1f8553da49 AND LicenseRef-9d11dc0fc647162e AND ISC AND LicenseRef-961e5c4a0f36800e AND MIT AND LicenseRef-abb60753a4b5686d AND Beerware"
+    - name: libbz2-1.0
+      version: "1.0.8-6"
+      licence: "BSD-3-Clause AND GPL-2.0-only"
+    - name: libc-bin
+      version: "2.41-12+deb13u4"
+      licence: "LGPL-2.1-or-later AND LGPL-2.0-or-later AND LicenseRef-c6b2410a5c598c88 AND LGPL-3.0-or-later AND GPL-2.0-or-later AND LicenseRef-423408a015e1a81c AND GPL-2.0-only AND GPL-3.0-or-later AND FSFAP AND LicenseRef-c182a7dc004f285e AND LicenseRef-e81f367b8432b910 AND LicenseRef-74776a0cc7195ca2 AND LicenseRef-dc8726d2de821f66 AND LicenseRef-d6f9a4de9ffae498 AND LicenseRef-3ba59e3587be17a6 AND Unicode-DFS-2016 AND BSL-1.0 AND SunPro AND LicenseRef-aece73c3fcfabe34 AND LicenseRef-9333c215157468c2 AND LicenseRef-1340db71a4796d76 AND BSD-2-Clause AND LicenseRef-a43625359a0b6781 AND LicenseRef-8bf7c6b30c74e012 AND LicenseRef-fb4f6ca6869659b AND ISC AND LicenseRef-1d467a358256effa AND LicenseRef-abb60753a4b5686d AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: libc6
+      version: "2.41-12+deb13u4"
+      licence: "LGPL-2.1-or-later AND LGPL-2.0-or-later AND LicenseRef-c6b2410a5c598c88 AND LGPL-3.0-or-later AND GPL-2.0-or-later AND LicenseRef-423408a015e1a81c AND GPL-2.0-only AND GPL-3.0-or-later AND FSFAP AND LicenseRef-c182a7dc004f285e AND LicenseRef-e81f367b8432b910 AND LicenseRef-74776a0cc7195ca2 AND LicenseRef-dc8726d2de821f66 AND LicenseRef-d6f9a4de9ffae498 AND LicenseRef-3ba59e3587be17a6 AND Unicode-DFS-2016 AND BSL-1.0 AND SunPro AND LicenseRef-aece73c3fcfabe34 AND LicenseRef-9333c215157468c2 AND LicenseRef-1340db71a4796d76 AND BSD-2-Clause AND LicenseRef-a43625359a0b6781 AND LicenseRef-8bf7c6b30c74e012 AND LicenseRef-fb4f6ca6869659b AND ISC AND LicenseRef-1d467a358256effa AND LicenseRef-abb60753a4b5686d AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: libcap-ng0
+      version: "0.8.5-4+b1"
+      licence: "LGPL-2.1-or-later AND GPL-2.0-or-later AND GPL-3.0-only AND LGPL-2.1-only AND GPL-2.0-only"
+    - name: libcap2
+      version: "1:2.75-10+deb13u1+b3"
+      licence: "BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later"
+    - name: libcrypt1
+      version: "1:4.4.38-1"
+      licence: "NOASSERTION"
+    - name: libdb5.3t64
+      version: "5.3.28+dfsg2-9"
+      licence: "Sleepycat AND BSD-3-Clause AND MS-PL AND GPL-2.0-or-later AND Artistic-2.0 AND X11 AND LicenseRef-f903241c457972c7 AND LicenseRef-a58a180f0b4def25 AND LicenseRef-d73b6710504f8977 AND GPL-3.0-only AND Zlib"
+    - name: libdebconfclient0
+      version: "0.280"
+      licence: "BSD-2-Clause AND GPL-2.0-or-later AND GPL-2.0-only"
+    - name: libgcc-s1
+      version: "14.2.0-19"
+      licence: "NOASSERTION"
+    - name: libgmp10
+      version: "2:6.3.0+dfsg-3"
+      licence: "GPL-2.0-or-later AND LGPL-3.0-or-later AND GPL-3.0-or-later AND LicenseRef-4f0e9e13bc07dfe0 AND GPL-2.0-only AND GPL-3.0-only AND LGPL-3.0-only"
+    - name: libhogweed6t64
+      version: "3.10.1-1"
+      licence: "LGPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.0-or-later AND LGPL-2.0-only AND MIT AND LicenseRef-97d647789566534c AND LicenseRef-abb60753a4b5686d AND GPL-2.0-only AND LicenseRef-4e0f044946686354"
+    - name: liblastlog2-2
+      version: "2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: liblz4-1
+      version: "1.10.0-4"
+      licence: "GPL-2.0-or-later AND BSD-2-Clause AND GPL-2.0-only"
+    - name: liblzma5
+      version: "5.8.1-1+deb13u2"
+      licence: "0BSD AND GPL-2.0-or-later AND LGPL-2.1-or-later AND FSFULLR AND GPL-3.0-or-later WITH Autoconf-exception-macro AND LicenseRef-fd21f3c328b9bed1 AND LicenseRef-3cdc756d656e2ca AND LicenseRef-5043101562052462 AND FSFUL AND LicenseRef-d83a6885a824fb4 AND LicenseRef-e31d45987d439b46 AND LGPL-2.1-only AND GPL-2.0-only AND GPL-3.0-only"
+    - name: libmd0
+      version: "1.1.0-2+b1"
+      licence: "BSD-3-Clause AND LicenseRef-e92018f75ad73ea6 AND BSD-2-Clause AND BSD-2-Clause-NetBSD AND ISC AND Beerware AND LicenseRef-54581981ae1a2a3b AND LicenseRef-60502d325d1d92ff AND LicenseRef-74962231009a4ef"
+    - name: libmount1
+      version: "2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: libnettle8t64
+      version: "3.10.1-1"
+      licence: "LGPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.0-or-later AND LGPL-2.0-only AND MIT AND LicenseRef-97d647789566534c AND LicenseRef-abb60753a4b5686d AND GPL-2.0-only AND LicenseRef-4e0f044946686354"
+    - name: libpam-modules
+      version: "1.7.0-5"
+      licence: "BSD-3-Clause AND GPL-2.0-or-later AND GPL-1.0-only AND GPL-2.0-only AND GPL-3.0-only AND LicenseRef-4f0e9e13bc07dfe0 AND LicenseRef-eed92e38277c402b AND LGPL-2.0-or-later AND LGPL-2.0-only AND LicenseRef-abb60753a4b5686d AND Beerware"
+    - name: libpam-modules-bin
+      version: "1.7.0-5"
+      licence: "BSD-3-Clause AND GPL-2.0-or-later AND GPL-1.0-only AND GPL-2.0-only AND GPL-3.0-only AND LicenseRef-4f0e9e13bc07dfe0 AND LicenseRef-eed92e38277c402b AND LGPL-2.0-or-later AND LGPL-2.0-only AND LicenseRef-abb60753a4b5686d AND Beerware"
+    - name: libpam-runtime
+      version: "1.7.0-5"
+      licence: "BSD-3-Clause AND GPL-2.0-or-later AND GPL-1.0-only AND GPL-2.0-only AND GPL-3.0-only AND LicenseRef-4f0e9e13bc07dfe0 AND LicenseRef-eed92e38277c402b AND LGPL-2.0-or-later AND LGPL-2.0-only AND LicenseRef-abb60753a4b5686d AND Beerware"
+    - name: libpam0g
+      version: "1.7.0-5"
+      licence: "BSD-3-Clause AND GPL-2.0-or-later AND GPL-1.0-only AND GPL-2.0-only AND GPL-3.0-only AND LicenseRef-4f0e9e13bc07dfe0 AND LicenseRef-eed92e38277c402b AND LGPL-2.0-or-later AND LGPL-2.0-only AND LicenseRef-abb60753a4b5686d AND Beerware"
+    - name: libpcre2-8-0
+      version: "10.46-1~deb13u3"
+      licence: "LicenseRef-efa4171bc0cae787 AND BSD-3-Clause AND X11 AND BSD-2-Clause AND LicenseRef-abb60753a4b5686d"
+    - name: libseccomp2
+      version: "2.6.0-2"
+      licence: "LGPL-2.1-only"
+    - name: libselinux1
+      version: "3.8.1-1"
+      licence: "LicenseRef-abb60753a4b5686d AND GPL-2.0-only"
+    - name: libsemanage-common
+      version: "3.8.1-1"
+      licence: "LGPL-2.1-or-later AND LGPL-2.1-only AND GPL-2.0-only"
+    - name: libsemanage2
+      version: "3.8.1-1"
+      licence: "LGPL-2.1-or-later AND LGPL-2.1-only AND GPL-2.0-only"
+    - name: libsepol2
+      version: "3.8.1-1"
+      licence: "LGPL-2.1-or-later AND LGPL-2.1-only AND Zlib AND GPL-2.0-only AND GPL-2.0-or-later"
+    - name: libsmartcols1
+      version: "2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: libsqlite3-0
+      version: "3.46.1-7+deb13u2"
+      licence: "LicenseRef-abb60753a4b5686d AND GPL-2.0-or-later AND GPL-2.0-only"
+    - name: libssl3t64
+      version: "3.5.7-1~deb13u3"
+      licence: "Apache-2.0 AND Artistic-2.0 AND GPL-1.0-or-later AND GPL-1.0-only"
+    - name: libstdc++6
+      version: "14.2.0-19"
+      licence: "NOASSERTION"
+    - name: libsystemd0
+      version: "257.13-1~deb13u1"
+      licence: "LGPL-2.1-or-later AND CC0-1.0 AND LicenseRef-bf29d4370860637d AND MIT AND LicenseRef-abb60753a4b5686d AND GPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.1-only"
+    - name: libtinfo6
+      version: "6.5+20250216-2"
+      licence: "LicenseRef-461e73656ab4d0 AND X11 AND BSD-3-Clause"
+    - name: libudev1
+      version: "257.13-1~deb13u1"
+      licence: "LGPL-2.1-or-later AND CC0-1.0 AND LicenseRef-bf29d4370860637d AND MIT AND LicenseRef-abb60753a4b5686d AND GPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.1-only"
+    - name: libuuid1
+      version: "2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: libxxhash0
+      version: "0.8.3-2"
+      licence: "BSD-2-Clause AND GPL-2.0-or-later AND GPL-2.0-only"
+    - name: libzstd1
+      version: "1.5.7+dfsg-1"
+      licence: "BSD-3-Clause AND GPL-2.0-only AND Zlib AND MIT"
+    - name: login
+      version: "1:4.16.0-2+really2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: login.defs
+      version: "1:4.17.4-2"
+      licence: "BSD-3-Clause AND GPL-1.0-only AND GPL-2.0-or-later AND GPL-2.0-only"
+    - name: mawk
+      version: "1.3.4.20250131-1"
+      licence: "GPL-2.0-only AND X11 AND CC-BY-3.0"
+    - name: mount
+      version: "2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: ncurses-base
+      version: "6.5+20250216-2"
+      licence: "LicenseRef-461e73656ab4d0 AND X11 AND BSD-3-Clause"
+    - name: ncurses-bin
+      version: "6.5+20250216-2"
+      licence: "LicenseRef-461e73656ab4d0 AND X11 AND BSD-3-Clause"
+    - name: openssl-provider-legacy
+      version: "3.5.7-1~deb13u3"
+      licence: "Apache-2.0 AND Artistic-2.0 AND GPL-1.0-or-later AND GPL-1.0-only"
+    - name: passwd
+      version: "1:4.17.4-2"
+      licence: "BSD-3-Clause AND GPL-1.0-only AND GPL-2.0-or-later AND GPL-2.0-only"
+    - name: perl-base
+      version: "5.40.1-6+deb13u1"
+      licence: "GPL-1.0-or-later AND Artistic-2.0 AND MIT AND LicenseRef-48da3e37920b2f31 AND LicenseRef-f26d295b2031843 AND LicenseRef-804bb003c6a2e5ee AND LicenseRef-5c04fedb1301880a AND Zlib AND GPL-2.0-or-later AND FSFAP AND LicenseRef-6ded1dc35ad9b65d AND CC0-1.0 AND LicenseRef-a40e208a4885e027 AND LicenseRef-72d43f152d6ff8fe AND LicenseRef-5dafbc33c54f5dc1 AND BSD-3-Clause AND LicenseRef-c580c814dfe0f68d AND LicenseRef-70f62aeb66eefed5 AND Artistic-dist AND LGPL-2.1-only AND GPL-1.0-only AND GPL-2.0-only AND LicenseRef-a7fc6a281f31c55f"
+    - name: sed
+      version: "4.9-2+deb13u1"
+      licence: "GPL-3.0-or-later AND GPL-3.0-only AND X11 AND GFDL-1.3-no-invariants-or-later AND GFDL-1.3-only AND ISC AND BSD-4-Clause-UC AND LicenseRef-624b8f9a8d17a79d AND LicenseRef-48e0a17df621f443"
+    - name: sqv
+      version: "1.3.0-3+b2"
+      licence: "LGPL-2.0-or-later AND LGPL-2.0-only"
+    - name: sysvinit-utils
+      version: "3.14-4"
+      licence: "GPL-2.0-or-later AND LGPL-2.1-or-later AND GPL-3.0-only AND GPL-2.0-only AND LGPL-2.1-only"
+    - name: tar
+      version: "1.35+dfsg-3.1"
+      licence: "GPL-3.0-or-later AND GPL-3.0-only AND LicenseRef-4f0e9e13bc07dfe0 AND LGPL-2.1-or-later AND LGPL-2.1-only AND LGPL-3.0-or-later AND LGPL-3.0-only AND GPL-2.0-or-later AND GPL-2.0-only"
+    - name: tzdata
+      version: "2026e-0+deb13u1"
+      licence: "LicenseRef-abb60753a4b5686d"
+    - name: util-linux
+      version: "2.41.5-0+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d AND BSD-4-Clause AND MIT AND ISC AND BSD-3-Clause AND LicenseRef-8a3f5fa45b1b1c21 AND LGPL-2.0-or-later AND BSD-2-Clause AND LGPL-3.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only"
+    - name: zlib1g
+      version: "1:1.3.dfsg+really1.3.1-1+b1"
+      licence: "Zlib"
+  # Packages installed from the pinned snapshot, as listed in
+  # bootloader/distribution-packages.txt. Written by make licence-inventory:
+  # each licence comes from the image's SPDX SBOM or, where the SBOM names
+  # none, from the package's Debian copyright file in the pinned snapshot
+  # (licenceSource). ci.lockcheck compares this list with the package list.
+  snapshot:
+    - name: adduser
+      version: "3.152"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only"
+      licenceSource: sbom
+    - name: ca-certificates
+      version: "20250419+deb13u1"
+      licence: "GPL-2.0-or-later AND GPL-2.0-only AND MPL-2.0"
+      licenceSource: sbom
+    - name: libcbor0.10
+      version: "0.10.2-2"
+      licence: "MIT"
+      licenceSource: sbom
+    - name: libcom-err2
+      version: "1.47.2-3+b12"
+      licence: "GPL-2.0-only AND GPL-2.0-or-later AND 0BSD AND MIT AND LicenseRef-5112107adc2d6483 AND BSD-3-Clause AND LicenseRef-e50317ed61786bc6 AND LGPL-2.0-only AND Apache-2.0 AND ISC AND LicenseRef-4ea5d38059447ed2 AND Kazlib AND Latex2e AND GPL-2.0-or-later WITH Texinfo-exception"
+      licenceSource: sbom
+    - name: libedit2
+      version: "3.1-20250104-1"
+      licence: "BSD-3-Clause"
+      licenceSource: sbom
+    - name: libexpat1
+      version: "2.9.0-1~deb13u1"
+      licence: "MIT"
+      licenceSource: sbom
+    - name: libffi8
+      version: "3.4.8-2"
+      licence: "MIT AND X11 AND GPL-2.0-or-later AND GPL-3.0-or-later AND MPL-1.1 AND LGPL-2.1-or-later AND LicenseRef-abb60753a4b5686d"
+      licenceSource: sbom
+    - name: libfido2-1
+      version: "1.15.0-1+b1"
+      licence: "BSD-2-Clause AND ISC AND LicenseRef-abb60753a4b5686d"
+      licenceSource: sbom
+    - name: libgssapi-krb5-2
+      version: "1.21.3-5+deb13u1"
+      licence: "GPL-2.0-only"
+      licenceSource: sbom
+    - name: libk5crypto3
+      version: "1.21.3-5+deb13u1"
+      licence: "GPL-2.0-only"
+      licenceSource: sbom
+    - name: libkeyutils1
+      version: "1.6.3-6"
+      licence: "GPL-2.0-or-later AND LGPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.0-only"
+      licenceSource: sbom
+    - name: libkrb5-3
+      version: "1.21.3-5+deb13u1"
+      licence: "GPL-2.0-only"
+      licenceSource: sbom
+    - name: libkrb5support0
+      version: "1.21.3-5+deb13u1"
+      licence: "GPL-2.0-only"
+      licenceSource: sbom
+    - name: libncursesw6
+      version: "6.5+20250216-2"
+      licence: "X11 AND BSD-3-Clause"
+      licenceSource: debian-copyright
+    - name: libpython3-stdlib
+      version: "3.13.5-1"
+      licence: "PSF-2.0 AND MIT"
+      licenceSource: debian-copyright
+    - name: libpython3.13-minimal
+      version: "3.13.5-2+deb13u5"
+      licence: "GPL-2.0-only AND LicenseRef-b5b4cc09bc5f0e16 AND LicenseRef-95440421bfba3c1a AND LicenseRef-96d4be94b4dd2ad8 AND LicenseRef-bb588671838f3a3b AND LicenseRef-3ee1c0fa1fd8496e AND LicenseRef-ab247f162d3c6ddd AND LicenseRef-84068c6c3d1ef582 AND LicenseRef-2ed99c2862601b0 AND LicenseRef-7213f96e66b72aec AND LicenseRef-856d2671d0f27a7d"
+      licenceSource: sbom
+    - name: libpython3.13-stdlib
+      version: "3.13.5-2+deb13u5"
+      licence: "PSF-2.0 AND GPL-2.0-only AND MIT"
+      licenceSource: debian-copyright
+    - name: libreadline8t64
+      version: "8.2-6"
+      licence: "GPL-3.0-or-later AND GPL-3.0-only AND GPL-2.0-or-later AND GPL-2.0-only AND GFDL-1.3-no-invariants-or-later AND GFDL-1.3-or-later AND LicenseRef-8ca8070d1298fe8b"
+      licenceSource: sbom
+    - name: media-types
+      version: "13.0.0"
+      licence: "LicenseRef-50928525ea117d4d"
+      licenceSource: sbom
+    - name: netbase
+      version: "6.5"
+      licence: "GPL-2.0-only"
+      licenceSource: sbom
+    - name: openssh-client
+      version: "1:10.0p1-7+deb13u4"
+      licence: "LicenseRef-a4f9d3519e015098 AND LicenseRef-a9dd0c281bead145 AND LicenseRef-abb60753a4b5686d AND BSD-3-Clause AND LicenseRef-4e865d717bd2648b AND LicenseRef-e6e4be45e44c1eb9 AND BSD-2-Clause"
+      licenceSource: sbom
+    - name: openssl
+      version: "3.5.7-1~deb13u3"
+      licence: "Apache-2.0 AND Artistic-2.0 AND GPL-1.0-or-later AND GPL-1.0-only"
+      licenceSource: sbom
+    - name: python3
+      version: "3.13.5-1"
+      licence: "PSF-2.0 AND MIT"
+      licenceSource: debian-copyright
+    - name: python3-minimal
+      version: "3.13.5-1"
+      licence: "PSF-2.0 AND MIT"
+      licenceSource: debian-copyright
+    - name: python3.13
+      version: "3.13.5-2+deb13u5"
+      licence: "GPL-2.0-only AND LicenseRef-b5b4cc09bc5f0e16 AND LicenseRef-95440421bfba3c1a AND LicenseRef-96d4be94b4dd2ad8 AND LicenseRef-bb588671838f3a3b AND LicenseRef-3ee1c0fa1fd8496e AND LicenseRef-ab247f162d3c6ddd AND LicenseRef-84068c6c3d1ef582 AND LicenseRef-2ed99c2862601b0 AND LicenseRef-7213f96e66b72aec AND LicenseRef-856d2671d0f27a7d"
+      licenceSource: sbom
+    - name: python3.13-minimal
+      version: "3.13.5-2+deb13u5"
+      licence: "GPL-2.0-only AND LicenseRef-b5b4cc09bc5f0e16 AND LicenseRef-95440421bfba3c1a AND LicenseRef-96d4be94b4dd2ad8 AND LicenseRef-bb588671838f3a3b AND LicenseRef-3ee1c0fa1fd8496e AND LicenseRef-ab247f162d3c6ddd AND LicenseRef-84068c6c3d1ef582 AND LicenseRef-2ed99c2862601b0 AND LicenseRef-7213f96e66b72aec AND LicenseRef-856d2671d0f27a7d"
+      licenceSource: sbom
+    - name: readline-common
+      version: "8.2-6"
+      licence: "GPL-3.0-or-later AND GPL-3.0-only AND GPL-2.0-or-later AND GPL-2.0-only AND GFDL-1.3-no-invariants-or-later AND GFDL-1.3-or-later AND LicenseRef-8ca8070d1298fe8b"
+      licenceSource: sbom

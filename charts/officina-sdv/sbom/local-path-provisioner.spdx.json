@@ -1,0 +1,2811 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "docker.io/rancher/local-path-provisioner@sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f",
+  "documentNamespace": "http://trivy.dev/container_image/docker.io/rancher/local-path-provisioner@sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f-0a8706c7-fe5d-4ea9-88bd-57737dcafcac",
+  "creationInfo": {
+    "creators": [
+      "Organization: aquasecurity",
+      "Tool: trivy-0.75.0"
+    ],
+    "created": "2026-10-30T18:49:35Z"
+  },
+  "packages": [
+    {
+      "name": "usr/bin/local-path-provisioner",
+      "SPDXID": "SPDXRef-Application-55f151f6b8aac122",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "primaryPackagePurpose": "APPLICATION",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "Class: lang-pkgs"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "Type: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "docker.io/rancher/local-path-provisioner@sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f",
+      "SPDXID": "SPDXRef-ContainerImage-efbdbb05a720bd04",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:oci/local-path-provisioner@sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f?arch=amd64\u0026repository_url=index.docker.io%2Francher%2Flocal-path-provisioner"
+        }
+      ],
+      "primaryPackagePurpose": "CONTAINER",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "DiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "DiffID: sha256:c914ad2fcdcf5a7439ff4f89cf390c0afb2020fb5208e1c6f8fcd90c9e6e8702"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "ImageID: sha256:683316f41426e4fc774e1cd7388e3bcbd5d4d63837753a789d929d64365c399a"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "Reference: rancher/local-path-provisioner@sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "RepoDigest: rancher/local-path-provisioner@sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "SchemaVersion: 2"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "Size: 52708864"
+        }
+      ]
+    },
+    {
+      "name": "github.com/beorn7/perks",
+      "SPDXID": "SPDXRef-Package-a73d7725f7f8c34e",
+      "versionInfo": "v1.0.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/beorn7/perks@v1.0.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/beorn7/perks@v1.0.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/cespare/xxhash/v2",
+      "SPDXID": "SPDXRef-Package-c6451fdf8b53880e",
+      "versionInfo": "v2.3.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/cespare/xxhash/v2@v2.3.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/davecgh/go-spew",
+      "SPDXID": "SPDXRef-Package-55613736d37d249b",
+      "versionInfo": "v1.1.2-0.20180830191138-d8f796af33cc",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/davecgh/go-spew@v1.1.2-0.20180830191138-d8f796af33cc"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/davecgh/go-spew@v1.1.2-0.20180830191138-d8f796af33cc"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/emicklei/go-restful/v3",
+      "SPDXID": "SPDXRef-Package-adf7e469b929e040",
+      "versionInfo": "v3.12.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/emicklei/go-restful/v3@v3.12.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/emicklei/go-restful/v3@v3.12.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/fxamacker/cbor/v2",
+      "SPDXID": "SPDXRef-Package-a699e391db70112a",
+      "versionInfo": "v2.7.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/fxamacker/cbor/v2@v2.7.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/fxamacker/cbor/v2@v2.7.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/go-logr/logr",
+      "SPDXID": "SPDXRef-Package-b9c3847f4899d8fa",
+      "versionInfo": "v1.4.2",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/go-logr/logr@v1.4.2"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/go-logr/logr@v1.4.2"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/go-openapi/jsonpointer",
+      "SPDXID": "SPDXRef-Package-c65b5f81f7280f92",
+      "versionInfo": "v0.21.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/go-openapi/jsonpointer@v0.21.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/go-openapi/jsonpointer@v0.21.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/go-openapi/jsonreference",
+      "SPDXID": "SPDXRef-Package-d8c4985d0d49add3",
+      "versionInfo": "v0.21.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/go-openapi/jsonreference@v0.21.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/go-openapi/jsonreference@v0.21.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/go-openapi/swag",
+      "SPDXID": "SPDXRef-Package-25cf2f9902bb95d4",
+      "versionInfo": "v0.23.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/go-openapi/swag@v0.23.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/go-openapi/swag@v0.23.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/gogo/protobuf",
+      "SPDXID": "SPDXRef-Package-35d56ceda242cb3a",
+      "versionInfo": "v1.3.2",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/gogo/protobuf@v1.3.2"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/gogo/protobuf@v1.3.2"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/google/gnostic-models",
+      "SPDXID": "SPDXRef-Package-58caab41976849ec",
+      "versionInfo": "v0.6.9",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/google/gnostic-models@v0.6.9"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/google/gnostic-models@v0.6.9"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/google/go-cmp",
+      "SPDXID": "SPDXRef-Package-2ffd6f0a1d149d30",
+      "versionInfo": "v0.7.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/google/go-cmp@v0.7.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/google/go-cmp@v0.7.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/google/uuid",
+      "SPDXID": "SPDXRef-Package-1ad42fcc3843b471",
+      "versionInfo": "v1.6.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/google/uuid@v1.6.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/google/uuid@v1.6.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/josharian/intern",
+      "SPDXID": "SPDXRef-Package-db8127b324312b66",
+      "versionInfo": "v1.0.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/josharian/intern@v1.0.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/josharian/intern@v1.0.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/json-iterator/go",
+      "SPDXID": "SPDXRef-Package-aee445597fe0bc34",
+      "versionInfo": "v1.1.12",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/json-iterator/go@v1.1.12"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/json-iterator/go@v1.1.12"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/klauspost/compress",
+      "SPDXID": "SPDXRef-Package-8e41b7327840100c",
+      "versionInfo": "v1.17.11",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/klauspost/compress@v1.17.11"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/klauspost/compress@v1.17.11"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/mailru/easyjson",
+      "SPDXID": "SPDXRef-Package-aa63358e71bdb98c",
+      "versionInfo": "v0.9.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/mailru/easyjson@v0.9.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/mailru/easyjson@v0.9.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/miekg/dns",
+      "SPDXID": "SPDXRef-Package-ab02a43a17a92073",
+      "versionInfo": "v1.1.62",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/miekg/dns@v1.1.62"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/miekg/dns@v1.1.62"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/modern-go/concurrent",
+      "SPDXID": "SPDXRef-Package-b10d0dfed9e5744a",
+      "versionInfo": "v0.0.0-20180306012644-bacd9c7ef1dd",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/modern-go/concurrent@v0.0.0-20180306012644-bacd9c7ef1dd"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/modern-go/concurrent@v0.0.0-20180306012644-bacd9c7ef1dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/modern-go/reflect2",
+      "SPDXID": "SPDXRef-Package-e63a5374aafa0539",
+      "versionInfo": "v1.0.2",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/modern-go/reflect2@v1.0.2"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/modern-go/reflect2@v1.0.2"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/munnerz/goautoneg",
+      "SPDXID": "SPDXRef-Package-f0a116590cc132fa",
+      "versionInfo": "v0.0.0-20191010083416-a7dc8b61c822",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/pkg/errors",
+      "SPDXID": "SPDXRef-Package-ff1744dbbe39d0b7",
+      "versionInfo": "v0.9.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/pkg/errors@v0.9.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/pkg/errors@v0.9.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/prometheus/client_golang",
+      "SPDXID": "SPDXRef-Package-811af10c554a94b8",
+      "versionInfo": "v1.20.5",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/prometheus/client_golang@v1.20.5"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/prometheus/client_golang@v1.20.5"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/prometheus/client_model",
+      "SPDXID": "SPDXRef-Package-f0183600f25a3701",
+      "versionInfo": "v0.6.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/prometheus/client_model@v0.6.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/prometheus/client_model@v0.6.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/prometheus/common",
+      "SPDXID": "SPDXRef-Package-40f8eeb5719c7d6d",
+      "versionInfo": "v0.61.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/prometheus/common@v0.61.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/prometheus/common@v0.61.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/prometheus/procfs",
+      "SPDXID": "SPDXRef-Package-d44f486c0f40f1e1",
+      "versionInfo": "v0.15.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/prometheus/procfs@v0.15.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/prometheus/procfs@v0.15.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/rancher/local-path-provisioner",
+      "SPDXID": "SPDXRef-Package-89c44ce8e436836b",
+      "versionInfo": "v0.0.37",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/rancher/local-path-provisioner@v0.0.37"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/rancher/local-path-provisioner@v0.0.37"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/sirupsen/logrus",
+      "SPDXID": "SPDXRef-Package-dda1e5bda93c701d",
+      "versionInfo": "v1.9.4",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/sirupsen/logrus@v1.9.4"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/sirupsen/logrus@v1.9.4"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/spf13/pflag",
+      "SPDXID": "SPDXRef-Package-c0fb1a4baab9adf5",
+      "versionInfo": "v1.0.5",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/spf13/pflag@v1.0.5"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/spf13/pflag@v1.0.5"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/urfave/cli/v3",
+      "SPDXID": "SPDXRef-Package-a7930e85dea374c1",
+      "versionInfo": "v3.10.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/urfave/cli/v3@v3.10.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/urfave/cli/v3@v3.10.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "github.com/x448/float16",
+      "SPDXID": "SPDXRef-Package-30eaf40233dbbae3",
+      "versionInfo": "v0.8.4",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/github.com/x448/float16@v0.8.4"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: github.com/x448/float16@v0.8.4"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "go.yaml.in/yaml/v2",
+      "SPDXID": "SPDXRef-Package-55cb6b0899fab2be",
+      "versionInfo": "v2.4.2",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/go.yaml.in/yaml/v2@v2.4.2"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: go.yaml.in/yaml/v2@v2.4.2"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/net",
+      "SPDXID": "SPDXRef-Package-8cd429d0175b3220",
+      "versionInfo": "v0.56.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/golang.org/x/net@v0.56.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: golang.org/x/net@v0.56.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/oauth2",
+      "SPDXID": "SPDXRef-Package-446dfaa6c749afb8",
+      "versionInfo": "v0.27.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/golang.org/x/oauth2@v0.27.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: golang.org/x/oauth2@v0.27.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/sys",
+      "SPDXID": "SPDXRef-Package-4909ec0c0fae65e",
+      "versionInfo": "v0.46.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/golang.org/x/sys@v0.46.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: golang.org/x/sys@v0.46.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/term",
+      "SPDXID": "SPDXRef-Package-25d3de718cc51a7c",
+      "versionInfo": "v0.44.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/golang.org/x/term@v0.44.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: golang.org/x/term@v0.44.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/text",
+      "SPDXID": "SPDXRef-Package-217e4ca97d9743e9",
+      "versionInfo": "v0.39.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/golang.org/x/text@v0.39.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: golang.org/x/text@v0.39.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/time",
+      "SPDXID": "SPDXRef-Package-b31cebb276bbd030",
+      "versionInfo": "v0.9.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/golang.org/x/time@v0.9.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: golang.org/x/time@v0.9.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "google.golang.org/protobuf",
+      "SPDXID": "SPDXRef-Package-889ce350f72e888b",
+      "versionInfo": "v1.36.5",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/google.golang.org/protobuf@v1.36.5"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: google.golang.org/protobuf@v1.36.5"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "gopkg.in/evanphx/json-patch.v4",
+      "SPDXID": "SPDXRef-Package-3a9be3caee3225ee",
+      "versionInfo": "v4.12.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/gopkg.in/evanphx/json-patch.v4@v4.12.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: gopkg.in/evanphx/json-patch.v4@v4.12.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "gopkg.in/inf.v0",
+      "SPDXID": "SPDXRef-Package-89e92a326f180355",
+      "versionInfo": "v0.9.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/gopkg.in/inf.v0@v0.9.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: gopkg.in/inf.v0@v0.9.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "gopkg.in/yaml.v3",
+      "SPDXID": "SPDXRef-Package-928a0c81ea6eadfd",
+      "versionInfo": "v3.0.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/gopkg.in/yaml.v3@v3.0.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: gopkg.in/yaml.v3@v3.0.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "k8s.io/api",
+      "SPDXID": "SPDXRef-Package-1fed799421792508",
+      "versionInfo": "v0.33.2",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/k8s.io/api@v0.33.2"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: k8s.io/api@v0.33.2"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "k8s.io/apimachinery",
+      "SPDXID": "SPDXRef-Package-63f94781d99a70c2",
+      "versionInfo": "v0.33.2",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/k8s.io/apimachinery@v0.33.2"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: k8s.io/apimachinery@v0.33.2"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "k8s.io/client-go",
+      "SPDXID": "SPDXRef-Package-1648fe2a31be75ca",
+      "versionInfo": "v0.33.2",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/k8s.io/client-go@v0.33.2"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: k8s.io/client-go@v0.33.2"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "k8s.io/klog/v2",
+      "SPDXID": "SPDXRef-Package-97ae5df3a31166f4",
+      "versionInfo": "v2.130.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/k8s.io/klog/v2@v2.130.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: k8s.io/klog/v2@v2.130.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "k8s.io/kube-openapi",
+      "SPDXID": "SPDXRef-Package-d32f646a531912fd",
+      "versionInfo": "v0.0.0-20250318190949-c8a335a9a2ff",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/k8s.io/kube-openapi@v0.0.0-20250318190949-c8a335a9a2ff"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: k8s.io/kube-openapi@v0.0.0-20250318190949-c8a335a9a2ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "k8s.io/utils",
+      "SPDXID": "SPDXRef-Package-3b645bd115c89d8e",
+      "versionInfo": "v0.0.0-20241210054802-24370beab758",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/k8s.io/utils@v0.0.0-20241210054802-24370beab758"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: k8s.io/utils@v0.0.0-20241210054802-24370beab758"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "sigs.k8s.io/json",
+      "SPDXID": "SPDXRef-Package-d26565e2542ac3e7",
+      "versionInfo": "v0.0.0-20241014173422-cfa47c3a1cc8",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/sigs.k8s.io/json@v0.0.0-20241014173422-cfa47c3a1cc8"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: sigs.k8s.io/json@v0.0.0-20241014173422-cfa47c3a1cc8"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "sigs.k8s.io/randfill",
+      "SPDXID": "SPDXRef-Package-c3538ecdc40622b4",
+      "versionInfo": "v1.0.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/sigs.k8s.io/randfill@v1.0.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: sigs.k8s.io/randfill@v1.0.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "sigs.k8s.io/sig-storage-lib-external-provisioner/v11",
+      "SPDXID": "SPDXRef-Package-b6aa2cc21f7819ba",
+      "versionInfo": "v11.0.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/sigs.k8s.io/sig-storage-lib-external-provisioner/v11@v11.0.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: sigs.k8s.io/sig-storage-lib-external-provisioner/v11@v11.0.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "sigs.k8s.io/structured-merge-diff/v4",
+      "SPDXID": "SPDXRef-Package-3e490f59736f59e9",
+      "versionInfo": "v4.6.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/sigs.k8s.io/structured-merge-diff/v4@v4.6.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: sigs.k8s.io/structured-merge-diff/v4@v4.6.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "sigs.k8s.io/yaml",
+      "SPDXID": "SPDXRef-Package-18301709e7b0c7b7",
+      "versionInfo": "v1.5.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/sigs.k8s.io/yaml@v1.5.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: sigs.k8s.io/yaml@v1.5.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    },
+    {
+      "name": "stdlib",
+      "SPDXID": "SPDXRef-Package-cbbe49c1313dbcd4",
+      "versionInfo": "v1.26.5",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: usr/bin/local-path-provisioner",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:golang/stdlib@v1.26.5"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDiffID: sha256:5d72085365586e15c6b08469eb3a210430d358fad705018bfc376d494b1434dd"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "LayerDigest: sha256:c64afc05d6aa504221f2b3a42d3e06bd429728549eabbc7e24554150567d23ff"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: stdlib@v1.26.5"
+        },
+        {
+          "annotator": "Tool: trivy-0.75.0",
+          "annotationDate": "2026-10-30T18:49:35Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: gobinary"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-Application-55f151f6b8aac122",
+      "relatedSpdxElement": "SPDXRef-Package-89c44ce8e436836b",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-ContainerImage-efbdbb05a720bd04",
+      "relatedSpdxElement": "SPDXRef-Application-55f151f6b8aac122",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relatedSpdxElement": "SPDXRef-ContainerImage-efbdbb05a720bd04",
+      "relationshipType": "DESCRIBES"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-1648fe2a31be75ca",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-18301709e7b0c7b7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-1ad42fcc3843b471",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-1fed799421792508",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-217e4ca97d9743e9",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-25cf2f9902bb95d4",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-25d3de718cc51a7c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-2ffd6f0a1d149d30",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-30eaf40233dbbae3",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-35d56ceda242cb3a",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-3a9be3caee3225ee",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-3b645bd115c89d8e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-3e490f59736f59e9",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-40f8eeb5719c7d6d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-446dfaa6c749afb8",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-4909ec0c0fae65e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-55613736d37d249b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-55cb6b0899fab2be",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-58caab41976849ec",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-63f94781d99a70c2",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-811af10c554a94b8",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-889ce350f72e888b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-89e92a326f180355",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-8cd429d0175b3220",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-8e41b7327840100c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-928a0c81ea6eadfd",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-97ae5df3a31166f4",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-a699e391db70112a",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-a73d7725f7f8c34e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-a7930e85dea374c1",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-aa63358e71bdb98c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-ab02a43a17a92073",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-adf7e469b929e040",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-aee445597fe0bc34",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-b10d0dfed9e5744a",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-b31cebb276bbd030",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-b6aa2cc21f7819ba",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-b9c3847f4899d8fa",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-c0fb1a4baab9adf5",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-c3538ecdc40622b4",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-c6451fdf8b53880e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-c65b5f81f7280f92",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-cbbe49c1313dbcd4",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-d26565e2542ac3e7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-d32f646a531912fd",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-d44f486c0f40f1e1",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-d8c4985d0d49add3",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-db8127b324312b66",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-dda1e5bda93c701d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-e63a5374aafa0539",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-f0183600f25a3701",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-f0a116590cc132fa",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-89c44ce8e436836b",
+      "relatedSpdxElement": "SPDXRef-Package-ff1744dbbe39d0b7",
+      "relationshipType": "DEPENDS_ON"
+    }
+  ]
+}

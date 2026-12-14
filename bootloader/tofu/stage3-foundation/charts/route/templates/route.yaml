@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Values.host }}{{ if not .Values.defaultBackend }}-refused{{ end }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: https
+  hostnames:
+    - {{ printf "%s.%s" .Values.host .Values.dnsZone | quote }}
+  rules:
+    {{- range .Values.blockedPaths }}
+    # Refused from outside the cluster: a rule without a backend forwards
+    # nothing and answers with an error.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ .path | quote }}
+          {{- with .method }}
+          method: {{ . }}
+          {{- end }}
+    {{- end }}
+    {{- if .Values.defaultBackend }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ .Values.service }}
+          port: {{ .Values.port }}
+    {{- end }}
+---
+# The gateway's Envoy forwards with Cilium's ingress identity, which a
+# Kubernetes NetworkPolicy cannot name.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ printf "allow-gateway-to-%s" .Values.host }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels:
+      {{- toYaml .Values.podLabels | nindent 6 }}
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: {{ .Values.podPort | default .Values.port | quote }}
+              protocol: TCP

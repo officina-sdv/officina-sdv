@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+- name: Fixture play
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Run a read-only command
+      ansible.builtin.command: /bin/true
+      changed_when: false

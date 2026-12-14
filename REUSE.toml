@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licence annotations for files that cannot carry a header: JSON and NDJSON
+# fixtures, exported evidence fixtures, images, and generated files; and the
+# upstream licence and copyright of upstream files committed unchanged.
+version = 1
+
+[[annotations]]
+path = [
+  "conformance/testdata/**/*.json",
+  "conformance/fixtures/ceph-readiness-order/testdata/*.json",
+  "conformance/testdata/**/*.ndjson",
+  "conformance/testdata/export/**",
+  "docs/images/**/*.png",
+  "bootloader/tofu/**/.terraform.lock.hcl",
+  "charts/officina-sdv/sbom/*.spdx.json",
+  "go.sum",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The Officina SDV Authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Upstream chart archives committed unchanged as the locked dependencies of
+# the platform charts (placed by `make chart-deps`), with their upstream
+# licence and copyright. The licence is the lock entry's for each. A holder
+# is the one the archive's files name; where they name none, the
+# contributors of the source repository that the archive's Chart.yaml (or
+# the lock entry) gives.
+
+# Kyverno and its reports-server subchart name no holder (sources
+# github.com/kyverno/kyverno and github.com/kyverno/reports-server); the
+# Bitnami PostgreSQL subchart's files carry "Copyright VMware, Inc." and its
+# README "Copyright (c) 2024 Broadcom".
+[[annotations]]
+path = "charts/platform/admission/charts/kyverno-*.tgz"
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "The contributors to github.com/kyverno/kyverno and github.com/kyverno/reports-server",
+  "VMware, Inc.",
+  "Broadcom Inc. and/or its subsidiaries",
+]
+SPDX-License-Identifier = "Apache-2.0"
+
+# Names no holder; the chart's repository is the lock entry's source.
+[[annotations]]
+path = "charts/platform/audit/charts/fluent-bit-*.tgz"
+precedence = "override"
+SPDX-FileCopyrightText = "The contributors to github.com/fluent/helm-charts"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The holder as the chart's file headers write it.
+[[annotations]]
+path = "charts/platform/databases/charts/cloudnative-pg-*.tgz"
+precedence = "override"
+SPDX-FileCopyrightText = "contributors to CloudNativePG, established as CloudNativePG a Series of LF Projects, LLC."
+SPDX-License-Identifier = "Apache-2.0"
+
+# Names no holder (source github.com/rook/rook).
+[[annotations]]
+path = "charts/platform/object-store/charts/rook-ceph-*.tgz"
+precedence = "override"
+SPDX-FileCopyrightText = "The contributors to github.com/rook/rook"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Name no holder; maintainer argoproj, home github.com/argoproj/argo-helm.
+[[annotations]]
+path = [
+  "charts/platform/workflows/charts/argo-events-*.tgz",
+  "charts/platform/workflows/charts/argo-workflows-*.tgz",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "The contributors to github.com/argoproj/argo-helm"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Kueue's chart files carry "Copyright The Kubernetes Authors." It comes
+# from an OCI repository: the lock records its manifest digest, and the
+# committed manifest names the archive's digest.
+[[annotations]]
+path = [
+  "charts/platform/workflows/charts/kueue-*.tgz",
+  "charts/officina-sdv/chart-manifests/kueue-*.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "The Kubernetes Authors"
+SPDX-License-Identifier = "Apache-2.0"

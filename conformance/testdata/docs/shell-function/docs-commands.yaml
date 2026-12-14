@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The function definition is one entry of kind function with its whole body;
+# its call is a command of its own. Passes.
+commands:
+  - command: |
+      officina-bootloader() {
+        docker run --rm -it -v "$HOME/officina/etc:/etc/officina:ro" -e OFFICINA_DEPLOYER_IMAGE="$OFFICINA_IMAGE" "$OFFICINA_IMAGE" "$@"
+      }
+    page: docs/guide.md
+    check: conf.operator-auth
+    kind: function
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: officina-bootloader versions --output json
+    page: docs/guide.md
+    check: conf.operator-auth
+    kind: command
+    preconditions: [an installed lab]
+    substitutions: {}
+    interactive: browser
+    destructive: false

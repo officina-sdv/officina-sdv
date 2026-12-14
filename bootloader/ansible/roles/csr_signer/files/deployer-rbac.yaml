@@ -1,0 +1,167 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Cluster roles of the deployer and of the conformance runner. None grants
+# every verb on every resource.
+#
+# - officina-deployer: everything plan and apply need, including the run
+#   Lease and the OpenTofu state Secrets. Bound to the deployer's client
+#   certificates (officina:deployer) and to platform administrators.
+# - officina-deployer-read: only what versions and alerts list read. Bound to
+#   auditors; no Secrets, no Leases, no write.
+# - officina-conformance: what the conformance runner reads and dry-runs.
+#
+# The namespace officina-system is created here, with its Pod Security
+# label, because the deployer's run Lease and the OpenTofu state of stage 2
+# live in it from the first run after the cluster exists. Stage 3 adds its
+# NetworkPolicies, service account and Roles as its first step.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: officina-system
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+    officina-sdv.github.io/installed-by: officina-bootloader
+    officina-sdv.github.io/stage: stage3
+    officina-sdv.github.io/component: officina-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-deployer
+rules:
+  - apiGroups: [""]
+    resources:
+      - namespaces
+      - pods
+      - pods/log
+      - services
+      - endpoints
+      - configmaps
+      - secrets
+      - serviceaccounts
+      - serviceaccounts/token
+      - persistentvolumes
+      - persistentvolumeclaims
+      - events
+      - limitranges
+      - resourcequotas
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: [nodes]
+    verbs: [get, list, watch, patch]
+  - apiGroups: [apps, batch, policy, autoscaling, networking.k8s.io, discovery.k8s.io, storage.k8s.io, scheduling.k8s.io, node.k8s.io]
+    resources: ["*"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [roles, rolebindings, clusterroles, clusterrolebindings]
+    verbs: [get, list, watch, create, update, patch, delete, bind, escalate]
+  - apiGroups: [apiextensions.k8s.io, admissionregistration.k8s.io, apiregistration.k8s.io]
+    resources: ["*"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [certificates.k8s.io]
+    resources: [certificatesigningrequests]
+    verbs: [get, list, watch, create]
+  - apiGroups:
+      - cilium.io
+      - gateway.networking.k8s.io
+      - cert-manager.io
+      - acme.cert-manager.io
+      - argoproj.io
+      - external-secrets.io
+      - generators.external-secrets.io
+      - kyverno.io
+      - policies.kyverno.io
+      - reports.kyverno.io
+      - wgpolicyk8s.io
+      - ceph.rook.io
+      - objectbucket.io
+      - postgresql.cnpg.io
+      - monitoring.coreos.com
+    resources: ["*"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [authentication.k8s.io]
+    resources: [tokenreviews]
+    verbs: [create]
+  - apiGroups: [authorization.k8s.io]
+    resources: [selfsubjectaccessreviews, subjectaccessreviews]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: officina-deployer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: officina-deployer
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: officina:deployer
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: oidc:officina-admin
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-deployer-read
+rules:
+  - apiGroups: [""]
+    resources: [pods, namespaces, nodes]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [platform-signing-key, break-glass-alerts]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: officina-deployer-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: officina-deployer-read
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: oidc:officina-auditor
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-conformance
+rules:
+  - apiGroups: ["", apps, batch, policy, networking.k8s.io, rbac.authorization.k8s.io, storage.k8s.io, coordination.k8s.io]
+    resources: ["*"]
+    verbs: [get, list, watch]
+  - apiGroups: [cilium.io, gateway.networking.k8s.io, cert-manager.io, argoproj.io, kyverno.io, external-secrets.io, ceph.rook.io]
+    resources: ["*"]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods, namespaces]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [serviceaccounts/token]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: officina-conformance
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: officina-conformance
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: officina:conformance

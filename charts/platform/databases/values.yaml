@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+lab:
+  serverAddresses: []
+
+ingress:
+  address: ""
+
+platform:
+  # Lab mirror of every locked image.
+  mirror: harbor.lab.example/officina-mirror
+
+bootstrapExceptions: {}
+
+# The identity provider's PostgreSQL cluster.
+keycloakDB:
+  name: keycloak-db
+  instances: 3
+  storage:
+    size: 10Gi
+    storageClass: local-path
+  # Requests and limits of each instance, and PostgreSQL parameters (for
+  # example shared_buffers); none by default, PostgreSQL's own defaults.
+  resources: {}
+  parameters: {}
+  database: keycloak
+  # The two login roles that alternate on rotation; the secret store entry
+  # holds both passwords and, after the first rotation, the active role.
+  roles: [keycloak_a, keycloak_b]
+  secretStoreEntry: officina/keycloak/db
+  # PostgreSQL image below the mirror and its locked digest (lock entry
+  # postgresql).
+  image:
+    path: cloudnative-pg/postgresql
+    tag: 18.6-system-trixie
+    digest: sha256:348997438269fddc0e2825e00594367ad61751adb08a7698a0a14f793b0dc2ce
+
+secretStore:
+  name: openbao
+  refreshInterval: 1h
+
+ports:
+  # The port of Keycloak that the gateway reaches; TLS ends at the gateway,
+  # as for every tool.
+  keycloak: 8443
+  # The cluster port between the Keycloak replicas (JGroups).
+  keycloakCluster: 7800
+  postgres: 5432
+  # The instance manager's status port, called by the operator.
+  instanceStatus: 8000
+  # The operator's admission webhook, called by the API server.
+  cnpgWebhook: 9443
+  # The audit collector's syslog over TLS input.
+  auditSyslog: 6514
+
+# The CloudNativePG operator, from the locked chart, in cnpg-system.
+cloudnative-pg:
+  namespaceOverride: cnpg-system
+  image:
+    # <mirror>/cloudnative-pg/cloudnative-pg; the root application sets it
+    # from platform.mirror.
+    repository: harbor.lab.example/officina-mirror/cloudnative-pg/cloudnative-pg
+    # Lock entry cloudnative-pg-image: <version>@<digest>.
+    tag: 1.30.1@sha256:923c267ec29636db3bee20f993d0ec4973fa22998e1adad37da79e4d32b5bc07
+  monitoring:
+    podMonitorEnabled: false
+    grafanaDashboard:
+      create: false

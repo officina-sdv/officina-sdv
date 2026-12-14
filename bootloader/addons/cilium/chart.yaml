@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Cilium: CNI with kube-proxy replacement, L2 announcements, LB IPAM and the
+# Gateway API. The chart archive is placed next to this file as chart.tgz by
+# the image build; the deployer checks its SHA-256 against this lock entry.
+component: cilium

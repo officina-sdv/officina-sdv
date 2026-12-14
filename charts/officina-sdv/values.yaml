@@ -1,0 +1,109 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Values of the root chart. The deployer passes the lab values of the lab
+# configuration when it creates the root application; the defaults below are
+# for everything else. The deployer reads audit.collectorClusterIP from here
+# as well, for the API server's audit webhook, so the two can never differ.
+
+lab:
+  dnsZone: ""
+  # Addresses of the lab servers (API server and host-network callers).
+  serverAddresses: []
+  # The lab CA certificate (PEM), which the identity provider trusts for the
+  # audit collector's syslog input.
+  caCertificate: ""
+  # On an existing cluster, existingCluster.cephDevices: one loop device per
+  # node ({node, device}) for its OSD. Empty on servers.
+  cephDevices: []
+
+ingress:
+  # Address of the shared gateway.
+  address: ""
+
+git:
+  # Repository and revision every Application is reconciled from.
+  url: ""
+  revision: ""
+
+platform:
+  # Public part of the platform signing key, for the admission policy.
+  signingPublicKey: ""
+  # Lab mirror of every locked image: <mirror>/<upstream path>@<digest>.
+  mirror: ""
+
+conformance:
+  # Installs the conformance identity (test labs only).
+  enabled: false
+
+# The lab profile's component values per platform chart (components.<chart>),
+# merged over the chart's own values. The deployer sets them from the profile
+# file; the minimum profile sets none.
+components: {}
+
+audit:
+  # Fixed ClusterIP of Service audit-collector in officina-audit-collector,
+  # inside the service network 10.43.0.0/16. The API server reaches the
+  # collector by this address, without cluster DNS.
+  collectorClusterIP: 10.43.0.250
+
+evidence:
+  # Default COMPLIANCE retention of the evidence and audit buckets.
+  retentionDays: 1095
+
+objectStore:
+  # Port of the S3 store's Service inside the cluster. This is the only
+  # declaration: every platform chart receives it as
+  # global.objectStore.port, for the object gateway and its route, for
+  # every consumer's endpoint.
+  port: 8080
+  # Port the object gateway's pods listen on. The storage operator fixes it
+  # for gateways off the host network, whatever the Service port is, so it
+  # changes only with the operator. Network policies select pods, not the
+  # Service: every S3 policy opens this port
+  # (global.objectStore.gatewayPodPort).
+  gatewayPodPort: 8080
+
+secrets:
+  # Maximum age of every rotatable managed secret; set by the deployer from
+  # the lab configuration.
+  maxAgeDays: 30
+
+# Contact of the first platform administrator. Passed only to the
+# Application handshake (wave 5), so that a contact change is one planned
+# change on that Application.
+administrator:
+  email: ""
+  name: ""
+
+handshake:
+  image:
+    # Locked digest of the released officina-handshake image (lock entry
+    # officina-handshake), passed to both handshake Applications; their jobs
+    # are rendered only once it is set.
+    digest: ""
+    # Repository path of that image below platform.mirror, set by the
+    # deployer from the same lock entry, so that the jobs name the mirrored
+    # image. Empty: the handshake chart's default, the released image's path.
+    path: ""
+
+ci:
+  # CI identities: one Harbor robot account each, with access to the named
+  # projects only, delivered as a Secret into its namespace.
+  identities:
+    - name: officina-ci
+      namespace: officina-workflows
+      projects:
+        - project: officina-mirror
+          access: pull
+
+argocd:
+  # Namespace of the Applications and their AppProject.
+  namespace: argocd
+  project: officina-sdv
+
+# Explicit isolated storage observer inputs supplied by the deployer.
+readiness:
+  enabled: false
+  producerImage: ""
+  config: ""

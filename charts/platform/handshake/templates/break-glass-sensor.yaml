@@ -1,0 +1,135 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The Sensor of the break-glass event path (officina-system): for each login
+the audit collector reports through the EventSource break-glass (audit
+chart), it creates in officina-handshake the Job that raises the
+BreakGlassAlert (with the login time of the record) and the Job that
+rotates the account's password. Its service account may create Jobs in
+officina-handshake and nothing else.
+*/ -}}
+{{- if and .Values.components.clients (include "handshake.released" .) }}
+{{- $root := . }}
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: break-glass
+  namespace: officina-system
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+spec:
+  eventBusName: default
+  template:
+    serviceAccountName: officina-break-glass-sensor
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+  dependencies:
+    {{- range list "harbor" "keycloak" }}
+    - name: {{ . }}
+      eventSourceName: break-glass
+      eventName: {{ . }}
+    {{- end }}
+  triggers:
+    {{- range $account, $rotate := dict "harbor" "rotate-harbor-admin" "keycloak" "rotate-keycloak-break-glass" }}
+    - template:
+        name: {{ $account }}-alert
+        conditions: {{ $account }}
+        k8s:
+          operation: create
+          source:
+            resource:
+              {{- include "handshake.clientJob" (dict "root" $root "name" (printf "raise-alert-%s" $account) "generate" true "backoffLimit" 3
+                "args" (list "raise-break-glass-alert" (printf "--account=%s" $account) "--login-time=")) | nindent 14 }}
+          parameters:
+            # The record's time (ISO 8601) completes --login-time=.
+            - src:
+                dependencyName: {{ $account }}
+                dataKey: body.0.time
+              dest: spec.template.spec.containers.0.args.2
+              operation: append
+    - template:
+        name: {{ $account }}-rotate
+        conditions: {{ $account }}
+        k8s:
+          operation: create
+          source:
+            resource:
+              {{- include "handshake.clientJob" (dict "root" $root "name" $rotate "generate" true "args" (list $rotate)) | nindent 14 }}
+    {{- end }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: officina-break-glass-sensor
+  namespace: officina-system
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-break-glass-sensor
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-break-glass-sensor
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-break-glass-sensor
+subjects:
+  - kind: ServiceAccount
+    name: officina-break-glass-sensor
+    namespace: officina-system
+---
+# The Sensor reaches the EventBus and the Kubernetes API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-break-glass-sensor-egress
+  namespace: officina-system
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      sensor-name: break-glass
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              eventbus-name: default
+      ports:
+        - {port: 4222, protocol: TCP}
+    {{- with .Values.lab.serverAddresses }}
+    - to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ printf "%s/32" . }}
+        {{- end }}
+      ports:
+        - {port: 6443, protocol: TCP}
+    {{- end }}
+{{- end }}

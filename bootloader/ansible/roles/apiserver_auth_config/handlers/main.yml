@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+- name: Restart RKE2 for the authentication configuration
+  ansible.builtin.systemd_service:
+    name: rke2-server.service
+    state: restarted
+  throttle: 1
+  failed_when: false

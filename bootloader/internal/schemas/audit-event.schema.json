@@ -1,0 +1,45 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. Copyright The Officina SDV Authors.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://officina-sdv.github.io/schemas/platform/v1alpha1/audit-event.json",
+  "title": "AuditEvent",
+  "description": "One administrative action. Stored as one line of an NDJSON object under audit/<source>/<YYYY>/<MM>/<DD>/<batch-ulid>.ndjson in bucket officina-audit (object lock COMPLIANCE). Never contains secret values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "time", "source", "who", "what", "result"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "time": { "type": "string", "format": "date-time" },
+    "source": { "enum": ["identity-provider", "image-registry", "deployer", "gitops", "secret-store", "kubernetes-api"] },
+    "who": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["username"],
+      "properties": {
+        "subject": { "type": "string" },
+        "username": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "client": { "type": "string", "description": "OIDC client, tool or service account through which the action was made." },
+        "address": { "type": "string" },
+        "breakGlass": { "type": "boolean", "default": false, "description": "True for the identity provider's break-glass account, for the image registry's local admin account, and for deployer runs accepted with --unverified-identity on an installed lab." },
+        "reason": { "type": "string", "minLength": 10, "maxLength": 500, "description": "Deployer only: the --reason given with --unverified-identity." },
+        "verified": { "type": "boolean", "description": "True if the identity was authenticated by the identity provider (deployer: device sign-in). False for deployer runs before the identity provider exists, or run with --unverified-identity." },
+        "osUser": { "type": "string", "description": "Deployer only: operating-system user inside the deployer container." },
+        "declaredName": { "type": "string", "description": "Deployer only: operator name given with --operator; authoritative only when verified is false." },
+        "expected": { "type": "boolean", "description": "Break-glass only: true if the use matches a running officina-handshake job (same run ID and source); the alert is raised either way." }
+      }
+    },
+    "what": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action"],
+      "properties": {
+        "action": { "type": "string", "description": "Examples: LOGIN, LOGIN_ERROR, admin.CREATE, deployer.apply, gitops.sync, gitops.spec-change, secret.read." },
+        "target": { "type": "string" },
+        "details": { "type": "object" }
+      }
+    },
+    "result": { "enum": ["success", "failure", "denied"] },
+    "raw": { "type": "object", "description": "Original record from the source after the source's own redaction (for the secret store: HMAC-hashed fields)." }
+  }
+}

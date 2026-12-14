@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The defaults of the values that no chart or module holds: the server
+# minimums that the preflight checks and the checks that do not apply. These
+# are the minimum profile's values. Every component value (replicas,
+# resources, sizes) has its single default in the values file of its chart
+# or OpenTofu module; a profile file holds only the values that differ.
+#
+# Memory compares with the total the kernel reports (MemTotal): a 64 GiB
+# server reports about 62.7 GiB. Sizes are partition sizes as lsblk reports
+# them. nonNvme and linkBelow10GbE are warn, block or ignore.
+preflight:
+  cores: 16
+  minMemoryGiB: 62
+  osPartitionGiB: 100
+  officinaDataGiB: 300
+  officinaCephGiB: 500
+  nonNvme: warn
+  linkBelow10GbE: warn
+checks:
+  # A profile file's list replaces this list as a whole. The test-lab
+  # scenario runs only on a workstation test lab (small profile).
+  notApplicable:
+    - name: conf.test-lab
+      reason: profile

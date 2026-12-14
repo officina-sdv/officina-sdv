@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# DNS zone of the lab.
+dnsZone: lab.example
+# Address the gateway answers on.
+ingressAddress: 192.0.2.10
+# ClusterIssuer of the lab CA.
+issuer: officina-lab-ca
+# Name of the Gateway (and of its Service's owning-gateway label).
+gatewayName: officina
+# Renew when a third of the lifetime is left.
+renewBeforePercentage: 33
+# Test lab: adds the listener conf-renewal for conf-renewal.<zone>.
+conformance:
+  enabled: false

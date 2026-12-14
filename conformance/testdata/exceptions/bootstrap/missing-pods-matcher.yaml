@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: an exempt component without a pods matcher.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature: []
+podSecurity:
+  - namespace: kube-system
+    level: privileged
+    reason: Cluster networking and the control plane need host access
+    components:
+      - name: cilium
+        reason: Host network, BPF and kernel access for the container network
+        placement: {nodes: node-level}

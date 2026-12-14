@@ -1,0 +1,234 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+lab:
+  dnsZone: lab.example
+  serverAddresses: []
+
+ingress:
+  address: ""
+
+platform:
+  # Lab mirror of every locked image.
+  mirror: harbor.lab.example/officina-mirror
+
+conformance:
+  enabled: false
+
+bootstrapExceptions: {}
+
+# The component each Application of this chart renders; exactly one is true.
+components:
+  kueue: false
+  events: false
+  workflows: false
+
+ports:
+  # Kueue's admission webhook and visibility API, called by the API server.
+  kueueWebhook: 9443
+  kueueVisibility: 8082
+
+# Workflow artefacts: the bucket argo-artifacts through the S3 store's STS,
+# with the role argo-artifacts-rw and a projected token of the workflow's
+# service account.
+artifacts:
+  bucket: argo-artifacts
+  roleARN: arn:aws:iam:::role/argo-artifacts-rw
+  audience: sts.rgw.officina
+  tokenPath: /var/run/secrets/sts.rgw.officina/token
+  tokenSeconds: 3600
+
+# Kueue, from the locked chart, in kueue-system. Only Jobs in
+# officina-workflows are managed, so its webhooks never touch the platform's
+# own Jobs. Its webhook, metrics and visibility certificates come from the
+# lab CA through cert-manager (no Secret is rendered and none is in Git; the
+# CA injector fills the webhook and APIService CA bundles). The visibility
+# server's RoleBinding in kube-system is not rendered: kube-system is not a
+# destination of the platform's AppProject, and the platform does not use
+# the visibility API.
+kueue:
+  enableCertManager: true
+  certManager:
+    issuerRef:
+      name: officina-lab-ca
+      kind: ClusterIssuer
+      group: cert-manager.io
+  enableVisibilityAuthReaderRoleBinding: false
+  controllerManager:
+    manager:
+      image:
+        # <mirror>/kueue/kueue; the root application sets it from
+        # platform.mirror.
+        repository: harbor.lab.example/officina-mirror/kueue/kueue
+        # Lock entry kueue-image: <version>@<digest>.
+        tag: v0.20.4@sha256:f246385dc769c5d51b4ee875a1119c372bf5191e5a12612f0edbc3780c21b625
+      # The locked chart's own requests and limits, written here so that
+      # a profile changes them against this default.
+      resources:
+        limits:
+          cpu: "2"
+          memory: 512Mi
+        requests:
+          cpu: 500m
+          memory: 512Mi
+  managerConfig:
+    controllerManagerConfigYaml: |-
+      apiVersion: config.kueue.x-k8s.io/v1beta2
+      kind: Configuration
+      health:
+        healthProbeBindAddress: :8081
+      metrics:
+        bindAddress: :8443
+      webhook:
+        port: 9443
+      internalCertManagement:
+        enable: false
+      leaderElection:
+        leaderElect: true
+        resourceName: c1f6bfd2.kueue.x-k8s.io
+      managedJobsNamespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: officina-workflows
+      integrations:
+        frameworks:
+          - "batch/job"
+
+# Argo Events, from the locked chart, in argo-events. The controller works
+# in its own namespace and in officina-system, where the break-glass event
+# source and sensor live.
+argo-events:
+  global:
+    image:
+      # <mirror>/argoproj/argo-events; set by the root application.
+      repository: harbor.lab.example/officina-mirror/argoproj/argo-events
+      # Lock entry argo-events-image: <version>@<digest>.
+      tag: v1.9.11@sha256:fa07b2c9ece6ec60a3a8377866dfe21e8bad062d5b5407f1f181d3f1d24fb861
+    # The image names no user of its own, so the pod names one: the user and
+    # group of the locked chart's documented security context.
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 9731
+      runAsGroup: 9731
+      seccompProfile:
+        type: RuntimeDefault
+  controller:
+    # Namespaced: the controller reconciles only managedNamespace. The
+    # locked chart renders its Role and RoleBinding in argo-events only;
+    # templates/events-controller-rbac.yaml renders the same rights in
+    # managedNamespace. No ClusterRole is granted.
+    rbac:
+      namespaced: true
+      managedNamespace: officina-system
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: [ALL]
+
+# The Argo Workflows controller, from the locked chart, in argo-workflows,
+# watching officina-workflows and officina-handshake (the secret rotation).
+# The server is not in this wave.
+argo-workflows:
+  images:
+    pullPolicy: IfNotPresent
+  crds:
+    install: true
+    full: true
+    upgradeJob:
+      image:
+        # set by the root application from platform.mirror
+        registry: harbor.lab.example/officina-mirror
+        repository: argoproj/argo-workflows-crdinstaller
+        # Lock entry argo-workflows-crdinstaller.
+        tag: v4.1.6@sha256:b9be70ef3f4a0709d771e9c098a99fd2d97be1b095c1b160c668a2fde61dc237
+      podSecurityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+  workflow:
+    serviceAccount:
+      create: false
+      name: default
+    rbac:
+      create: true
+      serviceAccounts:
+        - name: officina-secret-rotation
+          namespace: officina-handshake
+  controller:
+    image:
+      registry: harbor.lab.example/officina-mirror
+      repository: argoproj/workflow-controller
+      # Lock entry argo-workflows-controller.
+      tag: v4.1.6@sha256:a012a639ead374a4a9306093d6b29dfdc7e6c4c1a85c684582cb961a6cc8bcf3
+    workflowNamespaces:
+      - officina-workflows
+      - officina-handshake
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    # Workflow pods get a projected token for the S3 store's STS; their init
+    # and wait containers read artefacts with it. The volume is in the pod
+    # spec patch, next to its mounts: the controller gives a pod only the
+    # workflow volumes its step's own containers mount, so a workflow
+    # volume mounted by the patch alone would be missing from every pod.
+    # A workflow that sets its own podSpecPatch replaces this one, volume
+    # and mounts together.
+    workflowDefaults:
+      spec:
+        securityContext:
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+        podSpecPatch: |
+          volumes:
+            - name: sts-token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      audience: sts.rgw.officina
+                      expirationSeconds: 3600
+                      path: token
+          initContainers:
+            - name: init
+              volumeMounts:
+                - {name: sts-token, mountPath: /var/run/secrets/sts.rgw.officina, readOnly: true}
+          containers:
+            - name: wait
+              volumeMounts:
+                - {name: sts-token, mountPath: /var/run/secrets/sts.rgw.officina, readOnly: true}
+  executor:
+    image:
+      registry: harbor.lab.example/officina-mirror
+      repository: argoproj/argoexec
+      # Lock entry argo-workflows-exec.
+      tag: v4.1.6@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+    # The executor's environment for the S3 store's token service
+    # (AWS_ROLE_ARN, AWS_WEB_IDENTITY_TOKEN_FILE, AWS_ENDPOINT_URL_STS,
+    # AWS_REGION) comes from the root application: it names the S3 store's
+    # port, which the root chart declares, and the locked chart does not
+    # evaluate templates in this list.
+    env: []
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: [ALL]
+  mainContainer:
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+  useStaticCredentials: false
+  artifactRepository:
+    s3:
+      bucket: argo-artifacts
+      # The locked chart evaluates this value as a template; the port is
+      # the root application's global.objectStore.port.
+      endpoint: 'rook-ceph-rgw-officina.rook-ceph.svc:{{ required "global.objectStore.port" (.Values.global.objectStore | default dict).port | int }}'
+      insecure: true
+      region: us-east-1
+      useSDKCreds: true
+      addressingStyle: path
+  server:
+    enabled: false

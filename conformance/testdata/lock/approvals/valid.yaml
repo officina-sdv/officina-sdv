@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Component entries for the GPL tools of the deployer image and the class entry
+# for distribution packages.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: LicenceApprovals
+approvals:
+  - component: ansible-core
+    licence: GPL-3.0-or-later
+    scope: officina-bootloader image, run as a separate program
+    rationale: The deployer runs Ansible as a separate program to configure the lab servers.
+    conditions:
+      - Installed unmodified from hash-checked upstream artefacts.
+      - Licence notices in the image.
+      - A source offer and source archives with each release.
+    approver: Officina SDV maintainers
+    date: "2026-10-29"
+  - component: ansible-posix
+    licence: GPL-3.0-or-later
+    scope: officina-bootloader image, run as a separate program
+    rationale: The Ansible roles of the deployer use modules of this collection.
+    conditions:
+      - Installed unmodified from hash-checked upstream artefacts.
+      - Licence notices in the image.
+      - A source offer and source archives with each release.
+    approver: Officina SDV maintainers
+    date: "2026-10-29"
+  - class: distribution-packages
+    licences:
+      - GPL-2.0-only
+      - GPL-2.0-or-later
+      - GPL-3.0-only
+      - GPL-3.0-or-later
+      - AGPL-3.0-or-later
+    scope: Unmodified distribution packages of locked base images, and installed on them from a pinned distribution snapshot
+    rationale: Container images need the operating system packages of their distribution, shipped unmodified.
+    conditions:
+      - Shipped unmodified from the pinned base image digest or the pinned distribution snapshot.
+      - Never linked to or modified by project code.
+      - Inventoried per image with their licences by its SBOM.
+      - Language packages and packages from unpinned sources are not covered.
+    approver: Officina SDV maintainers
+    date: "2026-10-30"

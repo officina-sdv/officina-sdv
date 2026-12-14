@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The ExternalSecret sorts before the Namespace of the same Application.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: rgw-sts-key
+  namespace: rook-ceph
+spec: {}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rook-ceph

@@ -1,0 +1,1050 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Every command of a fenced sh or shell block in docs/ and the root README.md,
+# with the check that exercises it. Checked by ci.docs-commands; the entries on
+# user and operator pages are run or delegated by conf.docs-commands.
+#
+# Entry fields: command, page, check, kind (command or function),
+# preconditions, substitutions (one per <placeholder>), interactive (none, pty
+# or browser) and destructive.
+#
+# Substitution values name where the run takes the value from: a field of the
+# lab file or of the lab configuration, or a value of the run itself.
+commands:
+  # docs/deployment_guide.md: prerequisites
+  - command: mkdir -p lab1/config lab1/secrets lab1/state
+    page: docs/deployment_guide.md
+    check: conf.docs-commands
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: cd lab1
+    page: docs/deployment_guide.md
+    check: conf.docs-commands
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: ssh <user>@<server address> lsblk -o NAME,SIZE,PARTLABEL,FSTYPE,MOUNTPOINT
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions:
+      - the lab's SSH private key is loaded for the ssh client
+      - the servers' host keys are known to the ssh client
+    substitutions:
+      '<user>': lab configuration access.user
+      '<server address>': lab configuration servers[0].address
+    interactive: none
+    destructive: false
+  - command: ssh-keygen -t ed25519 -N '' -C officina-deployer -f secrets/ssh-key
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: true
+  - command: ssh-keyscan -t ed25519 <first server address> <second server address> <third server address> > config/known_hosts
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions:
+      '<first server address>': lab configuration servers[0].address
+      '<second server address>': lab configuration servers[1].address
+      '<third server address>': lab configuration servers[2].address
+    interactive: none
+    destructive: false
+  - command: ssh-keygen -lf config/known_hosts
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions:
+      - config/known_hosts was written by ssh-keyscan
+    substitutions: {}
+    interactive: none
+    destructive: true
+  # docs/deployment_guide.md: create a lab CA
+  - command: openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out lab-root-ca.key
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: true
+  - command: >-
+      openssl req -x509 -new -key lab-root-ca.key -sha256 -days 3650 -subj "/CN=<lab name> root CA"
+      -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" -out lab-root-ca.crt
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions:
+      '<lab name>': lab file name
+    interactive: none
+    destructive: true
+  - command: openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out secrets/lab-ca.key
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: true
+  - command: openssl req -new -key secrets/lab-ca.key -subj "/CN=<lab name> lab CA" -out lab-ca.csr
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions:
+      '<lab name>': lab file name
+    interactive: none
+    destructive: true
+  - command: printf 'basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\n' > lab-ca.ext
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: true
+  - command: openssl x509 -req -in lab-ca.csr -CA lab-root-ca.crt -CAkey lab-root-ca.key -CAcreateserial -sha256 -days 1825 -extfile lab-ca.ext -out lab-ca.crt
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: true
+  - command: cat lab-ca.crt lab-root-ca.crt > config/lab-ca-chain.crt
+    page: docs/deployment_guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: true
+  # docs/deployment_guide.md: the deployer image
+  - command: chmod 0600 secrets/lab-ca.key secrets/ssh-key
+    page: docs/deployment_guide.md
+    check: conf.config-invalid
+    kind: command
+    preconditions:
+      - the CA key and the SSH key exist in secrets/
+    substitutions: {}
+    interactive: none
+    destructive: true
+  - command: export OFFICINA_DEPLOYER_IMAGE=ghcr.io/officina-sdv/officina-bootloader@sha256:<digest>
+    page: docs/deployment_guide.md
+    check: conf.docs-commands
+    kind: command
+    preconditions: []
+    substitutions:
+      '<digest>': run deployer image digest
+    interactive: none
+    destructive: false
+  - command: |-
+      officina-bootloader() {
+        podman run --rm -it \
+          --userns=keep-id:uid=65532,gid=65532 \
+          -v "$PWD/config:/etc/officina:ro" \
+          -v "$PWD/secrets:/run/secrets/officina:ro" \
+          -v "$PWD/state:/var/lib/officina-bootloader" \
+          --tmpfs /run/officina:rw,noexec,nosuid,size=16m \
+          -e OFFICINA_DEPLOYER_IMAGE="$OFFICINA_DEPLOYER_IMAGE" \
+          "$OFFICINA_DEPLOYER_IMAGE" "$@"
+      }
+    page: docs/deployment_guide.md
+    check: conf.docs-commands
+    kind: function
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: podman pull "$OFFICINA_DEPLOYER_IMAGE"
+    page: docs/deployment_guide.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - OFFICINA_DEPLOYER_IMAGE is set to the run's deployer image
+    substitutions: {}
+    interactive: none
+    destructive: false
+  # docs/deployment_guide.md: plan and apply
+  - command: officina-bootloader plan --operator "<your name>"
+    page: docs/deployment_guide.md
+    check: conf.plan-readonly
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions:
+      '<your name>': run operator
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader plan --operator "<your name>" --output json > plan.json
+    page: docs/deployment_guide.md
+    check: conf.plan-readonly
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions:
+      '<your name>': run operator
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader apply --operator "<your name>"
+    page: docs/deployment_guide.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions:
+      '<your name>': run operator
+    interactive: browser
+    destructive: true
+  - command: officina-bootloader recover-unseal-key --operator "<your name>"
+    page: docs/deployment_guide.md
+    check: conf.unseal-recovery
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions:
+      '<your name>': run operator
+    interactive: pty
+    destructive: true
+  - command: mv state/handover/recovery-shares-*.txt /media/officina-handover/
+    page: docs/deployment_guide.md
+    check: conf.no-secret-leak
+    kind: command
+    preconditions:
+      - a first installation wrote the hand-over file
+      - a removable medium is mounted at /media/officina-handover on the host that runs the command
+    substitutions: {}
+    interactive: none
+    destructive: true
+  # docs/deployment_guide.md: keep the lab in shape
+  - command: officina-bootloader plan
+    page: docs/deployment_guide.md
+    check: conf.idempotent
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader apply
+    page: docs/deployment_guide.md
+    check: conf.drift
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: true
+  # docs/user/officina-bootloader.md: command reference
+  - command: officina-bootloader plan
+    page: docs/user/officina-bootloader.md
+    check: conf.plan-readonly
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader plan --output json > plan.json
+    page: docs/user/officina-bootloader.md
+    check: conf.plan-readonly
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader smoke
+    page: docs/user/officina-bootloader.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the runner's sign-in helper completes the device sign-in as the run's smoke user holding officina-admin
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: officina-bootloader login
+    page: docs/user/officina-bootloader.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader alerts list
+    page: docs/user/officina-bootloader.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader alerts ack <alert id>
+    page: docs/user/officina-bootloader.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - an open deployer/unverified-identity alert exists
+    substitutions:
+      '<alert id>': run alert id of the unverified run
+    interactive: browser
+    destructive: true
+  - command: officina-bootloader plan --unverified-identity --operator "<your name>" --reason "<why the identity provider cannot be used>"
+    page: docs/user/officina-bootloader.md
+    check: conf.plan-readonly
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab driver blocks the identity provider
+    substitutions:
+      '<your name>': run operator
+      '<why the identity provider cannot be used>': run reason
+    interactive: browser
+    destructive: false
+  # docs/user/using-the-lab.md
+  - command: officina-bootloader login
+    page: docs/user/using-the-lab.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: printf '%s' "$HARBOR_CLI_SECRET" | podman login --username "<harbor username>" --password-stdin harbor.<zone>
+    page: docs/user/using-the-lab.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - HARBOR_CLI_SECRET holds the registry CLI secret of the run's smoke integrator user
+    substitutions:
+      '<harbor username>': run smoke integrator username
+      '<zone>': lab configuration lab.dnsZone
+    interactive: none
+    destructive: false
+  - command: officina-bootloader login --print-token > "$TMPDIR/officina-token"
+    page: docs/user/using-the-lab.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: >-
+      aws sts assume-role-with-web-identity --endpoint-url https://s3.<zone> --role-arn arn:aws:iam:::role/auditor-read
+      --role-session-name "<your name>" --web-identity-token "file://$TMPDIR/officina-token" --duration-seconds 3600
+    page: docs/user/using-the-lab.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - $TMPDIR/officina-token holds an access token of officina-auditor printed by login --print-token
+    substitutions:
+      '<zone>': lab configuration lab.dnsZone
+      '<your name>': run operator
+    interactive: none
+    destructive: false
+  - command: aws s3 ls --endpoint-url https://s3.<zone> s3://officina-evidence/records/ --recursive
+    page: docs/user/using-the-lab.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN hold auditor-read credentials obtained with the token of a smoke auditor user
+    substitutions:
+      '<zone>': lab configuration lab.dnsZone
+    interactive: none
+    destructive: false
+  - command: officina-bootloader plan
+    page: docs/user/using-the-lab.md
+    check: conf.plan-readonly
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader smoke
+    page: docs/user/using-the-lab.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the runner's sign-in helper completes the device sign-in as the run's smoke user holding officina-admin
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: officina-bootloader alerts list
+    page: docs/user/using-the-lab.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader alerts ack <alert id>
+    page: docs/user/using-the-lab.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - an open deployer/unverified-identity alert exists
+    substitutions:
+      '<alert id>': run alert id of the unverified run
+    interactive: browser
+    destructive: true
+  # docs/user/example-first-workflow.md: every step runs in conf.docs-commands
+  - command: printf '%s' "$HARBOR_CLI_SECRET" | podman login --username "<harbor username>" --password-stdin harbor.<zone>
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - HARBOR_CLI_SECRET holds the registry CLI secret of the run's smoke integrator user
+    substitutions:
+      '<harbor username>': run smoke integrator username
+      '<zone>': lab configuration lab.dnsZone
+    interactive: none
+    destructive: false
+  - command: git clone https://github.com/officina-sdv/score-acc-example.git
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the run's working directory is a new temporary directory
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: cd score-acc-example
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the sample application was cloned
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: podman build -t harbor.<zone>/officina-integration/score-acc-example:0.1.0 .
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the sample application's container file is at the repository root
+    substitutions:
+      '<zone>': lab configuration lab.dnsZone
+    interactive: none
+    destructive: false
+  - command: podman push --digestfile "$TMPDIR/score-acc-example.digest" harbor.<zone>/officina-integration/score-acc-example:0.1.0
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - podman is logged in to the registry as the smoke integrator user
+    substitutions:
+      '<zone>': lab configuration lab.dnsZone
+    interactive: none
+    destructive: false
+  - command: export IMAGE=harbor.<zone>/officina-integration/score-acc-example@$(cat "$TMPDIR/score-acc-example.digest")
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - $TMPDIR/score-acc-example.digest was written by podman push
+    substitutions:
+      '<zone>': lab configuration lab.dnsZone
+    interactive: none
+    destructive: false
+  - command: >-
+      printf '%s\n' '{"mediaType": "application/vnd.dev.sigstore.signingconfig.v0.2+json", "caUrls": [], "oidcUrls": [],
+      "rekorTlogUrls": [], "tsaUrls": [], "rekorTlogConfig": {"selector": "ANY"}, "tsaConfig": {"selector": "ANY"}}' > cosign-signing-config.json
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the run's working directory is its temporary directory
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: cosign sign --yes --key cosign.key --signing-config cosign-signing-config.json "$IMAGE"
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - cosign.key and cosign.pub are a key pair the run created in its temporary directory, and COSIGN_PASSWORD holds its password
+      - cosign-signing-config.json was written by the step before
+      - IMAGE names the pushed image by digest
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: cosign verify --key cosign.pub --insecure-ignore-tlog=true "$IMAGE"
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - IMAGE names the pushed and signed image by digest
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: podman pull "$IMAGE"
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - IMAGE names the pushed image by digest
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: podman run --rm "$IMAGE"
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - IMAGE names the pulled image by digest
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: cat "$TMPDIR/score-acc-example.digest"
+    page: docs/user/example-first-workflow.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - $TMPDIR/score-acc-example.digest was written by podman push
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: officina-bootloader break-glass harbor
+    page: docs/user/officina-bootloader.md
+    check: conf.harbor-break-glass
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: true
+  - command: officina-bootloader break-glass keycloak --unverified-identity --operator "<your name>" --reason "<why the identity provider cannot be used>"
+    page: docs/user/officina-bootloader.md
+    check: conf.keycloak-break-glass
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the officina-bootloader client of realm officina is disabled, so the identity-provider check fails
+    substitutions:
+      '<your name>': run operator
+      '<why the identity provider cannot be used>': run reason
+    interactive: browser
+    destructive: true
+  - command: argocd login argocd.<zone> --sso --grpc-web
+    page: docs/user/using-the-lab.md
+    check: conf.argocd-sso
+    kind: command
+    preconditions:
+      - the argocd CLI trusts the lab CA
+    substitutions:
+      '<zone>': lab configuration lab.dnsZone
+    interactive: browser
+    destructive: false
+  - command: argocd app list
+    page: docs/user/using-the-lab.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - ARGOCD_AUTH_TOKEN, ARGOCD_SERVER and ARGOCD_OPTS hold the Argo CD token, server and options of the run's smoke user holding officina-viewer
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: officina-bootloader versions
+    page: docs/user/using-the-lab.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader versions --output json > versions.json
+    page: docs/user/using-the-lab.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  # docs/reference/components.md: installed components
+  - command: officina-bootloader versions
+    page: docs/reference/components.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader versions --output json > versions.json
+    page: docs/reference/components.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  # docs/reference/node-pools.md: node pools
+  - command: officina-bootloader plan
+    page: docs/reference/node-pools.md
+    check: conf.pools
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+      - lab.yaml lists the spare server in a pool
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader apply
+    page: docs/reference/node-pools.md
+    check: conf.pools
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+      - lab.yaml lists the spare server in a pool
+    substitutions: {}
+    interactive: browser
+    destructive: true
+  # docs/guides/lab-reset.md: lab reset
+  - command: officina-bootloader destroy --confirm-lab <lab name> --export-to <path>
+    page: docs/guides/lab-reset.md
+    check: conf.destroy-guard
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+      - the export directory is mounted into the deployer container
+    substitutions:
+      '<lab name>': lab configuration lab.name
+      '<path>': run export directory inside the container
+    interactive: browser
+    destructive: true
+  - command: >-
+      officina-bootloader destroy --confirm-lab <lab name> --export-to s3://<bucket>/<prefix>
+      --export-credentials /run/secrets/officina/<credentials file>
+    page: docs/guides/lab-reset.md
+    check: conf.destroy-guard
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+      - an S3-compatible export store and its credentials file are mounted
+    substitutions:
+      '<lab name>': lab configuration lab.name
+      '<bucket>': run export bucket
+      '<prefix>': run export prefix
+      '<credentials file>': run export credentials file name
+    interactive: browser
+    destructive: true
+  - command: sha256sum -c MANIFEST.sha256
+    page: docs/guides/lab-reset.md
+    check: conf.destroy-guard
+    kind: command
+    preconditions:
+      - the working directory is an export written by destroy
+    substitutions: {}
+    interactive: none
+    destructive: false
+  # docs/guides/unseal-key-recovery.md
+  - command: officina-bootloader recover-unseal-key
+    page: docs/guides/unseal-key-recovery.md
+    check: conf.unseal-recovery
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the unseal key files were deleted on every server
+    substitutions: {}
+    interactive: pty
+    destructive: true
+  - command: officina-bootloader smoke
+    page: docs/guides/unseal-key-recovery.md
+    check: conf.unseal-recovery
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  # docs/guides/break-glass-and-recovery.md
+  - command: officina-bootloader break-glass keycloak
+    page: docs/guides/break-glass-and-recovery.md
+    check: conf.keycloak-break-glass
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: true
+  - command: officina-bootloader break-glass harbor
+    page: docs/guides/break-glass-and-recovery.md
+    check: conf.harbor-break-glass
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: true
+  - command: >-
+      officina-bootloader break-glass keycloak --unverified-identity --operator "<your name>"
+      --reason "<why the identity provider cannot be used>"
+    page: docs/guides/break-glass-and-recovery.md
+    check: conf.keycloak-break-glass
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - realm officina is broken so that the identity provider check fails
+    substitutions:
+      '<your name>': run operator
+      '<why the identity provider cannot be used>': run reason
+    interactive: browser
+    destructive: true
+  - command: curl -u admin https://harbor.<zone>/api/v2.0/users/current
+    page: docs/guides/break-glass-and-recovery.md
+    check: conf.harbor-break-glass
+    kind: command
+    preconditions:
+      - the registry admin password was issued with officina-bootloader break-glass harbor
+    substitutions:
+      '<zone>': lab configuration lab.dnsZone
+    interactive: pty
+    destructive: false
+  - command: officina-bootloader alerts list
+    page: docs/guides/break-glass-and-recovery.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader alerts ack <alert id>
+    page: docs/guides/break-glass-and-recovery.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - an open deployer/unverified-identity alert exists
+    substitutions:
+      '<alert id>': run alert id of the unverified run
+    interactive: browser
+    destructive: true
+  # docs/contributing.md: the offline checks
+  - command: make lint
+    page: docs/contributing.md
+    check: ci.lint
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: make unit
+    page: docs/contributing.md
+    check: ci.unit
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: make spdx
+    page: docs/contributing.md
+    check: ci.spdx
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: git commit -s
+    page: docs/contributing.md
+    check: ci.signoff
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false
+  # docs/deployment_guide.md: after installation and verification
+  - command: officina-bootloader login
+    page: docs/deployment_guide.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: officina-bootloader smoke
+    page: docs/deployment_guide.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the runner's sign-in helper completes the device sign-in as the run's smoke user holding officina-admin
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: officina-bootloader versions
+    page: docs/deployment_guide.md
+    check: conf.operator-auth
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+    substitutions: {}
+    interactive: browser
+    destructive: false
+  - command: jq -r .header.signingPublicKey record.json > platform.pub
+    page: docs/deployment_guide.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the newest installation record is in the working directory as record.json
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: cosign verify --key platform.pub --insecure-ignore-tlog=true harbor.<zone>/officina-mirror/<repository>@sha256:<digest>
+    page: docs/deployment_guide.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - platform.pub was written by the command before
+    substitutions:
+      '<zone>': lab configuration lab.dnsZone
+      '<repository>': run mirrored image repository
+      '<digest>': run mirrored image digest
+    interactive: none
+    destructive: false
+  # docs/release-notes/v0.1.0.md: deployer image signature
+  - command: cosign verify --key officina-release.pub --insecure-ignore-tlog=true ghcr.io/officina-sdv/officina-bootloader@sha256:<digest>
+    page: docs/release-notes/v0.1.0.md
+    check: conf.docs-commands
+    kind: command
+    preconditions:
+      - the release public key officina-release.pub is in the working directory
+    substitutions:
+      '<digest>': run deployer image digest
+    interactive: none
+    destructive: false
+  # docs/user/officina-bootloader.md: destroy
+  - command: officina-bootloader destroy --confirm-lab <lab name> --export-to <path>
+    page: docs/user/officina-bootloader.md
+    check: conf.destroy-guard
+    kind: command
+    preconditions:
+      - the officina-bootloader function is defined
+      - the lab is installed
+      - the export directory is mounted into the deployer container
+    substitutions:
+      '<lab name>': lab configuration lab.name
+      '<path>': run export directory inside the container
+    interactive: browser
+    destructive: true
+  # docs/guides/test-lab.md: level 1, the cloud image (run in the images directory)
+  - command: curl -fsSLO https://cloud-images.ubuntu.com/releases/noble/release-<release date>/SHA256SUMS
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the working directory is the scenario's run directory
+    substitutions:
+      '<release date>': run option test-lab-release, the release named on the page
+    interactive: none
+    destructive: true
+  - command: >-
+      curl -fsSL -z noble-server-cloudimg-amd64.img -o noble-server-cloudimg-amd64.img
+      https://cloud-images.ubuntu.com/releases/noble/release-<release date>/noble-server-cloudimg-amd64.img
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the working directory is the directory of the run option test-lab-image
+    substitutions:
+      '<release date>': run option test-lab-release, the release named on the page
+    interactive: none
+    destructive: true
+  - command: sha256sum -c --ignore-missing SHA256SUMS
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the image and SHA256SUMS are in the working directory
+    substitutions: {}
+    interactive: none
+    destructive: true
+  # docs/guides/test-lab.md: level 1, the VMs (the scenario's throwaway VM)
+  - command: qemu-img create -f qcow2 -F qcow2 -b <images directory>/noble-server-cloudimg-amd64.img <vm>-os.qcow2 60G
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - libvirt and qemu-img are installed on the workstation
+    substitutions:
+      '<images directory>': directory of the run option test-lab-image
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  - command: qemu-img create -f qcow2 <vm>-data.qcow2 80G
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - libvirt and qemu-img are installed on the workstation
+    substitutions:
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  - command: qemu-img create -f qcow2 <vm>-ceph.qcow2 120G
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - libvirt and qemu-img are installed on the workstation
+    substitutions:
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  - command: >-
+      virt-install --import --name <vm> --vcpus 8 --memory 16384 --osinfo ubuntu24.04
+      --disk path=<vm>-os.qcow2 --disk path=<vm>-data.qcow2 --disk path=<vm>-ceph.qcow2
+      --network network=default --cloud-init user-data=<vm>-user-data.yaml --noautoconsole
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the scenario wrote the cloud-init file of the page for the throwaway VM
+    substitutions:
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  - command: virsh snapshot-create-as <vm> empty
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the throwaway VM has booted and its partitions are in place
+    substitutions:
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  - command: virsh snapshot-revert <vm> empty
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the throwaway VM has the snapshot empty
+    substitutions:
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  - command: virsh start <vm>
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions: []
+    substitutions:
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  - command: virsh destroy <vm>
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions: []
+    substitutions:
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  - command: virsh undefine <vm> --remove-all-storage
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions: []
+    substitutions:
+      '<vm>': run throwaway VM name (run-suffixed)
+    interactive: none
+    destructive: true
+  # docs/guides/test-lab.md: level 0, the kind cluster (the scenario's throwaway cluster)
+  - command: lab-runner kind create --lab <kind lab file>
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the conformance runner of the checkout is on PATH as lab-runner
+      - kind is installed from the component lock
+      - >-
+        the loop devices of the lab's files are attached as root beforehand (the command
+        prints the losetup commands and stops otherwise), or the command runs as root
+    substitutions:
+      '<kind lab file>': run throwaway kind lab file written by the scenario
+    interactive: none
+    destructive: true
+  - command: kind get kubeconfig --name <cluster>
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the throwaway kind cluster exists
+    substitutions:
+      '<cluster>': kind lab file kind.cluster
+    interactive: none
+    destructive: true
+  - command: lab-runner kind unseal-key --lab <kind lab file>
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the conformance runner of the checkout is on PATH as lab-runner
+      - the throwaway kind cluster exists
+    substitutions:
+      '<kind lab file>': run throwaway kind lab file written by the scenario
+    interactive: none
+    destructive: true
+  - command: lab-runner kind git-server --lab <kind lab file>
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the conformance runner of the checkout is on PATH as lab-runner
+      - the throwaway kind cluster exists
+      - the kind lab file sets kind.gitServer (address and caKey)
+    substitutions:
+      '<kind lab file>': run throwaway kind lab file written by the scenario
+    interactive: none
+    destructive: false
+  - command: lab-runner kind delete --lab <kind lab file>
+    page: docs/guides/test-lab.md
+    check: conf.test-lab
+    kind: command
+    preconditions:
+      - the conformance runner of the checkout is on PATH as lab-runner
+    substitutions:
+      '<kind lab file>': run throwaway kind lab file written by the scenario
+    interactive: none
+    destructive: true

@@ -1,0 +1,12 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 5 (clients): the smoke chart in officina-smoke, which the namespaces
+chart created with its Pod Security label and default-deny policies: the
+network probe pods smoke.netpol runs curl in, and the smoke-hello
+WorkflowTemplate (a kind of the workflow tools of wave 4). The probe image
+is the locked curl image from platform.mirror, where the promotion signs it.
+smoke.audit starts a sync of this Application by its name.
+*/ -}}
+{{ include "officina.application" (dict "root" . "name" "officina-smoke" "wave" "clients" "chart" "smoke" "namespace" "officina-smoke") }}

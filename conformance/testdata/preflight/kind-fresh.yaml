@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Facts of a kind cluster just created, before stage 1: no container network
+# is installed, so every node is NotReady only because its container network
+# is not ready. Stage 1 installs Cilium; the preflight accepts these nodes.
+nodes:
+  - name: officina-lab0-control-plane
+    ready: false
+    notReadyMessage: "container runtime network not ready: NetworkReady=false reason:NetworkPluginNotReady message:Network plugin returns error: cni plugin not initialized"
+    kubeletVersion: v1.36.4
+  - name: officina-lab0-worker
+    ready: false
+    notReadyMessage: "container runtime network not ready: NetworkReady=false reason:NetworkPluginNotReady message:Network plugin returns error: cni plugin not initialized"
+    kubeletVersion: v1.36.4
+  - name: officina-lab0-worker2
+    ready: false
+    notReadyMessage: "container runtime network not ready: NetworkReady=false reason:NetworkPluginNotReady message:Network plugin returns error: cni plugin not initialized"
+    kubeletVersion: v1.36.4
+daemonSets: []
+storageClasses: []
+namespaces: [default, kube-system, kube-public, kube-node-lease]
+apiServerArgs:
+  - --authentication-config=/etc/kubernetes/officina/authentication-config.yaml
+  - --audit-policy-file=/etc/kubernetes/officina/audit-policy.yaml
+  - --audit-webhook-config-file=/etc/kubernetes/officina/audit-webhook.yaml
+  - --service-cluster-ip-range=10.43.0.0/16

@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# `make lint` maps to the offline check that runs it (passes); `git commit -s`
+# maps to an offline check that does not run it (fails).
+commands:
+  - command: make lint
+    page: docs/contributing.md
+    check: ci.lint
+    kind: command
+    preconditions: [a repository checkout]
+    substitutions: {}
+    interactive: none
+    destructive: false
+  - command: git commit -s
+    page: docs/contributing.md
+    check: ci.lint
+    kind: command
+    preconditions: [a repository checkout]
+    substitutions: {}
+    interactive: none
+    destructive: false

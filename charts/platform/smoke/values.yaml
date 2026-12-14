@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+lab:
+  # DNS zone of the lab. Images are pulled from the lab mirror
+  # harbor.<dnsZone>/officina-mirror unless platform.mirror is set.
+  dnsZone: lab.example
+
+platform:
+  # Lab mirror of every locked image (registry and project), for example
+  # harbor.lab.example/officina-mirror. Empty: derived from lab.dnsZone.
+  mirror: ""
+
+# Namespace of every object of this chart (created by the namespaces chart).
+namespace: officina-smoke
+
+# Images by their upstream path below the mirror and their locked digest
+# (charts/officina-sdv/components.lock.yaml). Never a tag.
+images:
+  probe:
+    # Lock entry "curl".
+    path: curlimages/curl
+    digest: sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+
+probes:
+  # The server answers on both ports; only allowedPort is opened to the client
+  # by a NetworkPolicy, so a connection to deniedPort must time out.
+  allowedPort: 8080
+  deniedPort: 8081

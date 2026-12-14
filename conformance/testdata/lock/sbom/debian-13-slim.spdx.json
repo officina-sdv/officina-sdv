@@ -1,0 +1,25 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "docker.io/library/debian@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "documentNamespace": "https://officina-sdv.github.io/testdata/sbom/debian-13-slim",
+  "creationInfo": { "created": "2026-10-30T00:00:00Z", "creators": ["Tool: hand-written-fixture"] },
+  "packages": [
+    {
+      "name": "base-files", "SPDXID": "SPDXRef-Package-deb-base-files", "versionInfo": "13.8",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "GPL-2.0-or-later", "licenseDeclared": "GPL-2.0-or-later",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/base-files@13.8?arch=amd64&distro=debian-13" }]
+    },
+    {
+      "name": "bash", "SPDXID": "SPDXRef-Package-deb-bash", "versionInfo": "5.2.37-2",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "GPL-3.0-or-later", "licenseDeclared": "GPL-3.0-or-later",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/bash@5.2.37-2?arch=amd64&distro=debian-13" }]
+    },
+    {
+      "name": "libc6", "SPDXID": "SPDXRef-Package-deb-libc6", "versionInfo": "2.41-12",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "LGPL-2.1-or-later", "licenseDeclared": "LGPL-2.1-or-later",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/libc6@2.41-12?arch=amd64&distro=debian-13" }]
+    }
+  ]
+}

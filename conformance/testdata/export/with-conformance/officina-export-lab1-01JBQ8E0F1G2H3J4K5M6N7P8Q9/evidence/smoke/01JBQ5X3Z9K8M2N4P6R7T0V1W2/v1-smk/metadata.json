@@ -1,0 +1,14 @@
+{
+  "bucket": "officina-evidence",
+  "etag": "\"e50024aa3a153feaf9d4c0f72baa560f\"",
+  "key": "smoke/01JBQ5X3Z9K8M2N4P6R7T0V1W2",
+  "lastModified": "2026-10-29T10:00:00Z",
+  "objectLock": {
+    "legalHold": "OFF",
+    "mode": "COMPLIANCE",
+    "retainUntil": "2026-10-30T11:00:00Z"
+  },
+  "sha256": "e50024aa3a153feaf9d4c0f72baa560ffddf99ff666104350af06c5c134341f8",
+  "size": 39,
+  "versionId": "v1-smk"
+}

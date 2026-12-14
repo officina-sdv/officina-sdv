@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A namespace created after the admission controller, owned by no chart or
+# stage. Expected: the restricted label and the default-deny ingress and egress
+# policies are generated for it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-sandbox
+  labels:
+    kubernetes.io/metadata.name: team-sandbox

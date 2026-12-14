@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A newly created namespace after the Pod Security label is added.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-sandbox
+  labels:
+    kubernetes.io/metadata.name: team-sandbox
+    pod-security.kubernetes.io/enforce: restricted

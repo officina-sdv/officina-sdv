@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Every command of the page is registered with all fields: passes.
+commands:
+  - command: sha256sum -c <export dir>/MANIFEST.sha256
+    page: docs/guide.md
+    check: conf.destroy-guard
+    kind: command
+    preconditions: [an exported lab]
+    substitutions:
+      <export dir>: the export directory written by the check
+    interactive: none
+    destructive: false
+  - command: openssl x509 -in <ca certificate> -noout -subject -enddate
+    page: docs/guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions:
+      <ca certificate>: the CA certificate of the lab under test
+    interactive: none
+    destructive: false

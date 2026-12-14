@@ -1,0 +1,90 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+What the client jobs share, in the Application handshake (wave 5): the lab
+CA they trust, their configuration (the CI identities and the managed
+secret inventory) and the service account of the secret rotation. The
+service account officina-handshake belongs to handshake-storage (wave 2).
+*/ -}}
+{{- if .Values.components.clients }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: officina-handshake-lab-ca
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+spec:
+  # Only its ca.crt is used: the lab CA the jobs trust.
+  secretName: officina-handshake-lab-ca
+  commonName: officina-handshake.officina-handshake.svc
+  dnsNames:
+    - officina-handshake.officina-handshake.svc
+  usages: [client auth]
+  renewBeforePercentage: 33
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    kind: ClusterIssuer
+    name: {{ .Values.clients.caIssuer }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: officina-handshake-config
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+data:
+  ci-identities.json: {{ .Values.ci.identities | toJson | quote }}
+  managed-secrets.yaml: |
+    {{- .Files.Get "managed-secrets.yaml" | nindent 4 }}
+---
+# The handshake creates two kinds of Secret in its own namespace: the
+# one-time break-glass hand-over, which the deployer reads and deletes, and
+# the token Secrets of the Argo Workflows SSO account officina-admin-rotation
+# and of the secret rotation's workflow executor officina-secret-rotation.
+# (Kubernetes cannot limit create to a name.)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-handshake-secrets
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [officina-admin-rotation.service-account-token, officina-secret-rotation.service-account-token]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-handshake-secrets
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-handshake-secrets
+subjects:
+  - kind: ServiceAccount
+    name: officina-handshake
+    namespace: officina-handshake
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: officina-secret-rotation
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+automountServiceAccountToken: false
+{{- end }}

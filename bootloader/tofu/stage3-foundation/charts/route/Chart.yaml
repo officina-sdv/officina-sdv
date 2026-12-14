@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The route of one tool through the shared gateway: an HTTPRoute for
+# <host>.<zone> and the policy that admits the gateway's traffic to the
+# tool's pods. A chart, so that OpenTofu can plan it before the CRDs exist.
+apiVersion: v2
+name: officina-route
+description: Gateway route and ingress policy of one foundation tool
+type: application
+version: 0.1.0

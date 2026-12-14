@@ -1,0 +1,103 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The storage job, a PostSync hook of the Application handshake-storage (wave
+2): it runs after the object store is synced and creates what the S3 store is
+missing. Its service account is the one the secret store's Kubernetes-auth
+role officina-handshake is bound to; the object-store chart lets it read the
+administration user's Secret.
+*/ -}}
+{{- define "handshake.job.storage" -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: officina-handshake-storage
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+    app.kubernetes.io/component: storage
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        {{- include "handshake.labels" . | nindent 8 }}
+        app.kubernetes.io/component: storage
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: officina-handshake
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "handshake.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: storage
+          image: {{ include "handshake.image" . }}
+          args:
+            - storage
+            {{- if (.Values.readiness | default dict).enabled }}
+            - --readiness-config=/etc/officina-readiness/config.json
+            {{- end }}
+            - --rgw-endpoint={{ include "handshake.rgwEndpoint" . }}
+            - --rgw-credentials=secret:{{ .Values.storage.adminSecret }}
+            - --openbao-addr={{ .Values.storage.openbaoAddr }}
+            - --issuer={{ .Values.storage.issuer }}
+            - --token-file=/var/run/secrets/officina/token
+            - --issuer-ca=/var/run/secrets/officina/ca.crt
+            - --retention-days={{ .Values.evidence.retentionDays }}
+            - --max-age-days={{ .Values.secrets.maxAgeDays }}
+            - --conformance-enabled={{ .Values.conformance.enabled }}
+            - --keycloak-zone={{ .Values.lab.dnsZone }}
+          securityContext:
+            {{- include "handshake.containerSecurityContext" . | nindent 12 }}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          volumeMounts:
+            {{- if (.Values.readiness | default dict).enabled }}
+            - name: readiness
+              mountPath: /etc/officina-readiness
+              readOnly: true
+            {{- end }}
+            - name: identity
+              mountPath: /var/run/secrets/officina
+              readOnly: true
+      volumes:
+        {{- if (.Values.readiness | default dict).enabled }}
+        - name: readiness
+          configMap:
+            name: {{ .Release.Name }}-ceph-guard-config
+        {{- end }}
+        # A short-lived token of the job's service account and the cluster
+        # CA, for the secret store login, the Kubernetes API and the issuer
+        # thumbprint.
+        - name: identity
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+{{- end -}}
+{{- if .Values.components.storage }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: officina-handshake
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+automountServiceAccountToken: false
+{{- if include "handshake.released" . }}
+---
+{{ include "handshake.job.storage" . }}
+{{- end }}
+{{- end }}

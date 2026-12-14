@@ -1,0 +1,210 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The Ceph cluster and the object store. Order inside the Application:
+namespaces (-2); the STS key ExternalSecret and the cluster's RBAC (-1),
+which must be ready before the object store is created; the operator, the
+CephCluster and the CephObjectStore (0); the administration user, its
+Secret's reader and the route (1).
+
+The cluster runs only the declared components: monitors, managers, one OSD
+per server on its officina-ceph partition, and the object gateways; no
+dashboard, toolbox, CSI, crash collector, exporter or block and file storage.
+*/ -}}
+{{- $ceph := .Values.ceph -}}
+{{- $os := .Values.objectStore -}}
+{{- $store := .Values.secretStore -}}
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $os.stsKeySecret }}
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  refreshInterval: {{ $store.refreshInterval }}
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: {{ $store.name }}
+  target:
+    name: {{ $os.stsKeySecret }}
+    creationPolicy: Owner
+  data:
+    - secretKey: key
+      remoteRef:
+        key: {{ $os.stsKeyEntry }}
+        property: key
+---
+apiVersion: ceph.rook.io/v1
+kind: CephCluster
+metadata:
+  name: rook-ceph
+  namespace: rook-ceph
+  {{- if .Values.readiness.enabled }}
+  annotations:
+    {{- toYaml .Values.readiness.metadata | nindent 4 }}
+  {{- end }}
+spec:
+  cephVersion:
+    image: {{ printf "%s/%s:%s@%s" .Values.platform.mirror $ceph.image.path $ceph.image.tag $ceph.image.digest }}
+    allowUnsupported: false
+  dataDirHostPath: {{ $ceph.dataDirHostPath }}
+  mon:
+    count: {{ $ceph.mons }}
+    allowMultiplePerNode: false
+  mgr:
+    count: {{ $ceph.mgrs }}
+    modules: []
+  dashboard:
+    enabled: false
+  # metricsDisabled removes the exporter Deployments (and the managers'
+  # metrics module); enabled only covers the service monitor.
+  monitoring:
+    enabled: false
+    metricsDisabled: true
+  crashCollector:
+    disable: true
+  cephConfig:
+    global:
+      osd_pool_default_size: {{ $os.replicas | quote }}
+      osd_pool_default_min_size: {{ $os.minSize | quote }}
+    osd:
+      osd_memory_target: {{ $ceph.osdMemoryTargetBytes | int64 | quote }}
+  {{- with $ceph.resources }}
+  resources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  network:
+    connections:
+      requireMsgr2: true
+  storage:
+    useAllDevices: false
+    {{- with (.Values.lab.cephDevices | default list) }}
+    # An existing cluster: one OSD on each named node's loop device.
+    useAllNodes: false
+    nodes:
+      {{- range . }}
+      - name: {{ .node | quote }}
+        devices:
+          - name: {{ .device | quote }}
+      {{- end }}
+    {{- else }}
+    useAllNodes: true
+    devicePathFilter: {{ $ceph.osdDevicePathFilter | quote }}
+    {{- end }}
+  {{- with $ceph.placement }}
+  placement:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  disruptionManagement:
+    managePodBudgets: true
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: {{ $os.name }}
+  namespace: rook-ceph
+spec:
+  metadataPool:
+    failureDomain: {{ $os.failureDomain }}
+    replicated:
+      size: {{ $os.replicas }}
+      requireSafeReplicaSize: true
+    parameters:
+      min_size: {{ $os.minSize | quote }}
+  dataPool:
+    failureDomain: {{ $os.failureDomain }}
+    replicated:
+      size: {{ $os.replicas }}
+      requireSafeReplicaSize: true
+    parameters:
+      min_size: {{ $os.minSize | quote }}
+  preservePoolsOnDelete: true
+  gateway:
+    port: {{ include "officina.s3Port" . }}
+    instances: {{ $os.gatewayInstances }}
+    {{- with $os.gatewayResources }}
+    resources:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with $os.issuerCABundleSecret }}
+    caBundleRef: {{ . }}
+    {{- end }}
+    rgwConfig:
+      rgw_s3_auth_use_sts: "true"
+    rgwConfigFromSecret:
+      rgw_sts_key:
+        name: {{ $os.stsKeySecret }}
+        key: key
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata:
+  name: {{ $os.adminUser }}
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ ternary "2" "1" .Values.readiness.enabled | quote }}
+spec:
+  store: {{ $os.name }}
+  displayName: Administration user of the lab's S3 store
+  capabilities:
+    bucket: "*"
+    user: "*"
+    roles: "*"
+    oidc-provider: "*"
+    # The inline policy of the static users the storage job creates.
+    user-policy: "*"
+    # Read only: smoke.sts lists the users through the metadata API.
+    metadata: read
+---
+{{- /* Only the declared readers may read the administration user's key. */}}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-rgw-admin-reader
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ ternary "2" "1" .Values.readiness.enabled | quote }}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [{{ printf "rook-ceph-object-user-%s-%s" $os.name $os.adminUser | quote }}]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-rgw-admin-reader
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ ternary "2" "1" .Values.readiness.enabled | quote }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-rgw-admin-reader
+subjects:
+  {{- range $os.adminReaders }}
+  - kind: ServiceAccount
+    name: {{ .name }}
+    namespace: {{ .namespace }}
+  {{- end }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: s3
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ ternary "2" "1" .Values.readiness.enabled | quote }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: {{ .Values.gateway.sectionName }}
+  hostnames:
+    - {{ printf "s3.%s" .Values.lab.dnsZone | quote }}
+  rules:
+    - backendRefs:
+        - name: {{ printf "rook-ceph-rgw-%s" $os.name }}
+          port: {{ include "officina.s3Port" . }}

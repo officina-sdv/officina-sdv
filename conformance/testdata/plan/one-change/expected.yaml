@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected plan after a change of administrator.email: exactly one GitOps change.
+changeCount: 1
+infrastructure: []
+gitops:
+  - {application: officina-sdv, resource: Application/handshake, action: update, reason: "config: administrator.email"}
+drift: []

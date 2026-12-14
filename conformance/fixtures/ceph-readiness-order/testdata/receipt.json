@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "policyDigest": "1d7dba6e0002c7c394f9712c33b3d552c15a1ad6acf11635d3999d71e5b9aa33",
+  "identity": {
+    "clusterUID": "cluster-one",
+    "generation": 1,
+    "fsid": "11111111-1111-4111-8111-111111111111",
+    "storeUID": "store-one",
+    "storeGeneration": 1
+  },
+  "startedAt": 1000,
+  "completedAt": 1002,
+  "facts": {
+    "fsid": "11111111-1111-4111-8111-111111111111",
+    "epoch": 17,
+    "health": "HEALTH_WARN",
+    "checks": [
+      {
+        "name": "AUTH_INSECURE_KEYS_ALLOWED",
+        "severity": "HEALTH_WARN",
+        "message": "synthetic warning",
+        "muted": false
+      }
+    ],
+    "numOSDs": 3,
+    "numUp": 3,
+    "numIn": 3,
+    "numPGs": 32,
+    "numPools": 8,
+    "osds": [
+      {
+        "id": 0,
+        "up": 1,
+        "in": 1
+      },
+      {
+        "id": 1,
+        "up": 1,
+        "in": 1
+      },
+      {
+        "id": 2,
+        "up": 1,
+        "in": 1
+      }
+    ],
+    "pgStates": [
+      {
+        "name": "active+clean",
+        "count": 32
+      }
+    ],
+    "pools": [
+      {
+        "id": 1,
+        "name": ".rgw.root",
+        "type": 1,
+        "size": 3,
+        "minSize": 2
+      },
+      {
+        "id": 2,
+        "name": "officina.rgw.control",
+        "type": 1,
+        "size": 3,
+        "minSize": 2
+      },
+      {
+        "id": 3,
+        "name": "officina.rgw.meta",
+        "type": 1,
+        "size": 3,
+        "minSize": 2
+      },
+      {
+        "id": 4,
+        "name": "officina.rgw.log",
+        "type": 1,
+        "size": 3,
+        "minSize": 2
+      },
+      {
+        "id": 5,
+        "name": "officina.rgw.buckets.index",
+        "type": 1,
+        "size": 3,
+        "minSize": 2
+      },
+      {
+        "id": 6,
+        "name": "officina.rgw.buckets.non-ec",
+        "type": 1,
+        "size": 3,
+        "minSize": 2
+      },
+      {
+        "id": 7,
+        "name": "officina.rgw.otp",
+        "type": 1,
+        "size": 3,
+        "minSize": 2
+      },
+      {
+        "id": 8,
+        "name": "officina.rgw.buckets.data",
+        "type": 1,
+        "size": 3,
+        "minSize": 2
+      }
+    ]
+  }
+}

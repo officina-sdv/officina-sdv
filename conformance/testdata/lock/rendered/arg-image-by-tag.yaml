@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rendered manifest whose container image is locked, but whose arguments name a
+# second image by tag (the image the controller starts for its workloads).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workflow-controller
+  namespace: example
+spec:
+  selector:
+    matchLabels:
+      app: workflow-controller
+  template:
+    metadata:
+      labels:
+        app: workflow-controller
+    spec:
+      containers:
+        - name: controller
+          image: quay.io/example/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          args:
+            - --configmap
+            - workflow-controller-configmap
+            - --executor-image=quay.io/argoproj/argoexec:v4.1.6
+            - --loglevel=info

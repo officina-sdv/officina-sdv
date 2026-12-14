@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: a node-level placement outside kube-system.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature: []
+podSecurity:
+  - namespace: rook-ceph
+    level: privileged
+    reason: Ceph daemons need host paths and the raw storage partition
+    components:
+      - name: ceph-agent
+        pods: {ownerKind: DaemonSet, names: [rook-ceph-agent], match: exact}
+        reason: Host access on every node of the cluster
+        placement: {nodes: node-level}

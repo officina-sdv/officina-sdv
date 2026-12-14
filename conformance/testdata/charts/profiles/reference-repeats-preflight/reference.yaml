@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The reference profile with a preflight value equal to defaults.yaml.
+preflight:
+  cores: 32
+  minMemoryGiB: 125
+  osPartitionGiB: 180
+  officinaDataGiB: 550
+  officinaCephGiB: 1100
+  nonNvme: block
+  # Equal to defaults.yaml: a repeated parameter.
+  linkBelow10GbE: warn

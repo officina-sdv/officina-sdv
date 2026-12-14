@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected: denied. The same helper pod with the upstream helper image, which is
+# unsigned and not a signature exception (the exception of local-path-storage
+# names only the provisioner's repository).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: helper-pod-create-pvc-y
+  namespace: local-path-storage
+spec:
+  restartPolicy: Never
+  containers:
+    - name: helper-pod
+      image: registry.officina.test/library/busybox@sha256:f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6
+      command: ["/bin/sh", "/script/setup"]
+      volumeMounts:
+        - name: data
+          mountPath: /data/
+  volumes:
+    - name: data
+      hostPath:
+        path: /var/lib/officina/local-path
+        type: DirectoryOrCreate

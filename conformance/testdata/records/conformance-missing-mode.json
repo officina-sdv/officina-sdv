@@ -1,0 +1,76 @@
+{
+  "apiVersion": "evidence.officina-sdv.github.io/v1alpha1",
+  "artefacts": [
+    {
+      "key": "conformance/lab1/2026/10/01JBQ6A0B1C2D3E4F5G6H7J8K9/runner.log",
+      "sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+    }
+  ],
+  "componentsLockDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+  "deployerDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "endedAt": "2026-10-29T14:00:00Z",
+  "gitRevision": "0123456789abcdef0123456789abcdef01234567",
+  "installEvidenceRecords": [
+    "records/lab1/2026/10/01JBQ5X3Z9K8M2N4P6R7T0V1W2.json"
+  ],
+  "kind": "ConformanceRun",
+  "labName": "lab1",
+  "labProfile": "small",
+  "labTarget": "servers",
+  "runId": "01JBQ6A0B1C2D3E4F5G6H7J8K9",
+  "runner": {
+    "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "image": "ghcr.io/officina-sdv/officina-conformance",
+    "operator": {
+      "username": "jdoe",
+      "verified": true
+    },
+    "toolVersions": {
+      "go": "1.27.3",
+      "helm": "4.3.1"
+    }
+  },
+  "startedAt": "2026-10-29T12:00:00Z",
+  "suites": [
+    {
+      "checks": [
+        {
+          "endedAt": "2026-10-29T12:00:05Z",
+          "name": "smoke.cluster",
+          "startedAt": "2026-10-29T12:00:00Z",
+          "suite": "smoke",
+          "verdict": "pass"
+        }
+      ],
+      "suite": "smoke",
+      "verdict": "pass"
+    },
+    {
+      "checks": [
+        {
+          "endedAt": "2026-10-29T12:20:00Z",
+          "name": "conf.concurrent",
+          "startedAt": "2026-10-29T12:10:00Z",
+          "suite": "conformance",
+          "verdict": "pass"
+        }
+      ],
+      "suite": "conformance",
+      "verdict": "pass"
+    },
+    {
+      "checks": [
+        {
+          "endedAt": "2026-10-29T13:00:02Z",
+          "name": "ci.spdx",
+          "startedAt": "2026-10-29T13:00:00Z",
+          "suite": "offline",
+          "verdict": "pass"
+        }
+      ],
+      "suite": "offline",
+      "verdict": "pass"
+    }
+  ],
+  "verdict": "pass"
+}

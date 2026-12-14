@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A namespace that a deployer stage creates together with its own Pod Security
+# label and NetworkPolicies. Expected: the generating policy skips it and
+# generates nothing.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: harbor
+  labels:
+    kubernetes.io/metadata.name: harbor
+    pod-security.kubernetes.io/enforce: restricted

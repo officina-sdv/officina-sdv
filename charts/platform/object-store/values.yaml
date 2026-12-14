@@ -1,0 +1,134 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+lab:
+  dnsZone: lab.example
+  serverAddresses: []
+  # On an existing cluster, one loop device per node for its OSD
+  # ({node, device}); empty on servers, where osdDevicePathFilter selects
+  # the devices. The root application then also sets
+  # rook-ceph.allowLoopDevices.
+  cephDevices: []
+
+ingress:
+  address: ""
+
+platform:
+  mirror: harbor.lab.example/officina-mirror
+
+# The bootstrap exception list: rook-ceph is privileged from its podSecurity
+# entry; rook-ceph-operator is restricted.
+bootstrapExceptions: {}
+
+ceph:
+  # Ceph image below the mirror (lock entry ceph).
+  image:
+    path: ceph/ceph
+    tag: v20.2.4
+    digest: sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9
+  dataDirHostPath: /var/lib/officina/rook
+  mons: 3
+  mgrs: 2
+  # Requests and limits of the Ceph daemons by daemon (mon, mgr, osd), as
+  # the CephCluster's resources; none by default.
+  resources: {}
+  # The memory target of every OSD in bytes; 4 GiB is Ceph's own default.
+  osdMemoryTargetBytes: 4294967296
+  # The raw partition labelled officina-ceph on every server, one OSD each.
+  osdDevicePathFilter: "^/dev/disk/by-partlabel/officina-ceph$"
+  # Placement of the Ceph daemons: shared nodes (no selector, no
+  # toleration) until a storage pool exists; set here to move them.
+  placement: {}
+
+objectStore:
+  name: officina
+  # Replicated pools: size 3, at least 2, one replica per host.
+  replicas: 3
+  minSize: 2
+  failureDomain: host
+  gatewayInstances: 2
+  # Requests and limits of each object gateway; none by default.
+  gatewayResources: {}
+  # The port of the gateway's Service is not set here: the root application
+  # passes its one declaration as global.objectStore.port, to this chart
+  # and to every consumer, and the port the gateway's pods listen on, for
+  # the network policies, as global.objectStore.gatewayPodPort.
+  # The STS key Secret, created from the secret store before the object
+  # store exists.
+  stsKeySecret: rgw-sts-key
+  stsKeyEntry: officina/rgw/sts-key
+  # Secret in rook-ceph (key cabundle) with the CA of the service-account
+  # issuer's TLS endpoint (the cluster CA) and the lab CA, which the gateway
+  # trusts when its STS fetches the keys of the issuer from the API server
+  # and of the identity provider from keycloak.<zone>; the bundle replaces
+  # the gateway's own trusted certificates. The deployer writes it at
+  # stage 3, before the object store exists. Empty: not referenced.
+  issuerCABundleSecret: rgw-issuer-ca
+  adminUser: officina-rgw-admin
+  # The only readers of the administration user's Secret (get by name): the
+  # handshake jobs (the storage job) and the secret rotation, which reads the
+  # key to renew the S3 store users' keys.
+  adminReaders:
+    - namespace: officina-handshake
+      name: officina-handshake
+    - namespace: officina-handshake
+      name: officina-secret-rotation
+
+secretStore:
+  name: openbao
+  refreshInterval: 1h
+
+gateway:
+  name: officina
+  namespace: officina-gateway
+  sectionName: https
+
+ports:
+  # Ceph monitors (msgr2 and msgr1), OSDs and managers.
+  monV2: 3300
+  monV1: 6789
+  daemonsFrom: 6800
+  daemonsTo: 7300
+  # The operator's admission webhook, called by the API server.
+  rookWebhook: 9443
+  # Keycloak's HTTP port (the identity chart's keycloak.httpPort): the
+  # backend of keycloak.<zone>, which the object gateway's STS reaches
+  # through the shared gateway.
+  keycloak: 8443
+
+# The Rook operator, from the locked chart, in rook-ceph-operator.
+rook-ceph:
+  image:
+    # <mirror>/rook/ceph; the root application sets it from platform.mirror.
+    repository: harbor.lab.example/officina-mirror/rook/ceph
+    # Lock entry rook-ceph-image: <version>@<digest>.
+    tag: v1.21.1@sha256:a9882f8220542cf0106478a5c41fd444501d6adf6fa713350e76b6df6ca71fb6
+  csi:
+    # No CSI: the lab uses the object store only.
+    installCsiOperator: false
+    # Nor its resources (CephConnection and ClientProfile objects). The Rook
+    # operator still watches the ClientProfile kind and deletes its objects
+    # of both kinds, so crds/ installs these two kinds from the locked
+    # chart; nothing reconciles them without the CSI operator.
+    createCsiOperatorResources: "false"
+  # Loop devices only on an existing cluster (the root application sets it
+  # with lab.cephDevices).
+  allowLoopDevices: false
+  enableDiscoveryDaemon: false
+  monitoring:
+    enabled: false
+  containerSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 2016
+    runAsGroup: 2016
+    allowPrivilegeEscalation: false
+    seccompProfile:
+      type: RuntimeDefault
+    capabilities:
+      drop: ["ALL"]
+
+# Disabled until explicitly configured for the isolated storage observation policy.
+readiness:
+  enabled: false
+  producerImage: ""
+  config: ""

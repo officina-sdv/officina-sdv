@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# The lab's DNS zone: core's certificate also names harbor.<zone>.
+dnsZone: lab.example
+# Harbor's release name, the prefix of its component Services.
+release: officina-harbor
+# The ClusterIssuer of the lab CA.
+issuer: officina-lab-ca
+# The lab CA certificate (PEM), with which the gateway verifies Harbor.
+labCACertificate: ""
+# Renew a certificate when this share of its lifetime is left.
+renewBeforePercentage: 33

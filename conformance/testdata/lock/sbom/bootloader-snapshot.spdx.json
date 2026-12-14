@@ -1,0 +1,25 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "ghcr.io/officina-sdv/officina-bootloader@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "documentNamespace": "https://officina-sdv.github.io/testdata/sbom/bootloader-snapshot",
+  "creationInfo": { "created": "2026-10-30T00:00:00Z", "creators": ["Tool: hand-written-fixture"] },
+  "packages": [
+    {
+      "name": "bash", "SPDXID": "SPDXRef-Package-deb-bash", "versionInfo": "5.2.37-2",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "GPL-3.0-or-later", "licenseDeclared": "GPL-3.0-or-later",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/bash@5.2.37-2?arch=amd64&distro=debian-13" }]
+    },
+    {
+      "name": "libreadline8", "SPDXID": "SPDXRef-Package-deb-libreadline8", "versionInfo": "8.2-6",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "GPL-3.0-or-later", "licenseDeclared": "GPL-3.0-or-later",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/libreadline8@8.2-6?arch=amd64&distro=debian-13" }]
+    },
+    {
+      "name": "python3.13", "SPDXID": "SPDXRef-Package-deb-python3.13", "versionInfo": "3.13.5-2",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "Python-2.0", "licenseDeclared": "Python-2.0",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/python3.13@3.13.5-2?arch=amd64&distro=debian-13" }]
+    }
+  ]
+}

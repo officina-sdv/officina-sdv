@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# One yamllint finding: a duplicated key.
+name: fixture
+replicas: 1
+name: duplicate

@@ -1,0 +1,116 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The small profile: test labs only (conformance.enabled: true), three small
+# virtual servers on one workstation (8 vCPU, 16 GiB, disks of about 60, 80
+# and 120 GiB) or an existing local cluster. Only the values that differ
+# from the defaults. Every profile keeps three servers, three etcd members,
+# three Ceph monitors and OSDs with pools of size 3 and three OpenBao Raft
+# members.
+preflight:
+  cores: 8
+  minMemoryGiB: 15
+  osPartitionGiB: 50
+  officinaDataGiB: 70
+  officinaCephGiB: 100
+  # Virtual NICs often report no speed.
+  linkBelow10GbE: ignore
+components:
+  # components.<chart or module>.<values path>: passed to the root chart
+  # (GitOps children) and to the stage-3 modules over their own values.
+  # Values equal to the defaults are not repeated: three Ceph monitors,
+  # three OSDs, three Keycloak database instances, three OpenBao members,
+  # two audit collectors with their 64 MiB request, one replica per Argo CD
+  # component, the Kyverno controllers and Trivy's 512 MiB request.
+  object-store:
+    ceph:
+      mgrs: 1
+      resources:
+        mon:
+          requests: {cpu: 100m, memory: 512Mi}
+          limits: {memory: 1Gi}
+        mgr:
+          requests: {memory: 512Mi}
+        osd:
+          requests: {cpu: 500m, memory: 2Gi}
+          limits: {memory: 3Gi}
+      # 1.5 GiB.
+      osdMemoryTargetBytes: 1610612736
+    objectStore:
+      gatewayInstances: 1
+      gatewayResources:
+        requests: {memory: 512Mi}
+        limits: {memory: 1Gi}
+  databases:
+    keycloakDB:
+      resources:
+        requests: {memory: 256Mi}
+      parameters:
+        shared_buffers: 64MB
+  identity:
+    keycloak:
+      resources:
+        requests: {cpu: 250m, memory: 768Mi}
+        limits: {memory: 768Mi}
+  workflows:
+    kueue:
+      controllerManager:
+        manager:
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+  openbao:
+    server:
+      resources:
+        requests: {memory: 256Mi}
+      auditStorage:
+        size: 5Gi
+  harbor:
+    core:
+      resources:
+        requests: {memory: 256Mi}
+    jobservice:
+      resources:
+        requests: {memory: 128Mi}
+    portal:
+      resources:
+        requests: {memory: 64Mi}
+    registry:
+      registry:
+        resources:
+          requests: {memory: 256Mi}
+      controller:
+        resources:
+          requests: {memory: 64Mi}
+    database:
+      internal:
+        resources:
+          requests: {memory: 256Mi}
+    redis:
+      internal:
+        resources:
+          requests: {memory: 64Mi}
+  argocd:
+    controller:
+      resources:
+        requests: {memory: 512Mi}
+    repoServer:
+      resources:
+        requests: {memory: 256Mi}
+    server:
+      resources:
+        requests: {memory: 128Mi}
+    redis:
+      resources:
+        requests: {memory: 64Mi}
+checks:
+  notApplicable:
+    - name: conf.install-time
+      reason: profile
+      detail: the install time is measured only on minimum-profile hardware
+    - name: conf.ceph-node-loss
+      reason: profile
+      detail: the loss of a server under load cannot be judged with one object gateway
+    - name: smoke.install-duration
+      part: limit
+      reason: profile
+      detail: the install time is recorded without the limit

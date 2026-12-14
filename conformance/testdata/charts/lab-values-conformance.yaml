@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Over lab-values.yaml: the values of a test lab, whose configuration sets
+# conformance.enabled to true. The chart check renders every chart with both.
+conformance:
+  enabled: true

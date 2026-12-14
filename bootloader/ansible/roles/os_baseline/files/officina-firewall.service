@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Loads the host firewall of an Officina SDV lab server.
+[Unit]
+Description=Officina SDV host firewall
+Wants=network-pre.target
+Before=network-pre.target rke2-server.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/officina/firewall.nft
+ExecReload=/usr/sbin/nft -f /etc/officina/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet officina
+
+[Install]
+WantedBy=multi-user.target

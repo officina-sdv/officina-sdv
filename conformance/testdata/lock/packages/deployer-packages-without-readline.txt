@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Packages installed from the pinned distribution snapshot, one "name version" per line.
+# libreadline8 is missing, so an image that contains it took it from an unpinned source.
+python3.13 3.13.5-2
+openssh-client 1:10.0p1-7

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.13.2",
+  "resource_changes": [
+    {
+      "address": "data.kubernetes_namespace_v1.kube_system",
+      "mode": "data",
+      "type": "kubernetes_namespace_v1",
+      "name": "kube_system",
+      "provider_name": "registry.opentofu.org/hashicorp/kubernetes",
+      "change": {"actions": ["read"], "before": null, "after": {}}
+    },
+    {
+      "address": "kubernetes_namespace_v1.officina_gateway",
+      "mode": "managed",
+      "type": "kubernetes_namespace_v1",
+      "name": "officina_gateway",
+      "provider_name": "registry.opentofu.org/hashicorp/kubernetes",
+      "change": {"actions": ["create"], "before": null, "after": {"metadata": [{"name": "officina-gateway"}]}}
+    },
+    {
+      "address": "helm_release.cert_manager",
+      "mode": "managed",
+      "type": "helm_release",
+      "name": "cert_manager",
+      "provider_name": "registry.opentofu.org/hashicorp/helm",
+      "change": {"actions": ["create"], "before": null, "after": {"name": "cert-manager", "namespace": "cert-manager", "version": "v1.21.3"}}
+    }
+  ]
+}

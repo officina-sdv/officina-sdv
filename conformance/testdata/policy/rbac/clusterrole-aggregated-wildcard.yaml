@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected: denied (an aggregated ClusterRole that itself carries all verbs
+# on all resources).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tool-aggregated-everything
+aggregationRule:
+  clusterRoleSelectors:
+    - matchLabels:
+        rbac.officina.test/aggregate-to-tool: "true"
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]

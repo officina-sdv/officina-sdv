@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: a node-level placement for a component that is not a DaemonSet.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature: []
+podSecurity:
+  - namespace: kube-system
+    level: privileged
+    reason: Cluster networking and the control plane need host access
+    components:
+      - name: cilium-operator
+        pods: {ownerKind: Deployment, names: [cilium-operator], match: exact}
+        reason: Requires hostNetwork, it must run before the container network exists
+        placement: {nodes: node-level}

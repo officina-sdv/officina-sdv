@@ -1,0 +1,8 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 1 (secrets): the secret store connection and the ExternalSecrets that
+take over the Secrets of the deployer stages.
+*/ -}}
+{{ include "officina.application" (dict "root" . "name" "secret-stores" "wave" "secrets" "chart" "secret-stores") }}

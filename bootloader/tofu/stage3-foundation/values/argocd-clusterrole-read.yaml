@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Read-only rules of Argo CD's application controller (ClusterRole
+# officina-argocd-controller), on every lab. Argo CD watches only the kinds
+# its ClusterRole grants (argocd-resource-inclusions.yaml, generated from
+# these files), and lists each of them at cluster scope:
+# - Pods, ReplicaSets, EndpointSlices and Events, from which it computes the
+#   health of the objects the charts render;
+# - its own Applications and AppProjects, which the root application
+#   manages; they exist only in namespace argocd, as Applications in other
+#   namespaces are switched off.
+# Get, list and watch only; ci.charts allows no other kind or verb here.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-argocd-controller
+rules:
+  - apiGroups: [""]
+    resources: [pods, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+  - apiGroups: [argoproj.io]
+    resources: [applications, appprojects]
+    verbs: [get, list, watch]

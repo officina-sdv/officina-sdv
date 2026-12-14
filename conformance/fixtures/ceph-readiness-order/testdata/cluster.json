@@ -1,0 +1,62 @@
+{
+  "apiVersion": "ceph.rook.io/v1",
+  "kind": "CephCluster",
+  "metadata": {
+    "annotations": {},
+    "generation": 1,
+    "name": "rook-ceph",
+    "namespace": "rook-ceph",
+    "resourceVersion": "10",
+    "uid": "cluster-one"
+  },
+  "spec": {
+    "cephVersion": {
+      "image": "mirror/ceph@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "storage": {
+      "nodes": [
+        {
+          "devices": [
+            {
+              "name": "/dev/loop1"
+            }
+          ],
+          "name": "node-a"
+        },
+        {
+          "devices": [
+            {
+              "name": "/dev/loop1"
+            }
+          ],
+          "name": "node-b"
+        },
+        {
+          "devices": [
+            {
+              "name": "/dev/loop1"
+            }
+          ],
+          "name": "node-c"
+        }
+      ],
+      "useAllDevices": false,
+      "useAllNodes": false
+    }
+  },
+  "status": {
+    "ceph": {
+      "fsid": "11111111-1111-4111-8111-111111111111",
+      "health": "HEALTH_WARN",
+      "details": {
+        "AUTH_INSECURE_KEYS_ALLOWED": {
+          "severity": "HEALTH_WARN",
+          "message": "insecure keys allowed"
+        }
+      }
+    },
+    "observedGeneration": 1,
+    "phase": "Ready",
+    "state": "Created"
+  }
+}

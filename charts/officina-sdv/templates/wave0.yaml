@@ -1,0 +1,21 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 0 (namespaces): the namespaces of later workloads; admission, so that
+the signature policy, the namespace defaults and the RBAC guard apply to
+everything GitOps creates afterwards; the conformance identity of test labs.
+*/ -}}
+{{ include "officina.application" (dict "root" . "name" "namespaces" "wave" "namespaces" "chart" "namespaces"
+  "values" (printf "bootstrapExceptions: %s" (include "officina.bootstrapExceptions" .))) }}
+---
+{{- $mirror := required "platform.mirror is required" .Values.platform.mirror }}
+{{- /* Kyverno reads the image manifests from the lab mirror, whose
+certificate chains to the lab CA. */}}
+{{ include "officina.application" (dict "root" . "name" "admission" "wave" "namespaces" "chart" "admission" "namespace" "kyverno" "serverSideApply" true
+  "values" (printf "bootstrapExceptions: %s\nkyverno:\n  global:\n    image:\n      registry: %s\n    caCertificates:\n      data: %s\n  test:\n    image:\n      registry: %s\n  webhooksCleanup:\n    image:\n      registry: %s"
+    (include "officina.bootstrapExceptions" .) $mirror (.Values.lab.caCertificate | toJson) $mirror $mirror)) }}
+{{- if .Values.conformance.enabled }}
+---
+{{ include "officina.application" (dict "root" . "name" "conformance" "wave" "namespaces" "chart" "conformance") }}
+{{- end }}

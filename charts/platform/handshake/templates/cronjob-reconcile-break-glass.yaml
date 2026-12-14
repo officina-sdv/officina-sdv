@@ -1,0 +1,74 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Hourly break-glass reconciliation: the logins that the registry's database
+copy of its audit log and realm master's stored login events hold, but no
+alert covers (for example during an outage of the audit collector), get
+their BreakGlassAlert. The handshake keeps the alerts in officina-system:
+the ConfigMap break-glass-alerts and their Warning Events, nothing else
+there. (Kubernetes cannot limit create to a name.)
+*/ -}}
+{{- if .Values.components.clients }}
+{{- if include "handshake.released" . }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: officina-handshake-reconcile-break-glass
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+    app.kubernetes.io/component: reconcile-break-glass
+spec:
+  schedule: {{ .Values.clients.reconcileSchedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            {{- include "handshake.labels" . | nindent 12 }}
+            app.kubernetes.io/component: reconcile-break-glass
+        spec:
+          {{- include "handshake.clientPodSpec" (dict "root" . "name" "reconcile-break-glass" "args" (list "reconcile-break-glass") "serviceAccount" "officina-handshake") | nindent 10 }}
+---
+{{- end }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-handshake-alerts
+  namespace: officina-system
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [break-glass-alerts]
+    verbs: [get, patch]
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-handshake-alerts
+  namespace: officina-system
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-handshake-alerts
+subjects:
+  - kind: ServiceAccount
+    name: officina-handshake
+    namespace: officina-handshake
+{{- end }}

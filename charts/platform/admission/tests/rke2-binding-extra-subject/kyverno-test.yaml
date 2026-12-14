@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The RKE2 binding name with an additional subject is denied. Paths are those
+# of the work directory described in ../kyverno-test.yaml.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: officina-rbac-rke2-extra-subject
+policies:
+  - ../policies.yaml
+resources:
+  - ../resources/rbac/rke2-runtimeclasses-binding-extra-subject.yaml
+results:
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRoleBinding
+    resources: [helm-kube-system-rke2-runtimeclasses]
+    result: fail

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: handshake
+description: >-
+  officina-handshake, which wires the platform tools together. The same chart
+  is rendered by two Applications: handshake-storage (GitOps wave 2) with only
+  the storage job, which creates the S3 store's buckets, OIDC provider, STS
+  roles and static users when they are missing; and handshake (wave 5) with
+  the jobs that need the identity provider and the tools. managed-secrets.yaml
+  next to this file is the inventory of every generated secret.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -1,0 +1,2 @@
+{"id":"01JBQ7A0B1C2D3E4F5G6H7J8K9","time":"2026-10-29T10:00:00Z","source":"deployer","who":{"username":"jdoe","verified":false,"osUser":"officina","declaredName":"jdoe"},"what":{"action":"deployer.apply","target":"lab1"},"result":"success"}
+{"id":"01JBQ7A0B1C2D3E4F5G6H7J8KA","time":"2026-10-29T10:01:00Z","source":"deployer","who":{"verified":false,"osUser":"officina"},"what":{"action":"deployer.plan","target":"lab1"},"result":"success"}

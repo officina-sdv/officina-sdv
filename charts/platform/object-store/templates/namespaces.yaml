@@ -1,0 +1,34 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+rook-ceph-operator (restricted) and rook-ceph (privileged, from its Pod
+Security exception), created first, each with its labels and NetworkPolicies.
+The Ceph daemons talk to each other inside rook-ceph; the operator reaches
+them from rook-ceph-operator; the gateway pods serve S3 to the platform
+namespaces that use it and, through the shared gateway, to the deployer.
+The gateway pods' STS fetches the identity provider's discovery document
+and keys from keycloak.<zone>, which resolves to the shared gateway: Cilium
+hands a pod's packets for the gateway to the node's Envoy before any
+network policy applies, and Envoy checks the pod's own egress policy
+against the backend the route selects, a Keycloak pod. The gateway pods may
+therefore reach the Keycloak pods on Keycloak's HTTP port for GET on the
+realm's discovery document and keys only (identity-provider-egress.yaml).
+*/ -}}
+{{- $p := .Values.ports -}}
+{{- $servers := list -}}
+{{- range .Values.lab.serverAddresses }}{{ $servers = append $servers (printf "%s/32" .) }}{{ end -}}
+{{- $rgw := dict "app" "rook-ceph-rgw" -}}
+{{- $s3 := list (dict "port" (include "officina.s3PodPort" .)) -}}
+{{- $egress := list (dict "name" "allow-ceph-daemons-egress" "toPods" (dict "rook_cluster" "rook-ceph")) -}}
+{{ include "officina.namespace" (dict "root" . "name" "rook-ceph-operator" "apiserver" true "wave" "-2"
+  "ingress" (list (dict "name" "allow-webhook-from-apiserver" "fromCIDRs" $servers "ports" (list (dict "port" $p.rookWebhook))))
+  "egress" (list (dict "name" "allow-ceph-egress" "toNamespaces" (list "rook-ceph")))) }}
+---
+{{ include "officina.namespace" (dict "root" . "name" "rook-ceph" "apiserver" true "wave" "-2"
+  "ingress" (list
+    (dict "name" "allow-ceph-daemons" "fromPods" (dict "rook_cluster" "rook-ceph"))
+    (dict "name" "allow-operator" "fromNamespaces" (list "rook-ceph-operator"))
+    (dict "name" "allow-s3-from-platform" "pods" $rgw "fromNamespaces" (list "officina-handshake" "officina-workflows" "officina-conformance" "officina-audit-collector") "ports" $s3)
+    (dict "name" "allow-s3-from-gateway" "pods" $rgw "fromCIDRs" $servers "ports" $s3))
+  "egress" $egress) }}

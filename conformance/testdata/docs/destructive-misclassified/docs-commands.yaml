@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# destroy is registered as not destructive: fails.
+commands:
+  - command: officina-bootloader destroy --confirm-lab <lab name> --export-to <export dir>
+    page: docs/guide.md
+    check: conf.destroy-guard
+    kind: command
+    preconditions: [an installed lab]
+    substitutions:
+      <lab name>: lab.name of the lab under test
+      <export dir>: an export directory created by the check
+    interactive: browser
+    destructive: false

@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The small profile: only the values that differ from the defaults.
+preflight:
+  cores: 8
+  minMemoryGiB: 15
+  osPartitionGiB: 50
+  officinaDataGiB: 70
+  officinaCephGiB: 100
+  linkBelow10GbE: ignore
+components:
+  object-store:
+    ceph:
+      mgrs: 1
+    objectStore:
+      gatewayInstances: 1
+      # Pools of size 2 on two OSDs.
+      replicas: 2
+checks:
+  notApplicable:
+    - {name: conf.install-time, reason: profile}
+    - {name: conf.ceph-node-loss, reason: profile}
+    - {name: smoke.install-duration, part: limit, reason: profile}

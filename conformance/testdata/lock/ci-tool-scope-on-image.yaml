@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A GPL image approved with the CI-tool scope: an image is never a CI tool, so
+# the scope does not cover it.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: gpl-image
+    kind: image
+    version: "13.1"
+    source: docker.io/example/gpl-image
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: GPL-2.0-only
+    stage: deployer
+    sbom:
+      path: charts/officina-sdv/sbom/debian-13-slim.spdx.json
+      sha256: 13c1662a1fabc8829924e3d565b195fa183d28d6951554b064092b05de1c5d54

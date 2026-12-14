@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+openbao_unseal_key_dir: /var/lib/officina/openbao-unseal
+openbao_unseal_key_file: unseal.key
+# UID and GID of the OpenBao container user.
+openbao_unseal_key_uid: 100
+openbao_unseal_key_storage_class: officina-openbao-unseal

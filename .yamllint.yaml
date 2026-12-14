@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yamllint configuration, used by `make lint`. Helm templates are not plain
+# YAML and are checked by rendering instead. Upstream CRDs are committed
+# unchanged (their digests are in the component lock) and are checked by
+# rendering and schema validation, not reformatted.
+extends: default
+
+ignore: |
+  charts/**/templates/
+  charts/**/crds/
+  bootloader/tofu/**/templates/
+  conformance/testdata/
+  .git/
+  .tools/
+
+rules:
+  document-start: disable
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false
+  line-length:
+    max: 160
+  comments:
+    min-spaces-from-content: 1
+  indentation:
+    spaces: 2
+    indent-sequences: consistent

@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The cluster of kind-ok.yaml with kind's default container network
+# (kindnet) installed.
+nodes:
+  - {name: officina-lab0-control-plane, ready: true, kubeletVersion: v1.36.1}
+  - {name: officina-lab0-worker, ready: true, kubeletVersion: v1.36.1}
+  - {name: officina-lab0-worker2, ready: true, kubeletVersion: v1.36.1}
+daemonSets:
+  - {namespace: kube-system, name: kindnet, image: docker.io/kindest/kindnetd:v20260101-0123abcd}
+storageClasses: []
+namespaces: [default, kube-system, kube-public, kube-node-lease]
+apiServerArgs:
+  - --authentication-config=/etc/kubernetes/officina/authentication-config.yaml
+  - --audit-policy-file=/etc/kubernetes/officina/audit-policy.yaml
+  - --audit-webhook-config-file=/etc/kubernetes/officina/audit-webhook.yaml
+  - --service-cluster-ip-range=10.43.0.0/16

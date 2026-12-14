@@ -1,0 +1,37 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The object gateway's STS validates realm tokens with the realm's discovery
+document and keys, fetched from https://keycloak.<zone> through the shared
+gateway. Envoy, which serves the gateway on every node, checks a pod's own
+egress policy against the backend the route selects: the Keycloak pods on
+Keycloak's HTTP port. Only the gateway pods, only GET, only those two
+documents of realm officina. Paths are regular expressions.
+*/ -}}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-identity-provider-egress
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  endpointSelector:
+    matchLabels:
+      app: rook-ceph-rgw
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: keycloak
+            app: keycloak
+      toPorts:
+        - ports:
+            - port: {{ .Values.ports.keycloak | quote }}
+              protocol: TCP
+          rules:
+            http:
+              - method: GET
+                path: '/realms/officina/\.well-known/openid-configuration'
+              - method: GET
+                path: /realms/officina/protocol/openid-connect/certs

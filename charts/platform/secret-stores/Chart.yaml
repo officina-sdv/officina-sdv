@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: secret-stores
+description: >-
+  Secret delivery of the lab (GitOps wave 1): the ClusterSecretStore to the
+  secret store through Kubernetes auth, and the ExternalSecrets that take over
+  the Secrets the deployer created at stages 2 and 3 (the certificate
+  authority, Harbor's internal secrets and Argo CD's server key).
+type: application
+version: 0.1.0
+appVersion: "2.14.0"

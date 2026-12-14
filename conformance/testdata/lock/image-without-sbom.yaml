@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# An image entry whose SBOM file does not exist.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: missing-image
+    kind: image
+    version: 1.0.0
+    source: quay.io/example/missing
+    digest: sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/missing-image.spdx.json
+      sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff

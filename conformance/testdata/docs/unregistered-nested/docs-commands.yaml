@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The outer command is registered, but the command inside the backticks is
+# not: fails.
+commands:
+  - command: >-
+      aws sts assume-role-with-web-identity --role-arn arn:aws:iam:::role/auditor-read
+      --role-session-name audit --web-identity-token "`officina-bootloader login --print-token`"
+      --endpoint-url https://s3.<zone>
+    page: docs/guide.md
+    check: conf.operator-auth
+    kind: command
+    preconditions: [an installed lab, an officina-auditor account]
+    substitutions:
+      <zone>: lab.dnsZone of the lab under test
+    interactive: browser
+    destructive: false

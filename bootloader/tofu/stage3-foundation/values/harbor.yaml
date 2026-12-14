@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Harbor v2.15.4 (chart harbor 1.19.4) with Trivy and Valkey. Every internal
+# secret is an existing Secret that the deployer creates in harbor through
+# the Kubernetes API before Harbor is installed, so no generated value is in
+# this file or in the OpenTofu state. Images (by digest) and the external URL
+# are set by harbor.tf. The projects, the scan-all schedule, the CVE
+# allowlist and the pull prevention are configured by the deployer through
+# Harbor's API once Harbor runs.
+# Served through the shared gateway by the chart's own HTTPRoute (parentRefs
+# and hosts set by harbor.tf); no nginx proxy.
+expose:
+  type: route
+  tls:
+    enabled: false
+
+persistence:
+  enabled: true
+  resourcePolicy: keep
+  persistentVolumeClaim:
+    registry:
+      storageClass: local-path
+      size: 200Gi
+    jobservice:
+      jobLog:
+        storageClass: local-path
+        size: 1Gi
+    database:
+      storageClass: local-path
+      size: 5Gi
+    redis:
+      storageClass: local-path
+      size: 1Gi
+    trivy:
+      storageClass: local-path
+      size: 5Gi
+
+# Initial password of the local admin account (a break-glass account).
+existingSecretAdminPassword: harbor-admin
+existingSecretAdminPasswordKey: HARBOR_ADMIN_PASSWORD
+# Data encryption key (secretKey, 16 characters).
+existingSecretSecretKey: harbor-secret-key
+
+# Requests and limits per component. The locked chart sets none except for
+# Trivy; its Trivy values are written here so that a profile changes them
+# against this default.
+core:
+  resources: {}
+  existingSecret: harbor-core-internal
+  secretName: harbor-core-token
+  existingXsrfSecret: harbor-xsrf
+  existingXsrfSecretKey: CSRF_KEY
+
+jobservice:
+  resources: {}
+  existingSecret: harbor-jobservice-internal
+  existingSecretKey: JOBSERVICE_SECRET
+
+portal:
+  resources: {}
+
+registry:
+  registry:
+    resources: {}
+  controller:
+    resources: {}
+  existingSecret: harbor-registry-http
+  existingSecretKey: REGISTRY_HTTP_SECRET
+  credentials:
+    username: harbor_registry_user
+    existingSecret: harbor-registry-credentials
+
+# The internal database takes its password only as a value: harbor.tf passes
+# it as a write-only value from the deployer's Secret harbor-database, so it
+# is never stored in the OpenTofu state. A write-only value is sent only when
+# its revision changes, so later upgrades render without it: with an empty
+# value the chart keeps the password of its existing Secret (its default
+# "changeit" would replace it, and core could not sign in any more).
+database:
+  type: internal
+  internal:
+    password: ""
+    resources: {}
+
+redis:
+  type: internal
+  internal:
+    resources: {}
+
+trivy:
+  enabled: true
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+
+metrics:
+  enabled: false
+
+# Restricted security contexts for every component.
+containerSecurityContext:
+  privileged: false
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  capabilities:
+    drop: [ALL]
+  seccompProfile:
+    type: RuntimeDefault

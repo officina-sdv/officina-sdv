@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The small virtual server of small-vm.yaml with a 60 GiB officina-data
+# partition.
+osRelease: |
+  NAME="Ubuntu"
+  ID=ubuntu
+  VERSION_ID="24.04"
+kernel: 6.8.0-45-generic
+cores: 8
+memTotalKiB: 16357786
+ntp: "yes"
+disks:
+  - name: vda
+    tran: virtio
+    sizeGiB: 60
+    parts:
+      - {name: vda1, fstype: vfat, label: EFI, mount: /boot/efi, sizeGiB: 1}
+      - {name: vda2, fstype: ext4, mount: /, sizeGiB: 58}
+  - name: vdb
+    tran: virtio
+    sizeGiB: 80
+    parts:
+      - {name: vdb1, fstype: xfs, label: officina-data, mount: /var/lib/officina, sizeGiB: 60}
+  - name: vdc
+    tran: virtio
+    sizeGiB: 120
+    parts:
+      - {name: vdc1, label: officina-ceph, sizeGiB: 120}

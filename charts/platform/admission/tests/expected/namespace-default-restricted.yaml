@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The pre-existing default namespace after the Pod Security label is added.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: default
+  labels:
+    kubernetes.io/metadata.name: default
+    pod-security.kubernetes.io/enforce: restricted

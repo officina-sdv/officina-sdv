@@ -1,0 +1,18 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The registry's local admin password is rotated by the last hook after a
+sync of the Application handshake (PostSync, sync wave 4), so the password
+the deployer generated at stage 3 is replaced once the install is done;
+from then on only the break-glass procedure obtains it. It starts only when
+the registry job and the jobs between them have succeeded, so the two jobs
+that replace this password never run together. The same job is started on
+demand after each admin login (manifest in jobs.yaml).
+*/ -}}
+{{- define "handshake.job.rotate-harbor-admin" -}}
+{{ include "handshake.clientJob" (dict "root" . "name" "rotate-harbor-admin" "hook" "PostSync" "wave" 4 "args" (list "rotate-harbor-admin")) }}
+{{- end -}}
+{{- if and .Values.components.clients (include "handshake.released" .) }}
+{{ include "handshake.job.rotate-harbor-admin" . }}
+{{- end }}

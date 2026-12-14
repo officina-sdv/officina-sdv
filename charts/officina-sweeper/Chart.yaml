@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: officina-sweeper
+description: >-
+  officina-sweeper, an inactive placeholder platform service that serves a
+  health endpoint only. Installed by the deployer at stage 3 into the
+  officina-sweeper namespace, which the deployer creates with its Pod Security
+  label and NetworkPolicies.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

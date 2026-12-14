@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# An entry that is both a class entry and a component entry.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: LicenceApprovals
+approvals:
+  - class: distribution-packages
+    licences:
+      - GPL-3.0-or-later
+    component: ansible-core
+    licence: GPL-3.0-or-later
+    scope: Unmodified distribution packages of locked base images, and installed on them from a pinned distribution snapshot
+    rationale: Container images need the operating system packages of their distribution, shipped unmodified.
+    conditions:
+      - Shipped unmodified from the pinned base image digest or the pinned distribution snapshot.
+    approver: Officina SDV maintainers
+    date: "2026-10-30"

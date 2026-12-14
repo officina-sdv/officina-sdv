@@ -1,0 +1,56 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {"name": "officina-sdv", "namespace": "argocd"},
+      "spec": {
+        "source": {"repoURL": "https://github.com/officina-sdv/officina-sdv.git", "path": "charts/officina-sdv", "targetRevision": "0123456789abcdef0123456789abcdef01234567"},
+        "destination": {"server": "https://kubernetes.default.svc", "namespace": "argocd"}
+      },
+      "status": {
+        "sync": {"status": "Synced", "revision": "0123456789abcdef0123456789abcdef01234567"},
+        "health": {"status": "Healthy"},
+        "resources": [
+          {"group": "argoproj.io", "version": "v1alpha1", "kind": "Application", "namespace": "argocd", "name": "namespaces", "status": "Synced", "health": {"status": "Healthy"}},
+          {"group": "argoproj.io", "version": "v1alpha1", "kind": "Application", "namespace": "argocd", "name": "handshake", "status": "Synced", "health": {"status": "Healthy"}}
+        ]
+      }
+    },
+    {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {"name": "namespaces", "namespace": "argocd"},
+      "spec": {
+        "source": {"repoURL": "https://github.com/officina-sdv/officina-sdv.git", "path": "charts/platform/namespaces", "targetRevision": "0123456789abcdef0123456789abcdef01234567"},
+        "destination": {"server": "https://kubernetes.default.svc"}
+      },
+      "status": {
+        "sync": {"status": "Synced", "revision": "0123456789abcdef0123456789abcdef01234567"},
+        "health": {"status": "Healthy"},
+        "resources": [
+          {"version": "v1", "kind": "Namespace", "name": "officina-smoke", "status": "Synced", "health": {"status": "Healthy"}},
+          {"group": "networking.k8s.io", "version": "v1", "kind": "NetworkPolicy", "namespace": "officina-smoke", "name": "default-deny-ingress", "status": "Synced"}
+        ]
+      }
+    },
+    {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {"name": "handshake", "namespace": "argocd"},
+      "spec": {
+        "source": {"repoURL": "https://github.com/officina-sdv/officina-sdv.git", "path": "charts/platform/handshake", "targetRevision": "0123456789abcdef0123456789abcdef01234567"},
+        "destination": {"server": "https://kubernetes.default.svc", "namespace": "officina-handshake"}
+      },
+      "status": {
+        "sync": {"status": "Synced", "revision": "0123456789abcdef0123456789abcdef01234567"},
+        "health": {"status": "Healthy"},
+        "resources": [
+          {"group": "batch", "version": "v1", "kind": "Job", "namespace": "officina-handshake", "name": "officina-handshake-sso", "status": "Synced", "health": {"status": "Healthy"}}
+        ]
+      }
+    }
+  ]
+}

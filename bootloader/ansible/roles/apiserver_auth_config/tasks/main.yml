@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Structured authentication of the API server: anonymous reads only of the
+# service-account issuer discovery documents, and a JWT authenticator for the
+# identity provider's realm. The API server starts while the issuer is still
+# unreachable; tokens from it are accepted once it answers. The discovery
+# binding is applied with the deployer RBAC by the csr_signer role.
+
+- name: Create the RKE2 configuration directory
+  ansible.builtin.file:
+    path: /etc/rancher/rke2
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Write the API server authentication configuration
+  ansible.builtin.template:
+    src: authentication-config.yaml.j2
+    dest: /etc/rancher/rke2/authentication-config.yaml
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Restart RKE2 for the authentication configuration

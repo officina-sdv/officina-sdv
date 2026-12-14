@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A component entry for a GPL language package inside an unmodified upstream
+# image: it names the SBOM package and, in its scope, the image that contains it.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: LicenceApprovals
+approvals:
+  - component: gplpkg
+    licence: GPL-3.0-only
+    scope: Unmodified upstream image example-py, run as shipped by its project
+    rationale: The upstream image ships this Python package as part of its own program.
+    conditions:
+      - The upstream image is shipped unmodified, pinned by digest.
+      - Never linked to or modified by project code.
+      - Inventoried by the image's SBOM.
+    approver: Officina SDV maintainers
+    date: "2026-10-30"

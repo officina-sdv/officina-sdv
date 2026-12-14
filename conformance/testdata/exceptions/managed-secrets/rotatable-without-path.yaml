@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: a rotatable entry without its secret store path.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ManagedSecrets
+secrets:
+  - name: sso-harbor
+    location: registry configuration
+    rotation: keycloak-grace
+    consumers:
+      - {namespace: harbor, kind: ToolConfig, name: harbor}

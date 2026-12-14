@@ -1,0 +1,173 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected schema outcome of every schema document under conformance/testdata/.
+# Read by the schema test (ci.schemas). Some fixtures are valid against their
+# schema but are refused by a later check (for example duplicate host names or
+# an expired exception); "valid" records the schema outcome only.
+# "unchecked" lists files that are not schema documents; "dir/**" matches
+# everything below dir.
+fixtures:
+  # Lab configuration
+  - {path: config/valid/lab.yaml, schema: lab-config, valid: true}
+  - {path: config/invalid/missing-lab-name.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/bad-lab-name.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/bad-dns-zone.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/unknown-field.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/two-servers.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/duplicate-hostname.yaml, schema: lab-config, valid: true}
+  - {path: config/invalid/duplicate-address.yaml, schema: lab-config, valid: true}
+  - {path: config/invalid/bad-pool.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/inline-pem.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/inline-password.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/secret-path-outside.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/branch-revision.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/retention-0.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/retention-3651.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/secrets-max-age-6.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/secrets-max-age-366.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/bad-email.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/long-admin-name.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/bad-access-user.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/conformance-not-boolean.yaml, schema: lab-config, valid: false}
+  - {path: config/valid/test-lab.yaml, schema: lab-config, valid: true}
+  - {path: config/valid/lab-small.yaml, schema: lab-config, valid: true}
+  - {path: config/valid/lab-reference.yaml, schema: lab-config, valid: true}
+  - {path: config/valid/lab-existing-cluster.yaml, schema: lab-config, valid: true}
+  - {path: config/invalid/bad-profile.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/small-without-conformance.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/small-conformance-false.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/existing-cluster-minimum.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/existing-cluster-with-servers.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/existing-cluster-with-access.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/existing-cluster-two-devices.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/existing-cluster-bad-device.yaml, schema: lab-config, valid: false}
+  - {path: config/invalid/existing-cluster-kubeconfig-outside.yaml, schema: lab-config, valid: false}
+
+  # Component lock and licence approvals
+  - {path: lock/valid.yaml, schema: components-lock, valid: true}
+  - {path: lock/floating-tag.yaml, schema: components-lock, valid: true}
+  - {path: lock/version-range.yaml, schema: components-lock, valid: false}
+  - {path: lock/latest.yaml, schema: components-lock, valid: false}
+  - {path: lock/missing-digest.yaml, schema: components-lock, valid: false}
+  - {path: lock/image-not-in-lock.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-without-approval.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-wrong-scope.yaml, schema: components-lock, valid: true}
+  - {path: lock/non-osi-licence.yaml, schema: components-lock, valid: true}
+  - {path: lock/builtfrom-not-sha.yaml, schema: components-lock, valid: false}
+  - {path: lock/dual-licence-or.yaml, schema: components-lock, valid: true}
+  - {path: lock/all-gpl-or.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-os-package-in-base-image.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-locked-directly.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-distro-package-from-snapshot.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-distro-package-from-security-snapshot.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-distro-package-security-snapshot-floating-url.yaml, schema: components-lock, valid: false}
+  - {path: lock/gpl-distro-package-security-snapshot-other-date.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-distro-package-unpinned-source-no-snapshot.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-distro-package-unpinned-source-floating-url.yaml, schema: components-lock, valid: false}
+  - {path: lock/gpl-distro-package-unpinned-source-not-on-list.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-distro-package-list-checksum-mismatch.yaml, schema: components-lock, valid: true}
+  - {path: lock/gpl-language-package-in-sbom.yaml, schema: components-lock, valid: true}
+  - {path: lock/image-without-sbom.yaml, schema: components-lock, valid: true}
+  - {path: lock/sbom-checksum-mismatch.yaml, schema: components-lock, valid: true}
+  - {path: lock/approvals/valid.yaml, schema: licence-approvals, valid: true}
+  - {path: lock/approvals/without-class.yaml, schema: licence-approvals, valid: true}
+  - {path: lock/gpl-language-package-in-project-image.yaml, schema: components-lock, valid: true}
+  - {path: lock/ci-tool-gpl.yaml, schema: components-lock, valid: true}
+  - {path: lock/ci-tool-scope-on-image.yaml, schema: components-lock, valid: true}
+  - {path: lock/approvals/language-package-approved.yaml, schema: licence-approvals, valid: true}
+  - {path: lock/approvals/language-package-other-image.yaml, schema: licence-approvals, valid: true}
+  - {path: lock/approvals/ci-tool.yaml, schema: licence-approvals, valid: true}
+  - {path: lock/approvals/all-gpl-or-approved.yaml, schema: licence-approvals, valid: true}
+  - {path: lock/approvals/short-rationale.yaml, schema: licence-approvals, valid: false}
+  - {path: lock/approvals/no-conditions.yaml, schema: licence-approvals, valid: false}
+  - {path: lock/approvals/class-without-licences.yaml, schema: licence-approvals, valid: false}
+  - {path: lock/approvals/class-with-component.yaml, schema: licence-approvals, valid: false}
+
+  # Exception lists and managed secrets
+  - {path: exceptions/lock.yaml, schema: components-lock, valid: true}
+  - {path: exceptions/bootstrap/valid.yaml, schema: bootstrap-exceptions, valid: true}
+  - {path: exceptions/bootstrap/wildcard-namespace.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/image-with-tag.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/short-reason.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/component-not-in-lock.yaml, schema: bootstrap-exceptions, valid: true}
+  - {path: exceptions/bootstrap/lock-flag-without-entry.yaml, schema: bootstrap-exceptions, valid: true}
+  - {path: exceptions/bootstrap/restricted-level.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/missing-placement.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/shared-without-successor.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/dedicated-without-pool.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/node-level-outside-kube-system.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/node-level-not-daemonset.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/missing-pods-matcher.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/namespace-level-placement.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/unknown-pool.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/pinned-image-other-digest.yaml, schema: bootstrap-exceptions, valid: true}
+  - {path: exceptions/bootstrap/pinned-image-other-repository.yaml, schema: bootstrap-exceptions, valid: true}
+  - {path: exceptions/bootstrap/pinned-image-by-tag.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/pinned-image-with-repositories.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/bootstrap/no-images.yaml, schema: bootstrap-exceptions, valid: false}
+  - {path: exceptions/vulnerability/valid.yaml, schema: vulnerability-exceptions, valid: true}
+  - {path: exceptions/vulnerability/expired.yaml, schema: vulnerability-exceptions, valid: true}
+  - {path: exceptions/vulnerability/expiry-over-90-days.yaml, schema: vulnerability-exceptions, valid: true}
+  - {path: exceptions/vulnerability/bad-id.yaml, schema: vulnerability-exceptions, valid: false}
+  - {path: exceptions/vulnerability/bdsa-id.yaml, schema: vulnerability-exceptions, valid: true}
+  - {path: exceptions/vulnerability/bad-bdsa-id.yaml, schema: vulnerability-exceptions, valid: false}
+  - {path: exceptions/vulnerability/short-reason.yaml, schema: vulnerability-exceptions, valid: false}
+  - {path: exceptions/managed-secrets/valid.yaml, schema: managed-secrets, valid: true}
+  - {path: exceptions/managed-secrets/none-without-reason.yaml, schema: managed-secrets, valid: false}
+  - {path: exceptions/managed-secrets/rotatable-without-path.yaml, schema: managed-secrets, valid: false}
+  - {path: exceptions/managed-secrets/rotatable-without-consumers.yaml, schema: managed-secrets, valid: false}
+  - {path: exceptions/managed-secrets/unknown-rotation.yaml, schema: managed-secrets, valid: false}
+  - {path: exceptions/managed-secrets/outside-openbao-without-location.yaml, schema: managed-secrets, valid: false}
+
+  # Evidence, conformance and audit records
+  - {path: records/evidence-valid.json, schema: evidence-record, valid: true}
+  - {path: records/evidence-bad-revision.json, schema: evidence-record, valid: false}
+  - {path: records/evidence-bad-check-name.json, schema: evidence-record, valid: false}
+  - {path: records/evidence-extra-field.json, schema: evidence-record, valid: false}
+  - {path: records/evidence-aborted-stage1.json, schema: evidence-record, valid: true}
+  - {path: records/evidence-aborted-without-reason.json, schema: evidence-record, valid: false}
+  - {path: records/evidence-aborted-pass-verdict.json, schema: evidence-record, valid: false}
+  - {path: records/evidence-completed-without-key.json, schema: evidence-record, valid: false}
+  - {path: records/evidence-missing-outcome.json, schema: evidence-record, valid: false}
+  - {path: records/conformance-valid.json, schema: conformance-run, valid: true}
+  - {path: records/conformance-bad-profile.json, schema: conformance-run, valid: false}
+  - {path: records/conformance-missing-runner.json, schema: conformance-run, valid: false}
+  - {path: records/conformance-local-red.json, schema: conformance-run, valid: true}
+  - {path: records/conformance-local-red-dirty.json, schema: conformance-run, valid: false}
+  - {path: records/conformance-lab-without-digest.json, schema: conformance-run, valid: false}
+  - {path: records/conformance-missing-mode.json, schema: conformance-run, valid: false}
+  - {path: records/conformance-valid-small-servers.json, schema: conformance-run, valid: true}
+  - {path: records/conformance-valid-small-kind.json, schema: conformance-run, valid: true}
+  - {path: records/conformance-kind-minimum.json, schema: conformance-run, valid: false}
+  - {path: records/conformance-missing-target.json, schema: conformance-run, valid: false}
+  - {path: records/conformance-old-profile-value.json, schema: conformance-run, valid: false}
+  - {path: records/conformance-not-applicable-bad-reason.json, schema: conformance-run, valid: false}
+  - {path: records/evidence-missing-profile.json, schema: evidence-record, valid: false}
+  - {path: records/evidence-kind-reference.json, schema: evidence-record, valid: false}
+  - {path: records/audit-valid.ndjson, schema: audit-event, valid: true}
+  - {path: records/audit-missing-who.ndjson, schema: audit-event, valid: false}
+  - {path: records/audit-bad-source.ndjson, schema: audit-event, valid: false}
+  - {path: records/audit-bad-result.ndjson, schema: audit-event, valid: false}
+  - {path: records/audit-unverified-identity.ndjson, schema: audit-event, valid: true}
+  - {path: records/audit-unverified-short-reason.ndjson, schema: audit-event, valid: false}
+
+unchecked:
+  # The shared BreakGlassAlert format (no public schema; checked by the
+  # deployer's and the handshake's format tests).
+  - alerts/**
+  - config/invalid/expected.yaml
+  - lock/expected-elected.yaml
+  - lock/rendered/**
+  - lock/sbom/**
+  - lock/packages/**
+  - lock/image/**
+  - policy/**
+  - export/**
+  - docs/**
+  - charts/**
+  - plan/**
+  - repro/**
+  - lint/**
+  # Facts that the preflight reads from servers and clusters (preflight tests).
+  - preflight/**

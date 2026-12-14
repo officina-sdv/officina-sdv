@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=Copy the api certificate issued by cert-manager into place
+After=rke2-server.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/officina-api-cert-sync

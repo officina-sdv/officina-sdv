@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Go build and test output
+*.exe
+*.test
+*.out
+/bin/
+/dist/
+
+# Tools installed from the component lock
+/.tools/
+
+# Check results written by `make <target> RESULT=...`
+/ci-results-*.json
+
+# OpenTofu working files (provider lock files are committed)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.vscode/
+.idea/

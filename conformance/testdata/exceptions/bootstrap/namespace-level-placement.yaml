@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: the old format, with one placement for the whole namespace
+# instead of one per component.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature: []
+podSecurity:
+  - namespace: rook-ceph
+    level: privileged
+    reason: Ceph daemons need host paths and the raw storage partition
+    placement: {nodes: shared, successor: storage}
+    components:
+      - name: ceph-mon
+        pods: {ownerKind: Deployment, names: [rook-ceph-mon-], match: prefix}
+        reason: hostPath for dataDirHostPath
+        placement: {nodes: shared, successor: storage}

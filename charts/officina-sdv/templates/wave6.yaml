@@ -1,0 +1,8 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 6 (API): an empty marker Application with no components. Waves 3 to 5
+get their Applications with the identity provider, the tools and the clients.
+*/ -}}
+{{ include "officina.application" (dict "root" . "name" "api" "wave" "api" "empty" true) }}

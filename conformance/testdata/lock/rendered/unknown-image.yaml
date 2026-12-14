@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rendered manifest whose image is by digest but not in the lock.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: example-job
+  namespace: example
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: job
+              image: quay.io/example/other@sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff

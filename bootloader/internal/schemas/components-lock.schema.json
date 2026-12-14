@@ -1,0 +1,82 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. Copyright The Officina SDV Authors.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://officina-sdv.github.io/schemas/platform/v1alpha1/components-lock.json",
+  "title": "ComponentLock",
+  "description": "Single source of every pinned component. File: charts/officina-sdv/components.lock.yaml. Read by the deployer (Ansible, OpenTofu, mirroring), the root chart and the conformance checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "components"],
+  "properties": {
+    "apiVersion": { "const": "platform.officina-sdv.github.io/v1alpha1" },
+    "kind": { "const": "ComponentLock" },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind", "version", "source", "licence", "stage"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" },
+          "kind": { "enum": ["image", "chart", "toolchain", "binary", "os-package"] },
+          "version": {
+            "type": "string",
+            "description": "Exact version. Ranges, wildcards and moving names are refused.",
+            "not": { "pattern": "(^latest$|^stable$|^main$|^master$|(^|\\.)[xX*](\\.|$)|[\\^~<>=]|\\|\\||\\s-\\s)" }
+          },
+          "source": { "type": "string", "description": "Upstream reference: registry/repository for images (without tag), chart repository URL or OCI reference for charts, download URL for binaries." },
+          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "Index digest for multi-architecture images; OCI manifest digest or archive SHA-256 for charts; file SHA-256 for binaries." },
+          "chart": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "images": { "type": "array", "items": { "type": "string" }, "description": "Names of image components this chart renders; all of them must be in this lock." }
+            }
+          },
+          "licence": { "type": "string", "description": "SPDX licence expression; every identifier must be OSI-approved." },
+          "stage": { "enum": ["deployer", "stage1", "stage2", "stage3", "gitops", "conformance"], "description": "conformance: project-built images used only by the conformance scenarios, mirrored only to labs with conformance.enabled and never rendered by a chart." },
+          "bootstrapException": { "type": "boolean", "default": false },
+          "builtFrom": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Project-built images only: the commit the image was built from. It is always an earlier commit than the one that pins it (two-step pinning)." },
+          "baseImage": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", "description": "Project-built images only: the name of the locked image entry this image is built on." },
+          "distributionSnapshot": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "packageList"],
+            "description": "Project-built images only, when the Containerfile installs distribution packages on top of its baseImage: the pinned snapshot they come from and the committed list of those packages. Packages not on the list, or from any other source, are from an unpinned source.",
+            "properties": {
+              "url": { "type": "string", "pattern": "^https://snapshot\\.debian\\.org/archive/[a-z0-9-]+/[0-9]{8}T[0-9]{6}Z/?$", "description": "Snapshot archive URL with a fixed timestamp." },
+              "securityUrl": { "type": "string", "pattern": "^https://snapshot\\.debian\\.org/archive/debian-security/[0-9]{8}T[0-9]{6}Z/?$", "description": "Optional second pinned source: the snapshot of the Debian security archive, of the same date as url (a snapshot of the Debian main archive)." },
+              "packageList": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "sha256"],
+                "properties": {
+                  "path": { "type": "string", "description": "Committed list of the installed packages, one 'name version' per line, for example bootloader/distribution-packages.txt." },
+                  "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+                }
+              }
+            }
+          },
+          "sbom": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256"],
+            "description": "Images only: the SPDX JSON SBOM of this image digest, committed in the repository (generated from the digest at lock time, or attached to the release for project images). The lock check reads the distribution-package licences from it.",
+            "properties": {
+              "path": { "type": "string", "pattern": "^charts/officina-sdv/sbom/[a-z0-9]([-a-z0-9]*[a-z0-9])?\\.spdx\\.json$" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          },
+          "notes": { "type": "string" }
+        },
+        "allOf": [
+          { "if": { "properties": { "kind": { "enum": ["image", "chart", "binary"] } } }, "then": { "required": ["digest"] } },
+          { "if": { "properties": { "kind": { "const": "image" } } }, "then": { "required": ["sbom"] } },
+          { "if": { "required": ["builtFrom"], "properties": { "stage": { "not": { "const": "conformance" } } } }, "then": { "required": ["baseImage"] } },
+          { "if": { "required": ["stage"], "properties": { "stage": { "const": "conformance" } } }, "then": { "required": ["builtFrom"], "properties": { "kind": { "const": "image" } } } }
+        ]
+      }
+    }
+  }
+}

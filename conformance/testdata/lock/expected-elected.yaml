@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Elected licences that the lock check derives from SPDX OR expressions.
+# elected: component name -> licence expression with each OR group replaced by
+# its first OSI-approved, non-GPL alternative.
+# noElected: components whose OR groups have no such alternative.
+elected:
+  cilium: Apache-2.0 AND BSD-2-Clause
+noElected:
+  - gpl-or-tool

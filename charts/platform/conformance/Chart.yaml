@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: conformance
+description: >-
+  The conformance identity of a test lab (GitOps wave 0), rendered only when
+  conformance.enabled is true: the officina-conformance namespace, restricted,
+  with default deny and egress to the S3 store only, the service account
+  officina-conformance that the conformance-writer STS role trusts, and the
+  test-only inputs of the conformance scenarios (the CA ClusterIssuer
+  officina-conformance-ca for test certificates and the ReferenceGrant that
+  lets the shared Gateway serve the renewal scenario's certificate).
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

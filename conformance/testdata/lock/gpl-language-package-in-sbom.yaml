@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# An image SBOM lists a GPL language package installed with pip; the class
+# entry never covers language packages.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: example-py
+    kind: image
+    version: 1.0.0
+    source: quay.io/example/py
+    digest: sha256:7777777777777777777777777777777777777777777777777777777777777777
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/example-py.spdx.json
+      sha256: 0708cab64e1a0f4e6224d0772e0f38ec740b1731f508c684bae922eb78295de8

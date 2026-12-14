@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: smoke
+description: >-
+  Content of the officina-smoke application: network probe workloads for one
+  allowed and one disallowed flow, and the smoke-hello WorkflowTemplate. The
+  officina-smoke namespace itself comes from the namespaces chart.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

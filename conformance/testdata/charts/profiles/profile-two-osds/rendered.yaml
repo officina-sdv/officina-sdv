@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# What the object-store chart renders with this case's small values: OSDs
+# on two named nodes only, and pools of size 2.
+apiVersion: ceph.rook.io/v1
+kind: CephCluster
+metadata:
+  name: rook-ceph
+  namespace: rook-ceph
+spec:
+  mon:
+    count: 3
+  mgr:
+    count: 1
+  storage:
+    useAllNodes: false
+    useAllDevices: false
+    nodes:
+      - name: node1
+        devicePathFilter: "^/dev/disk/by-partlabel/officina-ceph$"
+      - name: node2
+        devicePathFilter: "^/dev/disk/by-partlabel/officina-ceph$"
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: officina
+  namespace: rook-ceph
+spec:
+  metadataPool:
+    replicated: {size: 2}
+  dataPool:
+    replicated: {size: 2}
+  gateway:
+    instances: 1

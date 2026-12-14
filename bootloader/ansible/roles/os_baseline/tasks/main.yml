@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Operating-system baseline of a lab server: the data partition, kernel
+# settings and modules, and the host firewall. No other partition is touched;
+# officina-ceph stays raw.
+
+- name: Create the data mount point
+  ansible.builtin.file:
+    path: /var/lib/officina
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# The preflight requires officina-data to be mounted already; this keeps the
+# mount across reboots, by GPT label.
+- name: Mount officina-data by its GPT label at boot
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^\S+\s+/var/lib/officina\s'
+    line: "PARTLABEL=officina-data /var/lib/officina {{ os_baseline_data_fstype }} defaults,nofail 0 2"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+
+- name: Load the kernel modules at boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/officina.conf
+    content: |
+      # Managed by officina-bootloader.
+      {% for module in os_baseline_kernel_modules %}
+      {{ module }}
+      {% endfor %}
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Load the kernel modules
+
+- name: Set the kernel parameters
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/90-officina.conf
+    content: |
+      # Managed by officina-bootloader.
+      {% for key, value in os_baseline_sysctl.items() %}
+      {{ key }} = {{ value }}
+      {% endfor %}
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply the kernel parameters
+
+- name: Create the firewall directory
+  ansible.builtin.file:
+    path: /etc/officina
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Write the host firewall rules
+  ansible.builtin.template:
+    src: firewall.nft.j2
+    dest: /etc/officina/firewall.nft
+    owner: root
+    group: root
+    mode: "0640"
+    validate: nft -c -f %s
+  notify: Restart the host firewall
+
+- name: Install the host firewall unit
+  ansible.builtin.copy:
+    src: officina-firewall.service
+    dest: /etc/systemd/system/officina-firewall.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart the host firewall
+
+- name: Enable the host firewall
+  ansible.builtin.systemd_service:
+    name: officina-firewall.service
+    enabled: true
+    state: started
+    daemon_reload: true

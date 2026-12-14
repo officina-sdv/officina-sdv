@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: keycloak
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: keycloak-db
+  namespace: keycloak
+spec: {}
+---
+# The object-store Application of the same wave creates rook-ceph.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: same-wave-reference
+  namespace: rook-ceph

@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected: denied (unsigned image that is not listed, inside a namespace that
+# holds signature exceptions for other images).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: unlisted-sidecar
+  namespace: harbor
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: sidecar
+      image: registry.officina.test/upstream/unlisted-sidecar@sha256:d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]

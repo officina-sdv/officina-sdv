@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected: allowed (an aggregated ClusterRole as a chart writes it, without
+# a rules field).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tool-aggregated-no-rules
+aggregationRule:
+  clusterRoleSelectors:
+    - matchLabels:
+        rbac.officina.test/aggregate-to-tool: "true"

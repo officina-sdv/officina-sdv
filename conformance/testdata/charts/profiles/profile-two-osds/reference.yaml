@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The reference profile: only the server minimums that differ.
+preflight:
+  cores: 32
+  minMemoryGiB: 125
+  osPartitionGiB: 180
+  officinaDataGiB: 550
+  officinaCephGiB: 1100
+  nonNvme: block
+  linkBelow10GbE: block

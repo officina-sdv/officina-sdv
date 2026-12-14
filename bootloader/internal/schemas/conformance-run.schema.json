@@ -1,0 +1,133 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. Copyright The Officina SDV Authors.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://officina-sdv.github.io/schemas/platform/v1alpha1/conformance-run.json",
+  "title": "ConformanceRun",
+  "description": "One run of the conformance runner: against a test lab, including the re-run of every offline check at the same Git revision, or locally for offline checks only. Written once with object lock COMPLIANCE to a lab's evidence bucket officina-evidence under conformance/<lab>/<YYYY>/<MM>/<runId>.json by the conformance-writer identity, which may write only under conformance/; <lab> is labName, or 'local' for a local run without a lab. A run that cannot be uploaded when it ends (no reachable bucket yet, or a run that resets its own lab) stays pending in the runner's state directory and is uploaded unchanged later, to the next lab that passes its storage checks. Exported with the installation evidence and the audit log by every destroy, with the same verification; there is no external bucket. Checks are identified by their public check names only. Holds no secrets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "runId", "mode", "gitRevision", "runner", "startedAt", "endedAt", "verdict", "suites"],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "suites": {
+            "contains": {
+              "type": "object",
+              "required": ["suite"],
+              "properties": { "suite": { "enum": ["smoke", "conformance"] } }
+            }
+          }
+        }
+      },
+      "then": { "required": ["labName", "labProfile", "labTarget", "deployerDigest"] }
+    },
+    {
+      "if": { "required": ["labTarget"], "properties": { "labTarget": { "const": "kind" } } },
+      "then": { "required": ["labProfile"], "properties": { "labProfile": { "const": "small" } } }
+    }
+  ],
+  "properties": {
+    "apiVersion": { "const": "evidence.officina-sdv.github.io/v1alpha1" },
+    "kind": { "const": "ConformanceRun" },
+    "runId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "mode": {
+      "enum": ["verify", "expect-red"],
+      "description": "verify: the run passes only if every selected check passes. expect-red: a red run made before the implementation exists; the run passes only if every selected check reports fail or error, and for the unit-test check every selected test reports fail or build-error."
+    },
+    "labName": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$", "description": "Required when the run includes the smoke or conformance suite. Absent for a local offline run." },
+    "labProfile": { "enum": ["small", "minimum", "reference"], "description": "The lab's profile, as configured and as recorded at its first install. Required with the smoke or conformance suite." },
+    "labTarget": { "enum": ["servers", "kind"], "description": "servers: the full deployer on servers or virtual servers. kind: the platform stages on an existing local kind cluster (small profile only). Required with the smoke or conformance suite." },
+    "notApplicable": {
+      "type": "array",
+      "description": "Checks of the selected suites that this run did not run because they do not apply to the lab's profile or to an existing-cluster lab.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "reason"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^(smoke|conf|ci)\\.[a-z0-9]+(-[a-z0-9]+)*$" },
+          "reason": { "enum": ["profile", "existing-cluster"] },
+          "detail": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "gitRevision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "deployerDigest": { "$ref": "#/$defs/digest", "description": "Required when the run includes the smoke or conformance suite." },
+    "componentsLockDigest": { "$ref": "#/$defs/digest", "description": "SHA-256 of components.lock.yaml at gitRevision." },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operator"],
+      "oneOf": [
+        { "required": ["image", "digest"] },
+        { "required": ["binary"] }
+      ],
+      "properties": {
+        "image": { "type": "string" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "binary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["goVersion", "vcsRevision", "vcsModified", "sha256"],
+          "description": "A runner built from a clean checkout (for example with go run), identified by its build information instead of an image.",
+          "properties": {
+            "goVersion": { "type": "string" },
+            "vcsRevision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "vcsModified": { "const": false },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        "operator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["username", "verified"],
+          "properties": {
+            "username": { "type": "string" },
+            "verified": { "type": "boolean" },
+            "osUser": { "type": "string" },
+            "declaredName": { "type": "string" }
+          }
+        },
+        "toolVersions": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Exact versions of the tools the run used, for example go, helm, kyverno-cli, s3-tests commit." }
+      }
+    },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "endedAt": { "type": "string", "format": "date-time" },
+    "verdict": { "enum": ["pass", "fail"] },
+    "suites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["suite", "verdict", "checks"],
+        "properties": {
+          "suite": { "enum": ["smoke", "conformance", "offline"] },
+          "verdict": { "enum": ["pass", "fail"] },
+          "checks": { "type": "array", "items": { "$ref": "evidence-record.json#/$defs/checkResult" } }
+        }
+      }
+    },
+    "installEvidenceRecords": {
+      "type": "array",
+      "description": "Object keys of the InstallEvidenceRecords written by the applies of this run.",
+      "items": { "type": "string" }
+    },
+    "artefacts": {
+      "type": "array",
+      "description": "Files attached to the run, such as logs and the s3-tests report, stored under conformance/<lab>/<YYYY>/<MM>/<runId>/ next to the record.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "sha256"],
+        "properties": {
+          "key": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The AppProject and the single root Application officina-sdv. A chart, so
+# that OpenTofu can plan them before Argo CD's CRDs exist.
+apiVersion: v2
+name: officina-root-app
+description: AppProject and root Application of the platform
+type: application
+version: 0.1.0

@@ -1,0 +1,135 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# OpenBao 2.7.2 (chart openbao 0.30.6): three Raft replicas with retry_join,
+# the static seal reading the unseal key from the read-only local volume of
+# each node, a persistent audit volume per replica, restricted pod security.
+# The image, the audit sidecar and the unseal volume are added by openbao.tf
+# (the unseal volume through the deployer's post-renderer, because the chart
+# has no extra volume claim templates).
+global:
+  tlsDisable: true
+
+injector:
+  enabled: false
+
+csi:
+  enabled: false
+
+server:
+  ha:
+    enabled: true
+    replicas: 3
+    raft:
+      enabled: true
+      setNodeId: true
+      config: |
+        ui = true
+
+        listener "tcp" {
+          tls_disable     = 1
+          address         = "[::]:8200"
+          cluster_address = "[::]:8201"
+        }
+
+        storage "raft" {
+          path = "/openbao/data"
+          retry_join {
+            leader_api_addr = "http://openbao-0.openbao-internal:8200"
+          }
+          retry_join {
+            leader_api_addr = "http://openbao-1.openbao-internal:8200"
+          }
+          retry_join {
+            leader_api_addr = "http://openbao-2.openbao-internal:8200"
+          }
+        }
+
+        seal "static" {
+          current_key_id = "officina-unseal-1"
+          current_key    = "file:///openbao/unseal/unseal.key"
+        }
+
+        service_registration "kubernetes" {}
+
+        # Both audit devices are declared here and exist from the first
+        # start, before init; audit devices cannot be created through the
+        # API. The file device writes to the audit volume (the sidecar
+        # forwards it). The http device sends to the audit collector, which
+        # the GitOps waves install after stage 3: skip_test lets OpenBao
+        # set it up while the collector is not running yet. OpenBao blocks a
+        # request only when every audit device fails, so the file device
+        # carries the audit trail until the collector runs.
+        audit "file" "file" {
+          options {
+            file_path = "/openbao/audit/audit.log"
+            mode      = "0600"
+          }
+        }
+
+        audit "http" "http" {
+          options {
+            uri       = "https://audit-collector.officina-audit-collector.svc:9880/openbao"
+            skip_test = "true"
+          }
+        }
+
+  dataStorage:
+    enabled: true
+    size: 10Gi
+    storageClass: local-path
+
+  # The file audit device writes here; the sidecar streams it to the collector.
+  auditStorage:
+    enabled: true
+    size: 20Gi
+    storageClass: local-path
+
+  statefulSet:
+    securityContext:
+      pod:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      container:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+        seccompProfile:
+          type: RuntimeDefault
+
+  # The http audit device verifies the collector's certificate with the
+  # roots the OpenBao process trusts; it has no certificate authority
+  # setting of its own. The lab CA certificate (ConfigMap lab-ca, an object
+  # of this release, see openbao.tf) is mounted in a directory that
+  # SSL_CERT_DIR adds to the roots of the image. SSL_CERT_FILE stays unset:
+  # it would replace those roots.
+  volumes:
+    - name: lab-ca
+      configMap:
+        name: lab-ca
+  volumeMounts:
+    - name: lab-ca
+      mountPath: /openbao/lab-ca
+      readOnly: true
+  extraEnvironmentVars:
+    SSL_CERT_DIR: /openbao/lab-ca
+
+  # Requests and limits of each member; none by default.
+  resources: {}
+
+  # One replica per server.
+  affinity: |
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: openbao
+              component: server
+          topologyKey: kubernetes.io/hostname
+
+ui:
+  enabled: true

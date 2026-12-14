@@ -1,0 +1,29 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The on-demand jobs, as Job manifests with a generateName: the break-glass
+issue of each account, which the deployer's break-glass command starts, and
+the rotation of each break-glass password, which runs after every login of
+that account. Nothing runs them at sync time.
+*/ -}}
+{{- if and .Values.components.clients (include "handshake.released" .) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: officina-handshake-jobs
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+data:
+  break-glass-issue-harbor.yaml: |
+    {{- include "handshake.clientJob" (dict "root" . "name" "break-glass-issue-harbor" "generate" true "backoffLimit" 0
+      "args" (list "break-glass-issue" "--account=harbor")) | nindent 4 }}
+  break-glass-issue-keycloak.yaml: |
+    {{- include "handshake.clientJob" (dict "root" . "name" "break-glass-issue-keycloak" "generate" true "backoffLimit" 0
+      "args" (list "break-glass-issue" "--account=keycloak")) | nindent 4 }}
+  rotate-harbor-admin.yaml: |
+    {{- include "handshake.clientJob" (dict "root" . "name" "rotate-harbor-admin" "generate" true "args" (list "rotate-harbor-admin")) | nindent 4 }}
+  rotate-keycloak-break-glass.yaml: |
+    {{- include "handshake.clientJob" (dict "root" . "name" "rotate-keycloak-break-glass" "generate" true "args" (list "rotate-keycloak-break-glass")) | nindent 4 }}
+{{- end }}

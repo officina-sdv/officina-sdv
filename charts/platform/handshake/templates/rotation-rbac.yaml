@@ -1,0 +1,154 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+What the secret rotation may do in the cluster, as officina-secret-rotation:
+restart (get and patch) exactly the consumers the managed secret inventory
+names, read the Secrets External Secrets delivers to them, force the sync of
+ExternalSecrets, and, for the identity provider's database, update the two
+login roles' password Secrets and enable or disable those roles in the
+database Cluster. Its secret store access is the handshake's role. It
+reads the S3 store administration user's Secret through the object-store
+chart, which names the readers of that Secret.
+
+Argo Workflows SSO: only members of officina-admin are mapped to the
+service account that may submit the rotation in officina-handshake.
+*/ -}}
+{{- if .Values.components.clients }}
+{{- $inv := .Files.Get "managed-secrets.yaml" | fromYaml }}
+{{- $byNS := dict }}
+{{- range $inv.secrets }}
+{{- range (.consumers | default list) }}
+{{- $res := get (dict "Deployment" "deployments" "StatefulSet" "statefulsets" "Keycloak" "statefulsets") .kind }}
+{{- if $res }}
+{{- $ns := get $byNS .namespace | default dict }}
+{{- $names := get $ns $res | default list }}
+{{- $_ := set $ns $res (append $names .name | uniq | sortAlpha) }}
+{{- $_ := set $byNS .namespace $ns }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- range $ns := keys $byNS | sortAlpha }}
+{{- $kinds := get $byNS $ns }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-secret-rotation
+  namespace: {{ $ns }}
+  labels:
+    {{- include "handshake.labels" $ | nindent 4 }}
+rules:
+  {{- range $res := keys $kinds | sortAlpha }}
+  - apiGroups: [apps]
+    resources: [{{ $res }}]
+    resourceNames: [{{ join ", " (get $kinds $res) }}]
+    verbs: [get, patch]
+  {{- end }}
+  # The Secrets External Secrets delivers to the consumers, read to see the
+  # new value arrive.
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get]
+  {{- if eq $ns "keycloak" }}
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [keycloak-db-keycloak-a, keycloak-db-keycloak-b]
+    verbs: [get, update]
+  - apiGroups: [postgresql.cnpg.io]
+    resources: [clusters]
+    resourceNames: [keycloak-db]
+    verbs: [get, patch]
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-secret-rotation
+  namespace: {{ $ns }}
+  labels:
+    {{- include "handshake.labels" $ | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-secret-rotation
+subjects:
+  - kind: ServiceAccount
+    name: officina-secret-rotation
+    namespace: officina-handshake
+{{- end }}
+---
+# The rotation finds the ExternalSecrets that read an entry across the
+# cluster and sets their force-sync annotation.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-secret-rotation
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [external-secrets.io]
+    resources: [externalsecrets]
+    verbs: [get, list, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: officina-secret-rotation
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: officina-secret-rotation
+subjects:
+  - kind: ServiceAccount
+    name: officina-secret-rotation
+    namespace: officina-handshake
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: officina-admin-rotation
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+  annotations:
+    workflows.argoproj.io/rbac-rule: {{ printf "'%s' in groups" .Values.clients.submitGroup | quote }}
+    workflows.argoproj.io/rbac-rule-precedence: "1"
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-admin-rotation
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [workflowtemplates, cronworkflows]
+    verbs: [get, list, watch]
+  - apiGroups: [argoproj.io]
+    resources: [workflows]
+    verbs: [create, get, list, watch]
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-admin-rotation
+  namespace: officina-handshake
+  labels:
+    {{- include "handshake.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-admin-rotation
+subjects:
+  - kind: ServiceAccount
+    name: officina-admin-rotation
+    namespace: officina-handshake
+{{- end }}

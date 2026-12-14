@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Argo CD v3.5.6 (chart argo-cd 10.11.6). Images by digest from the lab
+# mirror, the URL and the controller's ClusterRole binding are set by
+# argocd.tf.
+configs:
+  cm:
+    # No local admin account.
+    admin.enabled: false
+    # No Secret in the cluster cache: none is in Git, and Argo CD reads its
+    # own Secrets in argocd directly.
+    resource.exclusions: |
+      - apiGroups: [""]
+        kinds: [Secret]
+        clusters: ["*"]
+    # Health of child Applications, so that a wave starts only when the
+    # previous one is healthy.
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil and obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+      return hs
+  # Platform roles (the groups claim) to Argo CD roles; anyone else gets
+  # nothing (policy.default empty).
+  rbac:
+    policy.default: ""
+    scopes: "[groups]"
+    policy.csv: |
+      g, officina-admin, role:admin
+      g, officina-tenant-admin, role:readonly
+      g, officina-integrator, role:readonly
+      g, officina-viewer, role:readonly
+      g, officina-auditor, role:readonly
+  params:
+    # TLS ends at the gateway.
+    server.insecure: true
+  # The server key server.secretkey is in Secret argocd-secret, created by
+  # the deployer before Argo CD is installed; the chart does not create it.
+  secret:
+    createSecret: false
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+applicationSet:
+  enabled: false
+
+# The controller's cluster permissions come from ClusterRole
+# officina-argocd-controller (argocd.tf); the chart's own controller
+# ClusterRole grants nothing.
+controller:
+  clusterRoleRules:
+    enabled: true
+    rules: []
+  # Requests and limits per component; none by default.
+  resources: {}
+
+repoServer:
+  resources: {}
+
+server:
+  resources: {}
+
+redis:
+  resources: {}
+
+global:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault

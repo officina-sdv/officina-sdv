@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# ansible-core is approved only for the officina-bootloader image; here it is
+# locked for the GitOps layer, so it would ship in the lab, outside that scope.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: ansible-core
+    kind: binary
+    version: 2.21.5
+    source: https://files.pythonhosted.org/packages/py3/a/ansible-core/ansible_core-2.21.5-py3-none-any.whl
+    digest: sha256:5555555555555555555555555555555555555555555555555555555555555555
+    licence: GPL-3.0-or-later
+    stage: gitops

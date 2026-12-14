@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A component under a licence that is not OSI-approved.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: source-available-tool
+    kind: binary
+    version: 1.0.0
+    source: https://download.example.org/source-available-tool-1.0.0.tar.gz
+    digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+    licence: BUSL-1.1
+    stage: deployer

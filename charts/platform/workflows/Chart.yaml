@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: workflows
+description: >-
+  The workflow tools (GitOps wave 4): Kueue in kueue-system, Argo Events in
+  argo-events and the Argo Workflows controller in argo-workflows, watching
+  officina-workflows and officina-handshake, with the artefact repository
+  argo-artifacts through STS. One Application per component renders this
+  chart with only that component enabled; each creates its namespace with
+  its Pod Security labels and NetworkPolicies first. The Argo Workflows
+  server is not part of wave 4 until its start without the SSO Secret is
+  verified on the test lab.
+type: application
+version: 0.1.0
+appVersion: "4.1.6"
+dependencies:
+  # The locked charts, committed in charts/ (placed by `make chart-deps`).
+  - name: kueue
+    version: 0.20.4
+    repository: oci://registry.k8s.io/kueue/charts
+    condition: components.kueue
+  - name: argo-events
+    version: 2.4.27
+    repository: https://argoproj.github.io/argo-helm
+    condition: components.events
+  - name: argo-workflows
+    version: 2.0.14
+    repository: https://argoproj.github.io/argo-helm
+    condition: components.workflows

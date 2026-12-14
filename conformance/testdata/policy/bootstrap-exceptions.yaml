@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signature exceptions that the policy test renders the admission chart with.
+# The repositories use the placeholder registry host of images.yaml, which the
+# test replaces with the host of the local OCI registry it starts. Only the
+# provisioner's repository is listed for local-path-storage, so its helper pods
+# must use the signed mirror image.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: rke2
+    namespace: kube-system
+    images:
+      - registry.officina.test/rancher/hardened-kubernetes
+      - registry.officina.test/rancher/klipper-helm
+    reason: RKE2 static control-plane pods and its chart job start before admission exists
+  - component: local-path-provisioner
+    namespace: local-path-storage
+    images:
+      - registry.officina.test/rancher/local-path-provisioner
+    reason: Installed at stage 2, before the lab registry and admission exist
+  - component: harbor
+    namespace: harbor
+    images:
+      - registry.officina.test/goharbor/harbor-core
+    reason: The lab registry itself, which holds the signed mirror
+  # One image at one digest: only this reference skips verification, and
+  # every other image of the pod is verified. The digest is in no registry,
+  # so a pod with it is allowed only when nothing fetches the image.
+  - component: openbao
+    namespace: openbao
+    pinnedImages:
+      - registry.officina.test/openbao/openbao@sha256:0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+    reason: Holds the platform signing key, so it runs before any image can be signed

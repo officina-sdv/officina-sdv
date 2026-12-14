@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# RKE2 {{ rke2_server_version }} server configuration. Managed by officina-bootloader.
+{% if inventory_hostname != officina_first_server %}
+server: https://{{ hostvars[officina_first_server].ansible_host }}:9345
+{% endif %}
+token: {{ (rke2_server_token.content | default('') | b64decode | trim) }}
+node-ip: {{ ansible_host }}
+tls-san:
+  - api.{{ officina_dns_zone }}
+{% for address in officina_server_addresses %}
+  - {{ address }}
+{% endfor %}
+service-cidr: {{ rke2_server_service_cidr }}
+cni: none
+disable-kube-proxy: true
+ingress-controller: none
+disable:
+{% for item in rke2_server_disable %}
+  - {{ item }}
+{% endfor %}
+helm-job-image: {{ rke2_server_helm_job_image }}
+audit-policy-file: /etc/rancher/rke2/audit-policy.yaml
+kube-apiserver-arg:
+  - audit-log-path=/var/lib/officina/audit/kube-apiserver.log
+  - audit-log-maxsize=100
+  - audit-log-maxbackup=10
+  - audit-webhook-config-file=/etc/rancher/rke2/audit-webhook.kubeconfig
+  - audit-webhook-mode=batch
+  - audit-webhook-batch-buffer-size=20000
+  - audit-webhook-batch-max-wait=30s
+  - audit-webhook-initial-backoff=10s
+  - audit-webhook-truncate-enabled=true
+  - authentication-config=/etc/rancher/rke2/authentication-config.yaml
+  - tls-sni-cert-key=/var/lib/officina/api-tls/tls.crt,/var/lib/officina/api-tls/tls.key:api.{{ officina_dns_zone }}

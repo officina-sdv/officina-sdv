@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The reference-profile server of reference-server.yaml with MemTotal about
+# 124.6 GiB.
+osRelease: |
+  NAME="Ubuntu"
+  ID=ubuntu
+  VERSION_ID="24.04"
+kernel: 6.8.0-45-generic
+cores: 32
+memTotalKiB: 130652569
+speedMbps: 25000
+ntp: "yes"
+disks:
+  - name: nvme0n1
+    tran: nvme
+    sizeGiB: 256
+    parts:
+      - {name: nvme0n1p1, fstype: vfat, label: EFI, mount: /boot/efi, sizeGiB: 1}
+      - {name: nvme0n1p2, fstype: ext4, mount: /, sizeGiB: 200}
+  - name: nvme1n1
+    tran: nvme
+    sizeGiB: 1024
+    parts:
+      - {name: nvme1n1p1, fstype: xfs, label: officina-data, mount: /var/lib/officina, sizeGiB: 600}
+  - name: nvme2n1
+    tran: nvme
+    sizeGiB: 2048
+    parts:
+      - {name: nvme2n1p1, label: officina-ceph, sizeGiB: 1200}

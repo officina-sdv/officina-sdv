@@ -1,0 +1,46 @@
+#!/usr/sbin/nft -f
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Host firewall of an Officina SDV lab server. Managed by officina-bootloader.
+# Inter-node ports accept only the lab servers; 80 and 443 are open on the
+# ingress address; 22 and 6443 are open; everything else is refused.
+
+table inet officina
+delete table inet officina
+
+table inet officina {
+  set lab_servers_v4 {
+    type ipv4_addr
+    elements = { {{ officina_server_addresses | select('search', '^[0-9.]+$') | join(', ') | default('127.0.0.1', true) }} }
+  }
+
+  set cluster_v4 {
+    type ipv4_addr
+    flags interval
+    elements = { {{ os_baseline_cluster_cidrs | join(', ') }} }
+  }
+
+  chain input {
+    type filter hook input priority filter; policy drop;
+
+    ct state established,related accept
+    ct state invalid drop
+    iifname "lo" accept
+    meta l4proto { icmp, ipv6-icmp } accept
+
+    # Pod traffic to the host, through Cilium's interfaces or from the pod
+    # and service networks.
+    iifname { "cilium_host", "cilium_net", "cilium_vxlan", "lxc*" } accept
+    ip saddr @cluster_v4 accept
+
+    # Inter-node traffic only from the lab servers.
+    ip saddr @lab_servers_v4 tcp dport { {{ os_baseline_internode_tcp_ports | join(', ') }} } accept
+    ip saddr @lab_servers_v4 udp dport { {{ os_baseline_internode_udp_ports | join(', ') }} } accept
+
+    tcp dport { {{ os_baseline_public_tcp_ports | join(', ') }} } accept
+    ip daddr {{ officina_ingress_address }} tcp dport { {{ os_baseline_ingress_tcp_ports | join(', ') }} } accept
+
+    reject with icmpx type admin-prohibited
+  }
+}

@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Valid bootstrap exception list: the signature exceptions of the components
+# that run before admission exists (by repository, or one image pinned by the
+# digest of the lock), and the three privileged namespaces with every exempt
+# component and its placement.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: rke2
+    namespace: kube-system
+    images:
+      - docker.io/rancher/hardened-etcd
+      - docker.io/rancher/hardened-kubernetes
+    reason: RKE2 static control-plane pods start before admission exists
+  - component: local-path-provisioner
+    namespace: local-path-storage
+    images:
+      - docker.io/rancher/local-path-provisioner
+    reason: Installed at stage 2, before the lab registry and admission exist
+  - component: cert-manager
+    namespace: cert-manager
+    images:
+      - quay.io/jetstack/cert-manager-controller
+      - quay.io/jetstack/cert-manager-webhook
+      - quay.io/jetstack/cert-manager-cainjector
+    reason: Installed at stage 2, before the lab registry and admission exist
+  - component: openbao
+    namespace: openbao
+    pinnedImages:
+      - quay.io/openbao/openbao@sha256:5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+    reason: Holds the signing key, so it runs before any image can be signed
+  - component: harbor
+    namespace: harbor
+    images:
+      - docker.io/goharbor/harbor-core
+      - docker.io/goharbor/harbor-portal
+      - docker.io/goharbor/harbor-jobservice
+      - docker.io/goharbor/registry-photon
+      - docker.io/goharbor/harbor-registryctl
+      - docker.io/goharbor/trivy-adapter-photon
+      - docker.io/goharbor/harbor-db
+      - docker.io/valkey/valkey
+    reason: The lab registry itself, which holds the signed mirror
+podSecurity:
+  - namespace: kube-system
+    level: privileged
+    reason: Cluster networking and the control plane need host access
+    components:
+      - name: cilium
+        pods: {ownerKind: DaemonSet, names: [cilium], match: exact}
+        reason: Host network, BPF and kernel access for the container network
+        placement: {nodes: node-level}
+      - name: cilium-envoy
+        pods: {ownerKind: DaemonSet, names: [cilium-envoy], match: exact}
+        reason: Host network for the Gateway data path
+        placement: {nodes: node-level}
+      - name: cilium-operator
+        pods: {ownerKind: Deployment, names: [cilium-operator], match: exact}
+        reason: Requires hostNetwork, it must run before the container network exists
+        placement: {nodes: shared, successor: platform}
+      - name: rke2-control-plane
+        pods:
+          ownerKind: StaticPod
+          names: [etcd, kube-apiserver, kube-controller-manager, kube-scheduler]
+          match: exact
+        reason: Host network and host paths of the control plane
+        placement: {nodes: shared, successor: control-plane}
+  - namespace: local-path-storage
+    level: privileged
+    reason: Helper pods create and delete volume directories on the node
+    components:
+      - name: local-path-helper
+        pods: {ownerKind: BarePod, names: [helper-pod-], match: prefix}
+        reason: hostPath to create and delete volume directories on the node that holds the volume
+        placement: {nodes: shared, successor: storage}
+  - namespace: rook-ceph
+    level: privileged
+    reason: Ceph daemons need host paths and the raw storage partition
+    components:
+      - name: ceph-mon
+        pods: {ownerKind: Deployment, names: [rook-ceph-mon-], match: prefix}
+        reason: hostPath for dataDirHostPath
+        placement: {nodes: shared, successor: storage}
+      - name: ceph-mgr
+        pods: {ownerKind: Deployment, names: [rook-ceph-mgr-], match: prefix}
+        reason: hostPath for dataDirHostPath
+        placement: {nodes: shared, successor: storage}
+      - name: ceph-osd
+        pods: {ownerKind: Deployment, names: [rook-ceph-osd-], match: prefix}
+        reason: Privileged access to the raw officina-ceph partition
+        placement: {nodes: shared, successor: storage}
+      - name: ceph-osd-prepare
+        pods: {ownerKind: Job, names: [rook-ceph-osd-prepare-], match: prefix}
+        reason: Privileged access to prepare the raw partition
+        placement: {nodes: shared, successor: storage}
+      - name: ceph-rgw
+        pods: {ownerKind: Deployment, names: [rook-ceph-rgw-], match: prefix}
+        reason: hostPath for dataDirHostPath and the runtime user of Ceph
+        placement: {nodes: shared, successor: storage}

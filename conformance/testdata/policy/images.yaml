@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Images referenced by the admission policy fixtures. The registry host and the
+# digests are placeholders: the policy test pushes a small image to a local OCI
+# registry under each repository, signs those marked `signed: true` with the
+# throwaway key from gen.go, and rewrites the references in the fixtures to the
+# pushed digests before it runs the policy engine.
+images:
+  - ref: registry.officina.test/officina-mirror/officina-smoke/hello@sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1
+    signed: true
+    role: signed mirror image
+  - ref: registry.officina.test/upstream/unsigned-tool@sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2
+    signed: false
+    role: unsigned image that no exception lists
+  - ref: registry.officina.test/rancher/local-path-provisioner@sha256:c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3
+    signed: false
+    role: signature exception of namespace local-path-storage (provisioner repository only)
+  - ref: registry.officina.test/upstream/unlisted-sidecar@sha256:d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4
+    signed: false
+    role: unsigned image not listed for any namespace, run in an exception namespace
+  - ref: registry.officina.test/officina-mirror/library/busybox@sha256:e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5
+    signed: true
+    role: local-path helper image, signed mirror reference
+  - ref: registry.officina.test/library/busybox@sha256:f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6
+    signed: false
+    role: local-path helper image, upstream reference (not a signature exception)
+  - ref: registry.officina.test/officina-mirror/officina-smoke/hello:1.0.0
+    signed: true
+    role: signed image referenced by tag
+  - ref: registry.officina.test/officina-mirror/fluent/fluent-bit@sha256:1717171717171717171717171717171717171717171717171717171717171717
+    signed: true
+    role: audit forwarder beside the secret store, signed mirror reference
+  - ref: registry.officina.test/openbao/openbao@sha256:2828282828282828282828282828282828282828282828282828282828282828
+    signed: false
+    role: the secret store's repository at another digest than the pinned one
+  - ref: registry.officina.test/openbao/openbao:2.7.2
+    signed: false
+    role: the secret store's repository referenced by tag

@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Harbor's own TLS: the lab-CA certificates of its components (cert-manager),
+# for Harbor's internal TLS and for in-cluster clients, which reach Harbor at
+# its Service; and the policies with which the gateway re-encrypts to core
+# and portal. A chart, so that OpenTofu can plan it before the CRDs exist.
+apiVersion: v2
+name: officina-harbor-tls
+description: Lab-CA certificates and backend TLS policies of Harbor
+type: application
+version: 0.1.0

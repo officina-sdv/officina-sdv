@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected ci.charts failure of each profile case in this directory. Each
+# case directory is a complete profiles/ directory (base/ is the valid one)
+# with one defect; rendered.yaml, where present, is what the object-store
+# chart renders with the case's small values. `reason` is the text a finding
+# must contain; `valueSet` names the value set the finding is reported for,
+# when the finding belongs to one.
+cases:
+  missing-profile:
+    reason: "profiles/reference.yaml: missing"
+  profile-extra-kind:
+    reason: lacks poddisruptionbudgets.policy
+    valueSet: small-conformance
+  profile-two-osds:
+    reason: three OSDs
+    valueSet: small-conformance
+  profile-one-mon:
+    reason: three Ceph monitors
+    valueSet: small-conformance
+  profile-repeats-default:
+    reason: "small.yaml: components.object-store.ceph.mons equals the default"
+  profile-unknown-key:
+    reason: "small.yaml: components.object-store.ceph.monitors has no default"
+  minimum-not-empty:
+    reason: "minimum.yaml must hold no value"
+  reference-repeats-preflight:
+    reason: "reference.yaml: preflight.linkBelow10GbE equals the default"

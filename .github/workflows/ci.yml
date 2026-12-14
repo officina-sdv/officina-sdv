@@ -1,0 +1,279 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Offline checks. No secrets, no self-hosted runners, no registry login and no
+# image push. Every job runs the make target of the same name, and every tool is
+# installed from the component lock, checked by its SHA-256. Each job uploads its
+# check result (check name and result only) as a convenience copy.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [development, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOTOOLCHAIN: local
+  GOFLAGS: -mod=readonly
+  TOOLS_BIN: ${{ github.workspace }}/.tools/bin
+
+jobs:
+  lockcheck:
+    name: ci.lockcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install tools from the lock
+        run: |
+          go run ./conformance/lockcheck/cmd/lock-tool --install helm --bin "$TOOLS_BIN"
+          echo "$TOOLS_BIN" >> "$GITHUB_PATH"
+      - run: make lockcheck RESULT=ci-results-ci.lockcheck.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.lockcheck.json
+          path: ci-results-ci.lockcheck.json
+          if-no-files-found: ignore
+
+  exceptions:
+    name: ci.exceptions
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make exceptions RESULT=ci-results-ci.exceptions.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.exceptions.json
+          path: ci-results-ci.exceptions.json
+          if-no-files-found: ignore
+
+  policy-tests:
+    name: ci.policy-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      # Download cache of the locked tools, chart archives and add-on archives,
+      # keyed on the lock. lock-tool uses a cached file only when its SHA-256
+      # matches the lock entry and downloads it again otherwise.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tools/charts
+          key: lock-downloads-${{ hashFiles('charts/officina-sdv/components.lock.yaml') }}
+      - name: Install tools from the lock
+        run: |
+          go run ./conformance/lockcheck/cmd/lock-tool --install helm cosign kyverno-cli --bin "$TOOLS_BIN" --cache .tools/charts
+          echo "$TOOLS_BIN" >> "$GITHUB_PATH"
+      # Renders the charts with their committed dependency archives, places
+      # the locked add-on archives (each checked against its lock digest) and
+      # runs the policy tests with the locked registry image pulled by digest.
+      - run: make policy-tests RESULT=ci-results-ci.policy-tests.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.policy-tests.json
+          path: ci-results-ci.policy-tests.json
+          if-no-files-found: ignore
+
+  charts:
+    name: ci.charts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install tools from the lock
+        run: |
+          go run ./conformance/lockcheck/cmd/lock-tool --install helm kubeconform --bin "$TOOLS_BIN"
+          echo "$TOOLS_BIN" >> "$GITHUB_PATH"
+      - run: make charts RESULT=ci-results-ci.charts.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.charts.json
+          path: ci-results-ci.charts.json
+          if-no-files-found: ignore
+
+  unit:
+    name: ci.unit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make unit RESULT=ci-results-ci.unit.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.unit.json
+          path: ci-results-ci.unit.json
+          if-no-files-found: ignore
+
+  spdx:
+    name: ci.spdx
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make spdx RESULT=ci-results-ci.spdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.spdx.json
+          path: ci-results-ci.spdx.json
+          if-no-files-found: ignore
+
+  schemas:
+    name: ci.schemas
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make schemas RESULT=ci-results-ci.schemas.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.schemas.json
+          path: ci-results-ci.schemas.json
+          if-no-files-found: ignore
+
+  repro:
+    name: ci.repro
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build each project image twice (no push)
+        run: make repro RESULT=ci-results-ci.repro.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.repro.json
+          path: ci-results-ci.repro.json
+          if-no-files-found: ignore
+
+  docs-commands:
+    name: ci.docs-commands
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make docs-commands RESULT=ci-results-ci.docs-commands.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.docs-commands.json
+          path: ci-results-ci.docs-commands.json
+          if-no-files-found: ignore
+
+  signoff:
+    name: ci.signoff
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check the commits of the pull request
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            range="$BASE_SHA..$HEAD_SHA"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            range="$BEFORE_SHA..$GITHUB_SHA"
+          else
+            range="$GITHUB_SHA^!"
+          fi
+          make signoff RANGE="$range" RESULT=ci-results-ci.signoff.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.signoff.json
+          path: ci-results-ci.signoff.json
+          if-no-files-found: ignore
+
+  lint:
+    name: ci.lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install tools from the lock
+        run: |
+          go run ./conformance/lockcheck/cmd/lock-tool --install golangci-lint yamllint ansible-lint opentofu --bin "$TOOLS_BIN"
+          echo "$TOOLS_BIN" >> "$GITHUB_PATH"
+      - name: make lint
+        # The lint check runs `make lint` and records its result.
+        run: go run ./conformance/lab check ci.lint --result ci-results-ci.lint.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ci-results-ci.lint.json
+          path: ci-results-ci.lint.json
+          if-no-files-found: ignore

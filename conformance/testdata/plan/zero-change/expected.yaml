@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected plan for an installed lab with nothing to do.
+changeCount: 0
+infrastructure: []
+gitops: []
+drift: []

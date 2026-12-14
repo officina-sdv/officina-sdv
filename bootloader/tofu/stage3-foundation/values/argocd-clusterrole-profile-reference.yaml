@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rules of the GitOps controller that only the reference profile renders.
+# Profiles change values only, so the list is empty; ci.charts checks it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-argocd-controller
+rules: []

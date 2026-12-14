@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Unpinned source, first variant: the project image has no distributionSnapshot,
+# so the GPL package it adds on top of its base comes from an unpinned source.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: debian-13-slim
+    kind: image
+    version: "13.1"
+    source: docker.io/library/debian
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: MIT
+    stage: deployer
+    sbom:
+      path: charts/officina-sdv/sbom/debian-13-slim.spdx.json
+      sha256: 13c1662a1fabc8829924e3d565b195fa183d28d6951554b064092b05de1c5d54
+  - name: officina-bootloader
+    kind: image
+    version: 0.1.0
+    source: ghcr.io/officina-sdv/officina-bootloader
+    digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    licence: Apache-2.0
+    stage: deployer
+    builtFrom: 0123456789abcdef0123456789abcdef01234567
+    baseImage: debian-13-slim
+    sbom:
+      path: charts/officina-sdv/sbom/bootloader-snapshot.spdx.json
+      sha256: d63ee6df02ab7401a0e4f39bab5ce8ca6cea2cd7cfd7933433ea8eb33688cb89

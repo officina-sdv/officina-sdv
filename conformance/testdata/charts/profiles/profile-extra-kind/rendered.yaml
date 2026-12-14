@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# What the object-store chart renders with this case's small values: a
+# PodDisruptionBudget, a kind that no ClusterRole file grants.
+apiVersion: ceph.rook.io/v1
+kind: CephCluster
+metadata:
+  name: rook-ceph
+  namespace: rook-ceph
+spec:
+  mon:
+    count: 3
+  mgr:
+    count: 1
+  storage:
+    useAllNodes: true
+    useAllDevices: false
+    devicePathFilter: "^/dev/disk/by-partlabel/officina-ceph$"
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: officina
+  namespace: rook-ceph
+spec:
+  metadataPool:
+    replicated: {size: 3}
+  dataPool:
+    replicated: {size: 3}
+  gateway:
+    instances: 1
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rook-ceph-rgw
+  namespace: rook-ceph
+spec:
+  maxUnavailable: 1

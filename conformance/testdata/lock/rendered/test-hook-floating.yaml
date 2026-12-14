@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rendered chart test hook whose image is a floating tag, as upstream charts
+# render it when their test hooks are left enabled.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kyverno-admission-controller-readiness
+  namespace: kyverno
+  annotations:
+    helm.sh/hook: test
+spec:
+  restartPolicy: Never
+  containers:
+    - name: test
+      image: ghcr.io/kyverno/readiness-checker:latest

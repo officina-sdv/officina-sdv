@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# One static local volume per server holding OpenBao's unseal key. Managed by
+# officina-bootloader.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: {{ openbao_unseal_key_storage_class }}
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+{% for host in groups['servers'] %}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: openbao-unseal-{{ host }}
+  labels:
+    app.kubernetes.io/part-of: officina-sdv
+spec:
+  capacity:
+    storage: 1Mi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: {{ openbao_unseal_key_storage_class }}
+  local:
+    path: {{ openbao_unseal_key_dir }}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - {{ host }}
+{% endfor %}

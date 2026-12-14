@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: namespaces
+description: >-
+  Namespaces of GitOps wave 0 (kyverno, officina-handshake, officina-workflows
+  and officina-smoke), each created with its Pod Security label and its
+  NetworkPolicies: default deny for ingress and egress plus one explicit allow
+  rule per needed flow.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

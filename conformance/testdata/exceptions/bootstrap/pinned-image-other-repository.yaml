@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: a pinned image with the locked digest in another repository than
+# the one the lock names for the component's image.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: openbao
+    namespace: openbao
+    pinnedImages:
+      - quay.io/example/openbao@sha256:5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+    reason: Holds the signing key, so it runs before any image can be signed
+podSecurity: []

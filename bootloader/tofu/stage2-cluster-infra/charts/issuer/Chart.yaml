@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The lab CA ClusterIssuer of stage 2. A chart, so that OpenTofu can plan it
+# before cert-manager's CRDs exist.
+apiVersion: v2
+name: officina-issuer
+description: CA ClusterIssuer of the lab certificate authority
+type: application
+version: 0.1.0

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+git:
+  url: https://github.com/officina-sdv/officina-sdv.git
+  revision: main
+# Namespaces the platform's Applications may deploy to.
+destinations: []
+# Helm values of the root chart (lab values, signing public key,
+# conformance.enabled).
+rootValues: {}

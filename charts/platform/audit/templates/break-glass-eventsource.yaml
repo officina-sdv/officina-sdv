@@ -1,0 +1,164 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The break-glass event path in officina-system: the JetStream EventBus of
+Argo Events (the locked NATS images, set in the controller configuration of
+the argo-events Application) and a webhook EventSource that the audit
+collector posts the break-glass login records to, /harbor for an admin
+login of the registry and /keycloak for a login of the identity provider's
+break-glass user. The Sensor that turns them into Jobs belongs to the
+handshake chart, which knows the jobs' image. The NetworkPolicies open only
+these flows in officina-system.
+*/ -}}
+{{- $bg := .Values.breakGlass -}}
+apiVersion: argoproj.io/v1alpha1
+kind: EventBus
+metadata:
+  name: default
+  namespace: officina-system
+spec:
+  jetstream:
+    version: {{ $bg.jetstreamVersion | quote }}
+    replicas: 3
+    containerTemplate:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+    # The pod has two more containers, the configuration reloader and the
+    # metrics exporter. officina-system enforces the restricted level, which
+    # refuses the pod unless every container sets these.
+    {{- range list "reloaderContainerTemplate" "metricsContainerTemplate" }}
+    {{ . }}:
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+    {{- end }}
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      fsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault
+---
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: break-glass
+  namespace: officina-system
+spec:
+  eventBusName: default
+  template:
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+  service:
+    ports:
+      - port: {{ $bg.port }}
+        targetPort: {{ $bg.port }}
+  webhook:
+    {{- range list "harbor" "keycloak" }}
+    {{ . }}:
+      endpoint: /{{ . }}
+      port: {{ $bg.port | quote }}
+      method: POST
+    {{- end }}
+---
+# The collector reaches the EventSource.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-collector-to-break-glass-eventsource
+  namespace: officina-system
+spec:
+  podSelector:
+    matchLabels:
+      eventsource-name: break-glass
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: officina-audit-collector
+      ports:
+        - port: {{ $bg.port }}
+          protocol: TCP
+---
+# The EventSource and the Sensor reach the EventBus, whose replicas reach one
+# another.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-eventbus
+  namespace: officina-system
+spec:
+  podSelector:
+    matchLabels:
+      eventbus-name: default
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - {key: eventsource-name, operator: In, values: [break-glass]}
+        - podSelector:
+            matchExpressions:
+              - {key: sensor-name, operator: In, values: [break-glass]}
+      ports:
+        - {port: 4222, protocol: TCP}
+    - from:
+        - podSelector:
+            matchLabels:
+              eventbus-name: default
+      ports:
+        - {port: 4222, protocol: TCP}
+        - {port: 6222, protocol: TCP}
+        - {port: 7777, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-eventbus-egress
+  namespace: officina-system
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: eventbus-name, operator: In, values: [default]}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              eventbus-name: default
+      ports:
+        - {port: 4222, protocol: TCP}
+        - {port: 6222, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-break-glass-clients-to-eventbus
+  namespace: officina-system
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: eventsource-name, operator: In, values: [break-glass]}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              eventbus-name: default
+      ports:
+        - {port: 4222, protocol: TCP}

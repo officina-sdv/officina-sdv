@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: an entry that names neither repositories nor a pinned image
+# would exempt nothing or, read loosely, a whole namespace.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: openbao
+    namespace: openbao
+    reason: Holds the signing key, so it runs before any image can be signed
+podSecurity: []

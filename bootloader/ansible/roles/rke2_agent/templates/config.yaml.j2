@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# RKE2 {{ rke2_agent_version }} agent configuration. Managed by officina-bootloader.
+server: https://{{ hostvars[officina_first_server].ansible_host }}:9345
+token: {{ (rke2_agent_token.content | default('') | b64decode | trim) }}
+node-ip: {{ ansible_host }}

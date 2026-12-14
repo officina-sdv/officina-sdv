@@ -1,0 +1,15 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "ghcr.io/officina-sdv/officina-conformance-test-image@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "documentNamespace": "https://officina-sdv.github.io/testdata/sbom/conformance-test-image",
+  "creationInfo": { "created": "2026-11-01T00:00:00Z", "creators": ["Tool: hand-written-fixture"] },
+  "packages": [
+    {
+      "name": "github.com/officina-sdv/officina-sdv", "SPDXID": "SPDXRef-Package-golang-officina-sdv", "versionInfo": "v0.0.0",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "Apache-2.0", "licenseDeclared": "Apache-2.0",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/officina-sdv/officina-sdv@v0.0.0" }]
+    }
+  ]
+}

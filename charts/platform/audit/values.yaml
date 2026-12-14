@@ -1,0 +1,350 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+lab:
+  dnsZone: lab.example
+  serverAddresses: []
+
+ingress:
+  address: ""
+
+platform:
+  # Lab mirror of every locked image.
+  mirror: harbor.lab.example/officina-mirror
+
+conformance:
+  enabled: false
+
+bootstrapExceptions: {}
+
+audit:
+  # Fixed ClusterIP of Service audit-collector: the API server's audit
+  # webhook reaches the collector by this address (root value
+  # audit.collectorClusterIP).
+  collectorClusterIP: 10.43.0.250
+  # The bucket in the S3 store.
+  bucket: officina-audit
+  # The collector's static S3 keys in the secret store, delivered by
+  # External Secrets.
+  keysEntry: officina/rgw/audit-collector
+  keysSecret: audit-collector-s3
+  secretStore: openbao
+  refreshInterval: 1h
+  # The certificate of the collector's TLS inputs, from the lab CA.
+  issuer: officina-lab-ca
+  tlsSecret: audit-collector-tls
+
+# The break-glass event path in officina-system: the JetStream version of
+# the EventBus (the locked nats-image) and the EventSource's webhook port.
+breakGlass:
+  jetstreamVersion: "2.15.2"
+  port: 12000
+
+ports:
+  # The API server's audit webhook (TLS).
+  webhook: 8443
+  # The secret store's http audit device (TLS).
+  secretStore: 9880
+  # The file audit stream forwarded by the secret store's sidecars.
+  forward: 24224
+  # The identity provider's login and admin events (syslog over TLS).
+  syslog: 6514
+  # The registry's audit log (syslog over TCP; the registry's forwarding
+  # has no TLS, and the flow stays inside the cluster).
+  registrySyslog: 5514
+  # The port of the S3 store's RGW pods is not listed here: the root
+  # application passes its one declaration as
+  # global.objectStore.gatewayPodPort.
+
+# Fluent Bit, from the locked chart, as a Deployment named audit-collector.
+fluent-bit:
+  fullnameOverride: audit-collector
+  kind: Deployment
+  replicaCount: 2
+  image:
+    # <mirror>/fluent/fluent-bit; the root application sets it from
+    # platform.mirror.
+    repository: harbor.lab.example/officina-mirror/fluent/fluent-bit
+    # Lock entry fluent-bit-image: <version>@<digest>.
+    tag: 5.1.3@sha256:c5542543523c9678398dd78d927c05e8425ec15b038f226b67b3b019b1a70845
+  # The chart's test hook pulls busybox:latest; it is never rendered.
+  testFramework:
+    enabled: false
+  rbac:
+    create: true
+    # The kubernetes_events input reads the GitOps tool's events.
+    eventsAccess: true
+  serviceAccount:
+    create: true
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+  service:
+    type: ClusterIP
+    # The root application sets it from audit.collectorClusterIP.
+    clusterIP: 10.43.0.250
+  extraPorts:
+    - {name: webhook, port: 8443, containerPort: 8443, protocol: TCP}
+    - {name: secret-store, port: 9880, containerPort: 9880, protocol: TCP}
+    - {name: forward, port: 24224, containerPort: 24224, protocol: TCP}
+    - {name: syslog, port: 6514, containerPort: 6514, protocol: TCP}
+    - {name: registry-syslog, port: 5514, containerPort: 5514, protocol: TCP}
+  podDisruptionBudget:
+    enabled: true
+    maxUnavailable: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+  envFrom:
+    - secretRef:
+        name: audit-collector-s3
+  env:
+    - {name: AWS_REGION, value: us-east-1}
+  extraVolumes:
+    - name: tls
+      secret:
+        secretName: audit-collector-tls
+    - name: buffer
+      emptyDir: {}
+  extraVolumeMounts:
+    - {name: tls, mountPath: /fluent-bit/tls, readOnly: true}
+    - {name: buffer, mountPath: /buffer}
+  luaScripts:
+    normalise.lua: |
+      -- Normalises every record to the AuditEvent contract. The source is
+      -- the second part of the tag (audit.<source>...). Records that are not
+      -- audit events (request records of the secret store, other events)
+      -- are dropped. No value is added that the source did not log; the
+      -- secret store's own HMAC redaction is kept in raw.
+      local function result_of(code)
+        if code == nil then return "success" end
+        if code == 401 or code == 403 then return "denied" end
+        if code >= 400 then return "failure" end
+        return "success"
+      end
+
+      local function apiserver(item)
+        if item["stage"] ~= nil and item["stage"] ~= "ResponseComplete" then return nil end
+        local user = item["user"] or {}
+        local ref = item["objectRef"] or {}
+        local status = item["responseStatus"] or {}
+        local target = ref["resource"] or ""
+        if ref["namespace"] ~= nil then target = ref["namespace"] .. "/" .. target end
+        if ref["name"] ~= nil then target = target .. "/" .. ref["name"] end
+        local ips = item["sourceIPs"] or {}
+        return {
+          id = item["auditID"], time = item["stageTimestamp"] or item["requestReceivedTimestamp"],
+          source = "kubernetes-api",
+          who = {username = user["username"] or "unknown", roles = user["groups"], address = ips[1]},
+          what = {action = (item["verb"] or "") .. "." .. (ref["resource"] or ""), target = target},
+          result = result_of(status["code"]), raw = item,
+        }
+      end
+
+      local function secret_store(rec, source)
+        if rec["type"] ~= "response" then return nil end
+        local auth = rec["auth"] or {}
+        local req = rec["request"] or {}
+        local result = "success"
+        local err = rec["error"]
+        if err ~= nil and err ~= "" then
+          result = "failure"
+          if string.find(err, "permission denied", 1, true) then result = "denied" end
+        end
+        return {
+          id = req["id"], time = rec["time"], source = "secret-store",
+          who = {username = auth["display_name"] or "unauthenticated", roles = auth["policies"], address = req["remote_address"]},
+          what = {action = "secret." .. (req["operation"] or ""), target = req["path"], details = {stream = source}},
+          result = result, raw = rec,
+        }
+      end
+
+      local function gitops(rec)
+        local obj = rec["involvedObject"] or {}
+        if obj["kind"] ~= "Application" then return nil end
+        local reason = rec["reason"] or ""
+        local msg = rec["message"] or ""
+        local user = string.match(msg, "^(%S+) initiated") or "argocd"
+        local result = "success"
+        if string.find(reason, "Fail", 1, true) or string.find(msg, "failed", 1, true) then result = "failure" end
+        -- Argo CD's operation events are the contract's sync (a rollback
+        -- started through the API server is named as such); other events
+        -- keep their reason.
+        local action = "gitops." .. reason
+        if reason == "OperationCompleted" or reason == "OperationStarted" then action = "gitops.sync" end
+        if reason == "OperationStarted" and string.find(msg, "initiated rollback", 1, true) then action = "gitops.rollback" end
+        local meta = rec["metadata"] or {}
+        return {
+          id = meta["uid"], time = rec["lastTimestamp"] or rec["eventTime"], source = "gitops",
+          who = {username = user, client = "argocd"},
+          what = {action = action, target = obj["name"], details = {message = msg}},
+          result = result, raw = rec,
+        }
+      end
+
+      function normalise(tag, ts, record)
+        local source = string.match(tag, "^audit%.([^.]+)")
+        local out = {}
+        if source == "kubernetes-api" then
+          for _, item in ipairs(record["items"] or {record}) do
+            local e = apiserver(item)
+            if e ~= nil then table.insert(out, e) end
+          end
+        elseif source == "secret-store" or source == "secret-store-file" then
+          local e = secret_store(record, source)
+          if e ~= nil then table.insert(out, e) end
+        elseif source == "gitops" then
+          local e = gitops(record)
+          if e ~= nil then table.insert(out, e) end
+        end
+        if #out == 0 then return -1, ts, record end
+        return 2, ts, out
+      end
+  config:
+    service: |
+      [SERVICE]
+          Daemon Off
+          Flush {{ .Values.flush }}
+          Log_Level {{ .Values.logLevel }}
+          Parsers_File /fluent-bit/etc/parsers.conf
+          HTTP_Server On
+          HTTP_Listen 0.0.0.0
+          HTTP_Port {{ .Values.metricsPort }}
+          Health_Check On
+          storage.path /buffer
+          storage.sync full
+    inputs: |
+      [INPUT]
+          Name http
+          Tag audit.kubernetes-api
+          Listen 0.0.0.0
+          Port 8443
+          tls On
+          tls.crt_file /fluent-bit/tls/tls.crt
+          tls.key_file /fluent-bit/tls/tls.key
+          storage.type filesystem
+
+      [INPUT]
+          Name http
+          Tag audit.secret-store
+          Listen 0.0.0.0
+          Port 9880
+          tls On
+          tls.crt_file /fluent-bit/tls/tls.crt
+          tls.key_file /fluent-bit/tls/tls.key
+          storage.type filesystem
+
+      [INPUT]
+          Name forward
+          Listen 0.0.0.0
+          Port 24224
+          Tag_Prefix audit.secret-store-file.
+          storage.type filesystem
+
+      [INPUT]
+          Name syslog
+          Mode tcp
+          Listen 0.0.0.0
+          Port 6514
+          Parser syslog-rfc5424
+          Tag audit.identity-provider
+          tls On
+          tls.crt_file /fluent-bit/tls/tls.crt
+          tls.key_file /fluent-bit/tls/tls.key
+          storage.type filesystem
+
+      [INPUT]
+          Name syslog
+          Mode tcp
+          Listen 0.0.0.0
+          Port 5514
+          Parser syslog-rfc3164
+          Tag audit.registry
+          storage.type filesystem
+
+      [INPUT]
+          Name kubernetes_events
+          Tag audit.gitops
+          kube_namespace argocd
+          storage.type filesystem
+    filters: |
+      # From the identity provider only its login and admin events are kept.
+      [FILTER]
+          Name grep
+          Match audit.identity-provider
+          Regex message org\.keycloak\.events
+
+      # Break-glass logins are copied to the break-glass event path (the
+      # records stay in the audit stream too): a login of the identity
+      # provider's break-glass user in realm master, and an admin login of
+      # the registry.
+      [FILTER]
+          Name rewrite_tag
+          Match audit.identity-provider
+          Rule $message type=\S*LOGIN\b.*realmName=\S*master\b.*username=\S*break-glass\b breakglass.keycloak true
+
+      [FILTER]
+          Name rewrite_tag
+          Match audit.registry
+          Rule $message (?i)\blogin\b.*\badmin\b breakglass.harbor true
+
+      [FILTER]
+          Name lua
+          Match audit.*
+          script /fluent-bit/scripts/normalise.lua
+          call normalise
+    # The locked chart evaluates this text as a template: the S3 output's
+    # port is the root application's global.objectStore.port.
+    outputs: |
+      [OUTPUT]
+          Name http
+          Match breakglass.harbor
+          Host break-glass-eventsource-svc.officina-system.svc
+          Port 12000
+          URI /harbor
+          Format json
+          json_date_key time
+          json_date_format iso8601
+          storage.total_limit_size 16M
+          Retry_Limit no_limits
+
+      [OUTPUT]
+          Name http
+          Match breakglass.keycloak
+          Host break-glass-eventsource-svc.officina-system.svc
+          Port 12000
+          URI /keycloak
+          Format json
+          json_date_key time
+          json_date_format iso8601
+          storage.total_limit_size 16M
+          Retry_Limit no_limits
+
+      [OUTPUT]
+          Name s3
+          Match audit.*
+          bucket officina-audit
+          endpoint http://rook-ceph-rgw-officina.rook-ceph.svc:{{ required "global.objectStore.port" (.Values.global.objectStore | default dict).port | int }}
+          region us-east-1
+          use_put_object On
+          send_content_md5 On
+          total_file_size 1M
+          upload_timeout 1m
+          json_date_key false
+          store_dir /buffer/s3
+          s3_key_format /audit/$TAG[1]/%Y/%m/%d/$UUID.ndjson
+          s3_key_format_tag_delimiters .
+          retry_limit no_limits
+    customParsers: ""

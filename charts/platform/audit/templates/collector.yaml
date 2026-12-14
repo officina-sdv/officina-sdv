@@ -1,0 +1,74 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The collector's namespace with its policies, before everything else:
+  ingress  the API server's audit webhook from the servers; the secret
+           store's http audit device and its sidecars' forwarded file stream
+           from openbao; the identity provider's events (syslog over TLS)
+           from keycloak
+  egress   the Kubernetes API (GitOps events) and the S3 store's RGW pods
+Then the certificate of its TLS inputs, from the lab CA, with the service
+name and the fixed address the API server uses, and its static S3 keys from
+the secret store.
+*/ -}}
+{{- $p := .Values.ports -}}
+{{- $a := .Values.audit -}}
+{{- $collector := dict "app.kubernetes.io/name" "fluent-bit" -}}
+{{- $servers := list -}}
+{{- range .Values.lab.serverAddresses }}{{ $servers = append $servers (printf "%s/32" .) }}{{ end -}}
+{{ include "officina.namespace" (dict "root" . "name" "officina-audit-collector" "apiserver" true "wave" "-1"
+  "ingress" (list
+    (dict "name" "allow-apiserver-audit-webhook" "pods" $collector "fromCIDRs" $servers "ports" (list (dict "port" $p.webhook)))
+    (dict "name" "allow-secret-store-audit" "pods" $collector "fromNamespaces" (list "openbao") "ports" (list (dict "port" $p.secretStore) (dict "port" $p.forward)))
+    (dict "name" "allow-identity-provider-events" "pods" $collector "fromNamespaces" (list "keycloak") "ports" (list (dict "port" $p.syslog)))
+    (dict "name" "allow-registry-audit-log" "pods" $collector "fromNamespaces" (list "harbor") "ports" (list (dict "port" $p.registrySyslog))))
+  "egress" (list
+    (dict "name" "allow-s3-egress" "pods" $collector "toNamespaces" (list "rook-ceph") "toPods" (dict "app" "rook-ceph-rgw") "ports" (list (dict "port" (include "officina.s3PodPort" .))))
+    (dict "name" "allow-break-glass-eventsource" "pods" $collector "toNamespaces" (list "officina-system") "toPods" (dict "eventsource-name" "break-glass") "ports" (list (dict "port" .Values.breakGlass.port))))) }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: audit-collector
+  namespace: officina-audit-collector
+spec:
+  secretName: {{ $a.tlsSecret }}
+  commonName: audit-collector.officina-audit-collector.svc
+  dnsNames:
+    - audit-collector.officina-audit-collector.svc
+    - audit-collector.officina-audit-collector.svc.cluster.local
+  ipAddresses:
+    - {{ $a.collectorClusterIP | quote }}
+  renewBeforePercentage: 33
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: {{ $a.issuer }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $a.keysSecret }}
+  namespace: officina-audit-collector
+spec:
+  refreshInterval: {{ $a.refreshInterval }}
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: {{ $a.secretStore }}
+  target:
+    name: {{ $a.keysSecret }}
+    creationPolicy: Owner
+  data:
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef:
+        key: {{ $a.keysEntry }}
+        property: accessKeyId
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef:
+        key: {{ $a.keysEntry }}
+        property: secretAccessKey

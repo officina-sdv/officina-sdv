@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Reproducible fixture: no base image to pull, fixed content only.
+FROM scratch
+COPY hello.txt /hello.txt

@@ -1,0 +1,178 @@
+{
+  "items": [
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "rook-ceph-osd-0",
+        "namespace": "rook-ceph",
+        "ownerReferences": [
+          {
+            "apiVersion": "ceph.rook.io/v1",
+            "controller": true,
+            "kind": "CephCluster",
+            "name": "rook-ceph",
+            "uid": "cluster-one"
+          }
+        ],
+        "resourceVersion": "12",
+        "uid": "dep-0"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "rook-ceph-osd",
+            "ceph-osd-id": "0",
+            "rook_cluster": "rook-ceph"
+          }
+        },
+        "template": {
+          "spec": {
+            "nodeSelector": {
+              "kubernetes.io/hostname": "node-a"
+            },
+            "containers": [
+              {
+                "name": "osd",
+                "env": [
+                  {
+                    "name": "ROOK_BLOCK_PATH",
+                    "value": "/dev/loop1"
+                  },
+                  {
+                    "name": "ROOK_OSD_ID",
+                    "value": "0"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "rook-ceph-osd-1",
+        "namespace": "rook-ceph",
+        "ownerReferences": [
+          {
+            "apiVersion": "ceph.rook.io/v1",
+            "controller": true,
+            "kind": "CephCluster",
+            "name": "rook-ceph",
+            "uid": "cluster-one"
+          }
+        ],
+        "resourceVersion": "12",
+        "uid": "dep-1"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "rook-ceph-osd",
+            "ceph-osd-id": "1",
+            "rook_cluster": "rook-ceph"
+          }
+        },
+        "template": {
+          "spec": {
+            "nodeSelector": {
+              "kubernetes.io/hostname": "node-b"
+            },
+            "containers": [
+              {
+                "name": "osd",
+                "env": [
+                  {
+                    "name": "ROOK_BLOCK_PATH",
+                    "value": "/dev/loop1"
+                  },
+                  {
+                    "name": "ROOK_OSD_ID",
+                    "value": "1"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "rook-ceph-osd-2",
+        "namespace": "rook-ceph",
+        "ownerReferences": [
+          {
+            "apiVersion": "ceph.rook.io/v1",
+            "controller": true,
+            "kind": "CephCluster",
+            "name": "rook-ceph",
+            "uid": "cluster-one"
+          }
+        ],
+        "resourceVersion": "12",
+        "uid": "dep-2"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "rook-ceph-osd",
+            "ceph-osd-id": "2",
+            "rook_cluster": "rook-ceph"
+          }
+        },
+        "template": {
+          "spec": {
+            "nodeSelector": {
+              "kubernetes.io/hostname": "node-c"
+            },
+            "containers": [
+              {
+                "name": "osd",
+                "env": [
+                  {
+                    "name": "ROOK_BLOCK_PATH",
+                    "value": "/dev/loop1"
+                  },
+                  {
+                    "name": "ROOK_OSD_ID",
+                    "value": "2"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updatedReplicas": 1
+      }
+    }
+  ],
+  "metadata": {
+    "resourceVersion": "20"
+  }
+}

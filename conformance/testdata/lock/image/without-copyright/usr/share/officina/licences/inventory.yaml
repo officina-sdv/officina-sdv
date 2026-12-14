@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Fixture stand-in for the licence inventory of the deployer image.
+components:
+  - name: ansible-core
+    licence: GPL-3.0-or-later

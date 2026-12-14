@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: an exempt component without a placement.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature: []
+podSecurity:
+  - namespace: local-path-storage
+    level: privileged
+    reason: Helper pods create and delete volume directories on the node
+    components:
+      - name: local-path-helper
+        pods: {ownerKind: BarePod, names: [helper-pod-], match: prefix}
+        reason: hostPath to create and delete volume directories on the node that holds the volume

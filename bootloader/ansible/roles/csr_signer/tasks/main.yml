@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The signing script for the deployer's short-lived client certificates, on
+# the first server only, and the cluster roles of the deployer and of the
+# conformance runner, applied locally on that server.
+
+- name: Install the CSR signing script
+  ansible.builtin.copy:
+    src: sign-csr.sh
+    dest: /usr/local/sbin/officina-sign-csr
+    owner: root
+    group: root
+    mode: "0750"
+  when: inventory_hostname == officina_first_server
+
+- name: Let the deployer's SSH user run only the signing script as root
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/officina-sign-csr
+    content: |
+      # Managed by officina-bootloader.
+      {{ ansible_user }} ALL=(root) NOPASSWD: /usr/local/sbin/officina-sign-csr
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
+  when: inventory_hostname == officina_first_server
+
+- name: Write the cluster role manifests
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/rancher/rke2/officina-{{ item }}"
+    owner: root
+    group: root
+    mode: "0640"
+  loop:
+    - deployer-rbac.yaml
+    - issuer-discovery.yaml
+  when: inventory_hostname == officina_first_server
+
+- name: Apply the cluster roles locally
+  ansible.builtin.command: >-
+    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml
+    apply --server-side --field-manager=officina-bootloader
+    -f /etc/rancher/rke2/officina-deployer-rbac.yaml
+    -f /etc/rancher/rke2/officina-issuer-discovery.yaml
+  register: csr_signer_apply
+  changed_when: csr_signer_apply.stdout_lines | reject('search', ' unchanged$') | list | length > 0
+  retries: 30
+  delay: 10
+  until: csr_signer_apply.rc == 0
+  when:
+    - not ansible_check_mode
+    - inventory_hostname == officina_first_server

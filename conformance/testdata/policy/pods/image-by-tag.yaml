@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected: denied (image referenced by tag, not by digest, even though signed).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello-by-tag
+  namespace: officina-smoke
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: hello
+      image: registry.officina.test/officina-mirror/officina-smoke/hello:1.0.0
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]

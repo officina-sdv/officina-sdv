@@ -1,0 +1,13 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 4 (tools), audit collector: Service audit-collector on the fixed
+address the API server's audit webhook uses (audit.collectorClusterIP, which
+the deployer reads from these values too), Fluent Bit from platform.mirror.
+*/ -}}
+{{- $mirror := required "platform.mirror is required" .Values.platform.mirror }}
+{{- $ip := required "audit.collectorClusterIP is required" .Values.audit.collectorClusterIP }}
+{{ include "officina.application" (dict "root" . "name" "audit" "wave" "tools" "chart" "audit" "namespace" "officina-audit-collector"
+  "values" (printf "bootstrapExceptions: %s\naudit:\n  collectorClusterIP: %s\nfluent-bit:\n  image:\n    repository: %s/fluent/fluent-bit\n  service:\n    clusterIP: %s"
+    (include "officina.bootstrapExceptions" .) ($ip | quote) $mirror ($ip | quote))) }}

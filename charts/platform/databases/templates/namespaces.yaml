@@ -1,0 +1,33 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+cnpg-system and keycloak, each with its Pod Security label and its
+NetworkPolicies. This chart owns every NetworkPolicy of keycloak, including
+the flows the identity provider needs from wave 3 on: gateway to Keycloak,
+Keycloak to PostgreSQL, between the Keycloak replicas (their cluster port),
+Keycloak to the audit collector (syslog over TLS) and Keycloak to the API
+server.
+*/ -}}
+{{- $p := .Values.ports -}}
+{{- $servers := list -}}
+{{- range .Values.lab.serverAddresses }}{{ $servers = append $servers (printf "%s/32" .) }}{{ end -}}
+{{- $db := dict "cnpg.io/cluster" .Values.keycloakDB.name -}}
+{{- $keycloak := dict "app" "keycloak" -}}
+{{ include "officina.namespace" (dict "root" . "name" "cnpg-system" "apiserver" true "wave" "-1"
+  "ingress" (list (dict "name" "allow-webhook-from-apiserver" "fromCIDRs" $servers "ports" (list (dict "port" $p.cnpgWebhook))))
+  "egress" (list (dict "name" "allow-instances-egress" "toNamespaces" (list "keycloak") "toPods" $db
+    "ports" (list (dict "port" $p.instanceStatus) (dict "port" $p.postgres))))) }}
+---
+{{ include "officina.namespace" (dict "root" . "name" "keycloak" "apiserver" true "wave" "-1"
+  "ingress" (list
+    (dict "name" "allow-gateway-to-keycloak" "pods" $keycloak "fromCIDRs" $servers "ports" (list (dict "port" $p.keycloak)))
+    (dict "name" "allow-keycloak-to-postgres" "pods" $db "fromPods" $keycloak "ports" (list (dict "port" $p.postgres)))
+    (dict "name" "allow-postgres-replication" "pods" $db "fromPods" $db "ports" (list (dict "port" $p.postgres) (dict "port" $p.instanceStatus)))
+    (dict "name" "allow-operator-to-instances" "pods" $db "fromNamespaces" (list "cnpg-system") "ports" (list (dict "port" $p.instanceStatus) (dict "port" $p.postgres)))
+    (dict "name" "allow-keycloak-cluster" "pods" $keycloak "fromPods" $keycloak "ports" (list (dict "port" $p.keycloakCluster))))
+  "egress" (list
+    (dict "name" "allow-keycloak-to-postgres-egress" "pods" $keycloak "toPods" $db "ports" (list (dict "port" $p.postgres)))
+    (dict "name" "allow-keycloak-cluster-egress" "pods" $keycloak "toPods" $keycloak "ports" (list (dict "port" $p.keycloakCluster)))
+    (dict "name" "allow-postgres-replication-egress" "pods" $db "toPods" $db "ports" (list (dict "port" $p.postgres) (dict "port" $p.instanceStatus)))
+    (dict "name" "allow-keycloak-to-audit-collector" "pods" $keycloak "toNamespaces" (list "officina-audit-collector") "ports" (list (dict "port" $p.auditSyslog))))) }}

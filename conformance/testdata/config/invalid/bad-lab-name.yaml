@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# lab.name is not a DNS label.
+apiVersion: bootloader.officina-sdv.github.io/v1alpha1
+kind: LabConfig
+lab: {name: Lab_1, dnsZone: lab1.example.org}
+ingress: {address: 192.0.2.10}
+servers:
+  - {hostname: node1, address: 192.0.2.11}
+  - {hostname: node2, address: 192.0.2.12}
+  - {hostname: node3, address: 192.0.2.13}
+certificateAuthority:
+  certificate: /etc/officina/ca.crt
+  privateKey: {path: /run/secrets/officina/ca.key}
+administrator: {email: admin@example.org}
+access:
+  user: officina
+  sshPrivateKey: {path: /run/secrets/officina/ssh_ed25519}
+  knownHosts: /etc/officina/known_hosts

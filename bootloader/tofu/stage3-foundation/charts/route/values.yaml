@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Host name below the zone (bao, harbor, argocd).
+host: tool
+dnsZone: lab.example
+# Route every other request to the backend Service; false when the tool's
+# chart renders its own route and this one only refuses requests.
+defaultBackend: true
+# Backend Service and port.
+service: tool
+port: 80
+# Container port of the backend pods (defaults to port).
+podPort: null
+# Labels of the backend pods that receive the gateway's traffic.
+podLabels: {}
+# Requests refused at the gateway, for example tool-local sign-in pages:
+# each with a path prefix and optionally a method.
+blockedPaths: []
+# The shared Gateway.
+gateway:
+  name: officina
+  namespace: officina-gateway

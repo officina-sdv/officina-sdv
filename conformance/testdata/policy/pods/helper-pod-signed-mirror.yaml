@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected: allowed. A bare local-path helper pod (no controller) whose helper
+# image is the signed mirror reference.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: helper-pod-create-pvc-x
+  namespace: local-path-storage
+spec:
+  restartPolicy: Never
+  containers:
+    - name: helper-pod
+      image: registry.officina.test/officina-mirror/library/busybox@sha256:e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5
+      command: ["/bin/sh", "/script/setup"]
+      volumeMounts:
+        - name: data
+          mountPath: /data/
+  volumes:
+    - name: data
+      hostPath:
+        path: /var/lib/officina/local-path
+        type: DirectoryOrCreate

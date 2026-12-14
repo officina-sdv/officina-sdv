@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: an entry with neither a secret store path nor a location.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ManagedSecrets
+secrets:
+  - name: keycloak-realm-keys
+    rotation: none
+    reason: Realm signing keys are held and managed by the identity provider itself

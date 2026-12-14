@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The wildcard certificate the gateway serves, and the api.<zone> certificate
+# that each server copies into RKE2's serving-certificate path.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard
+  namespace: {{ .Release.Namespace }}
+spec:
+  secretName: wildcard-tls
+  commonName: {{ printf "*.%s" .Values.dnsZone | quote }}
+  dnsNames:
+    - {{ printf "*.%s" .Values.dnsZone | quote }}
+  renewBeforePercentage: {{ .Values.renewBeforePercentage }}
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: {{ .Values.issuer }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: api
+  namespace: {{ .Release.Namespace }}
+spec:
+  secretName: api-tls
+  commonName: {{ printf "api.%s" .Values.dnsZone | quote }}
+  dnsNames:
+    - {{ printf "api.%s" .Values.dnsZone | quote }}
+  renewBeforePercentage: {{ .Values.renewBeforePercentage }}
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: {{ .Values.issuer }}

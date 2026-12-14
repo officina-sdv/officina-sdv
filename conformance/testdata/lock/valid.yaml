@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A lock that passes the lock check with approvals/valid.yaml: every reference
+# by digest, OSI licences only, the GPL components approved for their scope,
+# every image with a matching SBOM, and a project image built on a locked base
+# with packages from a pinned distribution snapshot.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: debian-13-slim
+    kind: image
+    version: "13.1"
+    source: docker.io/library/debian
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: MIT
+    stage: deployer
+    sbom:
+      path: charts/officina-sdv/sbom/debian-13-slim.spdx.json
+      sha256: 13c1662a1fabc8829924e3d565b195fa183d28d6951554b064092b05de1c5d54
+  - name: example-app
+    kind: image
+    version: 1.0.0
+    source: quay.io/example/app
+    digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/example-app.spdx.json
+      sha256: 970b6501ea87a3d27c5a6523576c07ac31a6fd4f3a1383c5f13fa9c144e07fcf
+  - name: example-chart
+    kind: chart
+    version: 1.2.3
+    source: oci://quay.io/example/charts/example
+    digest: sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+    chart:
+      name: example
+      images: [example-app]
+    licence: Apache-2.0
+    stage: gitops
+  - name: helm
+    kind: binary
+    version: 4.3.1
+    source: https://get.helm.sh/helm-v4.3.1-linux-amd64.tar.gz
+    digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+    licence: Apache-2.0
+    stage: deployer
+  - name: ansible-core
+    kind: binary
+    version: 2.21.5
+    source: https://files.pythonhosted.org/packages/py3/a/ansible-core/ansible_core-2.21.5-py3-none-any.whl
+    digest: sha256:5555555555555555555555555555555555555555555555555555555555555555
+    licence: GPL-3.0-or-later
+    stage: deployer
+  - name: ansible-posix
+    kind: binary
+    version: 2.1.0
+    source: https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/ansible-posix-2.1.0.tar.gz
+    digest: sha256:6666666666666666666666666666666666666666666666666666666666666666
+    licence: GPL-3.0-or-later
+    stage: deployer
+  - name: officina-bootloader
+    kind: image
+    version: 0.1.0
+    source: ghcr.io/officina-sdv/officina-bootloader
+    digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    licence: Apache-2.0
+    stage: deployer
+    builtFrom: 0123456789abcdef0123456789abcdef01234567
+    baseImage: debian-13-slim
+    distributionSnapshot:
+      url: https://snapshot.debian.org/archive/debian/20261015T000000Z/
+      packageList:
+        path: packages/deployer-packages.txt
+        sha256: 9d8937d6a478fc30949ec66c5d32a2c2621a8d9747cd57e2da739a0bbc2940f7
+    sbom:
+      path: charts/officina-sdv/sbom/officina-bootloader.spdx.json
+      sha256: b1938926ea228b7927fc946ba3f709c8b07a93c45345017c6e41bbeefa9b3cfc

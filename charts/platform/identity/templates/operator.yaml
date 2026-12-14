@@ -1,0 +1,235 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The Keycloak Operator, as in the upstream manifest of the release (lock entry
+keycloak-operator-manifest), watching its own namespace only. Changes from the
+upstream manifest: the images by their mirror digests, a restricted security
+context, and the build annotations left out.
+*/ -}}
+{{- $mirror := required "platform.mirror is required" .Values.platform.mirror -}}
+{{- $ns := .Release.Namespace -}}
+{{- $operatorImage := printf "%s/%s@%s" $mirror .Values.images.operator.path .Values.images.operator.digest -}}
+{{- $keycloakImage := printf "%s/%s@%s" $mirror .Values.images.keycloak.path .Values.images.keycloak.digest -}}
+{{- $labels := dict "app.kubernetes.io/name" "keycloak-operator" "app.kubernetes.io/version" .Chart.AppVersion -}}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: keycloak-operator
+  namespace: {{ $ns }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: keycloak-operator-clusterrole
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+rules:
+  - apiGroups: [config.openshift.io]
+    resources: [ingresses]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: keycloakrealmimportcontroller-cluster-role
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+rules:
+  - apiGroups: [k8s.keycloak.org]
+    resources: [keycloakrealmimports, keycloakrealmimports/status, keycloakrealmimports/finalizers]
+    verbs: [get, list, watch, patch, update, create, delete]
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [create, delete, get, list, patch, watch]
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create, delete, get, list, patch, update, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: keycloaksamlclientcontroller-cluster-role
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+rules:
+  - apiGroups: [k8s.keycloak.org]
+    resources: [keycloaksamlclients, keycloaksamlclients/status, keycloaksamlclients/finalizers]
+    verbs: [get, list, watch, patch, update, create, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: keycloakcontroller-cluster-role
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+rules:
+  - apiGroups: [k8s.keycloak.org]
+    resources: [keycloaks, keycloaks/status, keycloaks/finalizers]
+    verbs: [get, list, watch, patch, update, create, delete]
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [create, delete, get, list, patch, update, watch]
+  - apiGroups: [monitoring.coreos.com]
+    resources: [servicemonitors]
+    verbs: [create, delete, get, list, patch, update, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [networkpolicies, ingresses]
+    verbs: [create, delete, get, list, patch, update, watch]
+  - apiGroups: [apps]
+    resources: [statefulsets]
+    verbs: [create, delete, get, list, patch, update, watch]
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create, delete, get, list, watch]
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: keycloakoidcclientcontroller-cluster-role
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+rules:
+  - apiGroups: [k8s.keycloak.org]
+    resources: [keycloakoidcclients, keycloakoidcclients/status, keycloakoidcclients/finalizers]
+    verbs: [get, list, watch, patch, update, create, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: keycloak-operator-clusterrole-binding
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: keycloak-operator-clusterrole
+subjects:
+  - kind: ServiceAccount
+    name: keycloak-operator
+    namespace: {{ $ns }}
+{{- range list "keycloakrealmimportcontroller" "keycloaksamlclientcontroller" "keycloakcontroller" "keycloakoidcclientcontroller" }}
+---
+# The operator's rights apply in its own namespace only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ . }}-role-binding
+  namespace: {{ $ns }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ . }}-cluster-role
+subjects:
+  - kind: ServiceAccount
+    name: keycloak-operator
+    namespace: {{ $ns }}
+{{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: keycloak-operator-view
+  namespace: {{ $ns }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: keycloak-operator
+    namespace: {{ $ns }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak-operator
+  namespace: {{ $ns }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: keycloak-operator
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak-operator
+  namespace: {{ $ns }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: keycloak-operator
+  template:
+    metadata:
+      labels:
+        {{- toYaml $labels | nindent 8 }}
+    spec:
+      serviceAccountName: keycloak-operator
+      terminationGracePeriodSeconds: 10
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: keycloak-operator
+          image: {{ $operatorImage }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KUBERNETES_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: kc.operator.keycloak.image
+              value: {{ $keycloakImage }}
+            - name: RELATED_IMAGE_KEYCLOAK
+              value: {{ $keycloakImage }}
+            {{- range list "KEYCLOAKREALMIMPORTCONTROLLER" "KEYCLOAKSAMLCLIENTCONTROLLER" "KEYCLOAKCONTROLLER" "KEYCLOAKOIDCCLIENTCONTROLLER" }}
+            - name: QUARKUS_OPERATOR_SDK_CONTROLLERS_{{ . }}_NAMESPACES
+              value: JOSDK_WATCH_CURRENT
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          {{- range $probe, $path := dict "livenessProbe" "/q/health/live" "readinessProbe" "/q/health/ready" "startupProbe" "/q/health/started" }}
+          {{ $probe }}:
+            httpGet:
+              path: {{ $path }}
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 3
+          {{- end }}
+          resources:
+            {{- toYaml .Values.operator.resources | nindent 12 }}

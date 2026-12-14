@@ -1,0 +1,36 @@
+{
+  "custom_stats": {},
+  "global_custom_stats": {},
+  "plays": [
+    {
+      "play": {
+        "duration": {"start": "2026-10-30T12:00:00.000000Z", "end": "2026-10-30T12:00:40.000000Z"},
+        "id": "0242ac11-0002-0002-0000-000000000001",
+        "name": "Operating system and cluster"
+      },
+      "tasks": [
+        {
+          "task": {"duration": {"start": "2026-10-30T12:00:01.000000Z", "end": "2026-10-30T12:00:05.000000Z"}, "id": "0242ac11-0002-0002-0000-000000000011", "name": "os_baseline : Create the data mount point"},
+          "hosts": {
+            "node1": {"action": "ansible.builtin.file", "changed": false},
+            "node2": {"action": "ansible.builtin.file", "changed": false},
+            "node3": {"action": "ansible.builtin.file", "changed": false}
+          }
+        },
+        {
+          "task": {"duration": {"start": "2026-10-30T12:00:05.000000Z", "end": "2026-10-30T12:00:15.000000Z"}, "id": "0242ac11-0002-0002-0000-000000000012", "name": "rke2_server : Write the RKE2 server configuration"},
+          "hosts": {
+            "node1": {"action": "ansible.builtin.template", "changed": false},
+            "node2": {"action": "ansible.builtin.template", "changed": false},
+            "node3": {"action": "ansible.builtin.template", "changed": false}
+          }
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "node1": {"changed": 0, "failures": 0, "ignored": 0, "ok": 2, "rescued": 0, "skipped": 0, "unreachable": 0},
+    "node2": {"changed": 0, "failures": 0, "ignored": 0, "ok": 2, "rescued": 0, "skipped": 0, "unreachable": 0},
+    "node3": {"changed": 0, "failures": 0, "ignored": 0, "ok": 2, "rescued": 0, "skipped": 0, "unreachable": 0}
+  }
+}

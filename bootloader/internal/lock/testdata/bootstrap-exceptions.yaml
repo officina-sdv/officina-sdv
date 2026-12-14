@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature:
+  - component: openbao
+    namespace: openbao
+    pinnedImages: ["quay.io/openbao/openbao@sha256:5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"]
+    reason: Runs before the registry exists.
+  - component: cert-manager
+    namespace: cert-manager
+    images: [quay.io/jetstack/cert-manager-controller]
+    reason: Installed before the registry exists.
+podSecurity:
+  - namespace: openbao
+    level: baseline
+    reason: The secret store needs memory locking.
+    components:
+      - name: openbao
+        pods: {ownerKind: StatefulSet, names: [openbao]}
+        reason: Needs the IPC_LOCK capability.
+        placement: {nodes: shared, successor: platform}

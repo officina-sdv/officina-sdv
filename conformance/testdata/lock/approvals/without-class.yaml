@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The component entries of valid.yaml without the distribution-packages class.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: LicenceApprovals
+approvals:
+  - component: ansible-core
+    licence: GPL-3.0-or-later
+    scope: officina-bootloader image, run as a separate program
+    rationale: The deployer runs Ansible as a separate program to configure the lab servers.
+    conditions:
+      - Installed unmodified from hash-checked upstream artefacts.
+    approver: Officina SDV maintainers
+    date: "2026-10-29"
+  - component: ansible-posix
+    licence: GPL-3.0-or-later
+    scope: officina-bootloader image, run as a separate program
+    rationale: The Ansible roles of the deployer use modules of this collection.
+    conditions:
+      - Installed unmodified from hash-checked upstream artefacts.
+    approver: Officina SDV maintainers
+    date: "2026-10-29"

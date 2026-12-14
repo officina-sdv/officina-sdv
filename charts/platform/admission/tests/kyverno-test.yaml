@@ -1,0 +1,240 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Admission policy tests, run by `make policy-tests` (check ci.policy-tests)
+# with the Kyverno CLI from the component lock. The check builds a work
+# directory and runs `kyverno test` on it:
+#
+#   tests/                 a copy of this directory
+#   tests/policies.yaml    the admission chart rendered with a throwaway
+#                          signing key and the test exception list
+#   tests/resources/       the fixtures of conformance/testdata/policy/
+#                          (pods/, rbac/, namespaces/), with the placeholder
+#                          registry replaced by the local OCI registry and
+#                          every image pushed there by digest
+#
+# Expected results: "pass" is allowed, "fail" is denied, "skip" means the
+# policy does not apply. Binding fixtures that share the name of the RKE2
+# binding are tested from their own subdirectories, because a test resolves
+# resources by name.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: officina-admission
+policies:
+  - policies.yaml
+resources:
+  - resources/pods/signed-in-smoke.yaml
+  - resources/pods/unsigned-in-default.yaml
+  - resources/pods/exception-in-own-namespace.yaml
+  - resources/pods/exception-in-other-namespace.yaml
+  - resources/pods/unlisted-in-exception-namespace.yaml
+  - resources/pods/image-by-tag.yaml
+  - resources/pods/helper-pod-signed-mirror.yaml
+  - resources/pods/helper-pod-upstream.yaml
+  - resources/pods/secret-store-with-forwarder.yaml
+  - resources/pods/secret-store-alone.yaml
+  - resources/pods/secret-store-statefulset.yaml
+  - resources/pods/secret-store-unsigned-forwarder.yaml
+  - resources/pods/secret-store-unsigned-init.yaml
+  - resources/pods/secret-store-statefulset-unsigned-forwarder.yaml
+  - resources/pods/secret-store-other-digest.yaml
+  - resources/pods/secret-store-by-tag.yaml
+  - resources/pods/secret-store-image-elsewhere.yaml
+  - resources/rbac/clusterrolebinding-cluster-admin.yaml
+  - resources/rbac/rolebinding-cluster-admin.yaml
+  - resources/rbac/clusterrole-wildcard.yaml
+  - resources/rbac/clusterrole-ordinary.yaml
+  - resources/rbac/clusterrole-aggregated.yaml
+  - resources/rbac/clusterrole-aggregated-no-rules.yaml
+  - resources/rbac/clusterrole-aggregated-wildcard.yaml
+  - resources/rbac/rke2-runtimeclasses-binding.yaml
+  - resources/rbac/rke2-runtimeclasses-subject-other-binding.yaml
+  - resources/namespaces/default-existing.yaml
+  - resources/namespaces/newly-created.yaml
+  - resources/namespaces/owned-by-stage.yaml
+results:
+  # Image signatures: signed images by digest are allowed; a signature
+  # exception by repository is allowed only in its own namespace and only
+  # when every image of the pod is one of its listed repositories.
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [officina-smoke/signed-hello]
+    result: pass
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [default/unsigned-tool]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [local-path-storage/local-path-provisioner-0]
+    result: skip
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [officina-smoke/local-path-provisioner-elsewhere]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [harbor/unlisted-sidecar]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [officina-smoke/hello-by-tag]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [local-path-storage/helper-pod-create-pvc-x]
+    result: pass
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [local-path-storage/helper-pod-create-pvc-y]
+    result: fail
+
+  # One image pinned by digest: the secret store's image skips verification
+  # at its pinned digest and in its own namespace only, also for the
+  # controller of its pods. Every image beside it is verified; the same
+  # repository at another digest or by tag, and the pinned image in another
+  # namespace, are denied.
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [openbao/openbao-0]
+    result: pass
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [openbao/openbao-alone]
+    result: pass
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: StatefulSet
+    resources: [openbao/openbao]
+    result: pass
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [openbao/openbao-unsigned-forwarder]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [openbao/openbao-unsigned-init]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: StatefulSet
+    resources: [openbao/openbao-unsigned-forwarder]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [openbao/openbao-other-digest]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [openbao/openbao-by-tag]
+    result: fail
+  - policy: officina-platform-signature
+    isImageValidatingPolicy: true
+    kind: Pod
+    resources: [officina-smoke/openbao-elsewhere]
+    result: fail
+
+  # RBAC guard: no binding to cluster-admin and no ClusterRole with every verb
+  # on every resource, except the single RKE2 binding with its single subject.
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRoleBinding
+    resources: [tool-cluster-admin]
+    result: fail
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: RoleBinding
+    resources: [officina-smoke/tool-cluster-admin]
+    result: fail
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRole
+    resources: [tool-everything]
+    result: fail
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRole
+    resources: [tool-read-pods]
+    result: pass
+  # Aggregated ClusterRoles: one whose rule list is null (as the API server
+  # presents it) or absent is evaluated and allowed; one that itself carries
+  # every verb on every resource is still denied.
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRole
+    resources: [tool-aggregated]
+    result: pass
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRole
+    resources: [tool-aggregated-no-rules]
+    result: pass
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRole
+    resources: [tool-aggregated-everything]
+    result: fail
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRoleBinding
+    resources: [helm-kube-system-rke2-runtimeclasses]
+    result: pass
+  - policy: officina-rbac-guard
+    isValidatingPolicy: true
+    kind: ClusterRoleBinding
+    resources: [rke2-runtimeclasses-second]
+    result: fail
+
+  # Namespace defaults: the pre-existing default namespace (generateExisting)
+  # and a newly created namespace get the restricted Pod Security label and a
+  # default-deny policy for ingress and egress; a namespace that a stage owns
+  # is skipped.
+  - policy: officina-namespace-defaults
+    isGeneratingPolicy: true
+    kind: Namespace
+    resources: [default]
+    generatedResource: expected/default-deny-default.yaml
+    result: pass
+  - policy: officina-namespace-defaults
+    isGeneratingPolicy: true
+    kind: Namespace
+    resources: [team-sandbox]
+    generatedResource: expected/default-deny-team-sandbox.yaml
+    result: pass
+  - policy: officina-namespace-defaults
+    isGeneratingPolicy: true
+    kind: Namespace
+    resources: [harbor]
+    result: skip
+  - policy: officina-namespace-pod-security
+    isMutatingPolicy: true
+    kind: Namespace
+    resources: [default]
+    patchedResources: expected/namespace-default-restricted.yaml
+    result: pass
+  - policy: officina-namespace-pod-security
+    isMutatingPolicy: true
+    kind: Namespace
+    resources: [team-sandbox]
+    patchedResources: expected/namespace-team-sandbox-restricted.yaml
+    result: pass
+  - policy: officina-namespace-pod-security
+    isMutatingPolicy: true
+    kind: Namespace
+    resources: [harbor]
+    result: skip

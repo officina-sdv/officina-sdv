@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# CoreDNS, the cluster DNS, in kube-system. The chart archive is placed next
+# to this file as chart.tgz by the image build and checked against this lock
+# entry.
+component: coredns

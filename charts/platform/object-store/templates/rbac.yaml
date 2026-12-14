@@ -1,0 +1,128 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The service accounts and roles of the Ceph cluster in rook-ceph, whose
+operator runs in another namespace: the operator manages the cluster through
+its ClusterRole rook-ceph-cluster-mgmt, bound in rook-ceph only, and the
+daemons get the namespaced rights they use. The ClusterRoles named here are
+installed by the operator chart.
+*/ -}}
+{{- $op := "rook-ceph-operator" -}}
+{{- $wave := "-1" -}}
+{{- range list "rook-ceph-osd" "rook-ceph-mgr" "rook-ceph-cmd-reporter" "rook-ceph-purge-osd" "rook-ceph-rgw" "rook-ceph-default" }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ . }}
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $wave | quote }}
+---
+{{- end }}
+{{- /* name, rules */ -}}
+{{- $roles := list
+  (list "rook-ceph-osd" (list
+    (dict "apiGroups" (list "") "resources" (list "configmaps") "verbs" (list "get" "list" "watch" "create" "update" "delete"))
+    (dict "apiGroups" (list "ceph.rook.io") "resources" (list "cephclusters" "cephclusters/finalizers") "verbs" (list "get" "list" "create" "update" "delete"))))
+  (list "rook-ceph-mgr" (list
+    (dict "apiGroups" (list "") "resources" (list "pods" "services" "pods/log") "verbs" (list "get" "list" "watch" "create" "update" "delete"))
+    (dict "apiGroups" (list "batch") "resources" (list "jobs") "verbs" (list "get" "list" "watch" "create" "update" "delete"))
+    (dict "apiGroups" (list "ceph.rook.io") "resources" (list "cephclients" "cephclusters" "cephblockpools" "cephfilesystems" "cephnfses" "cephobjectstores" "cephobjectstoreusers" "cephobjectrealms" "cephobjectzonegroups" "cephobjectzones" "cephbuckettopics" "cephbucketnotifications" "cephrbdmirrors" "cephfilesystemmirrors" "cephfilesystemsubvolumegroups" "cephblockpoolradosnamespaces" "cephcosidrivers") "verbs" (list "get" "list" "watch" "create" "update" "delete" "patch"))))
+  (list "rook-ceph-cmd-reporter" (list
+    (dict "apiGroups" (list "") "resources" (list "pods" "configmaps") "verbs" (list "get" "list" "watch" "create" "update" "delete"))))
+  (list "rook-ceph-purge-osd" (list
+    (dict "apiGroups" (list "") "resources" (list "configmaps") "verbs" (list "get"))
+    (dict "apiGroups" (list "apps") "resources" (list "deployments") "verbs" (list "get" "delete"))
+    (dict "apiGroups" (list "batch") "resources" (list "jobs") "verbs" (list "get" "list" "delete"))
+    (dict "apiGroups" (list "") "resources" (list "persistentvolumeclaims") "verbs" (list "get" "update" "delete" "list"))))
+}}
+{{- range $roles }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ index . 0 }}
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $wave | quote }}
+rules:
+  {{- toYaml (index . 1) | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ index . 0 }}
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $wave | quote }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ index . 0 }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ index . 0 }}
+    namespace: rook-ceph
+---
+{{- end }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rook-ceph-cluster-mgmt
+  namespace: rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $wave | quote }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: rook-ceph-cluster-mgmt
+subjects:
+  - kind: ServiceAccount
+    name: rook-ceph-system
+    namespace: {{ $op }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rook-ceph-mgr-system-rook-ceph
+  namespace: {{ $op }}
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $wave | quote }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: rook-ceph-mgr-system
+subjects:
+  - kind: ServiceAccount
+    name: rook-ceph-mgr
+    namespace: rook-ceph
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: rook-ceph-mgr-cluster-rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $wave | quote }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: rook-ceph-mgr-cluster
+subjects:
+  - kind: ServiceAccount
+    name: rook-ceph-mgr
+    namespace: rook-ceph
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: rook-ceph-osd-rook-ceph
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $wave | quote }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: rook-ceph-osd
+subjects:
+  - kind: ServiceAccount
+    name: rook-ceph-osd
+    namespace: rook-ceph

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Expected plan after a release and a network policy were changed by hand, with
+# no configuration or revision change: each is a change that reverts the drift
+# (its reason starts with "drift") and a drift entry.
+changeCount: 2
+infrastructure:
+  - {stage: stage2, resource: helm_release.cert_manager, action: update, reasonPrefix: drift}
+gitops:
+  - {application: namespaces, resource: NetworkPolicy/officina-smoke/default-deny-ingress, action: update, reasonPrefix: drift}
+drift:
+  - {layer: infrastructure, stage: stage2, resource: helm_release.cert_manager}
+  - {layer: gitops, application: namespaces, resource: NetworkPolicy/officina-smoke/default-deny-ingress}

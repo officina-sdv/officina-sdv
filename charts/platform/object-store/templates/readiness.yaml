@@ -1,0 +1,159 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+{{- if .Values.readiness.enabled }}
+{{- $cfg := mustFromJson (required "readiness.config is required" .Values.readiness.config) }}
+{{- $policy := $cfg.policy | default dict }}
+{{- /* Profile eligibility is enforced by config validation and observer startup. */}}
+{{- if not (and (eq (get $policy "Enabled") true) (eq (get $policy "Conformance") true) (eq (get $policy "ExistingCluster") true) (ge (len ($cfg.devices | default list)) 3) (le (len ($cfg.devices | default list)) 16)) }}{{ fail "observer requires explicit isolated PoC policy and bounded desired devices" }}{{ end }}
+{{- if not (and (regexMatch "^sha256:[a-f0-9]{64}$" (get $policy "ProducerDigest")) (hasSuffix (printf "@%s" $policy.ProducerDigest) .Values.readiness.producerImage)) }}{{ fail "observer image must match the policy producer digest" }}{{ end }}
+{{- if not (regexMatch "@sha256:[a-f0-9]{64}$" .Values.readiness.producerImage) }}{{ fail "readiness.producerImage must be digest pinned" }}{{ end }}
+apiVersion: ceph.rook.io/v1
+kind: CephClient
+metadata:
+  name: officina-readiness
+  namespace: rook-ceph
+spec:
+  secretName: officina-readiness
+  caps:
+    mon: 'allow command "status", allow command "osd dump"'
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: officina-readiness
+  namespace: rook-ceph
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: officina-readiness
+  namespace: rook-ceph
+rules:
+  - apiGroups: [ceph.rook.io]
+    resources: [cephclusters]
+    resourceNames: [rook-ceph]
+    verbs: [get, patch]
+  - apiGroups: [ceph.rook.io]
+    resources: [cephobjectstores]
+    resourceNames: [officina]
+    verbs: [get]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: officina-readiness
+  namespace: rook-ceph
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: officina-readiness
+subjects:
+  - kind: ServiceAccount
+    name: officina-readiness
+    namespace: rook-ceph
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: officina-readiness
+  namespace: rook-ceph
+data:
+  config.json: {{ required "readiness.config is required" .Values.readiness.config | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: officina-readiness
+  namespace: rook-ceph
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: officina-readiness}
+  template:
+    metadata:
+      labels: {app: officina-readiness}
+      annotations:
+        # The observer reads its configuration once, at start: a changed
+        # revision or policy must replace the pod, in the same wave that moves
+        # the cluster's desired policy.
+        officina-sdv.github.io/readiness-config: {{ .Values.readiness.config | sha256sum | quote }}
+    spec:
+      serviceAccountName: officina-readiness
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        - name: install-binary
+          image: {{ required "readiness.producerImage is required" .Values.readiness.producerImage | quote }}
+          args: [install-self]
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - {name: binary, mountPath: /binary}
+      containers:
+        - name: observer
+          image: {{ printf "%s/%s@%s" .Values.platform.mirror .Values.ceph.image.path .Values.ceph.image.digest | quote }}
+          command: [/binary/officina-handshake]
+          args: [ceph-observe]
+          env:
+            - {name: HOME, value: /run/ceph-readiness}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - {name: binary, mountPath: /binary, readOnly: true}
+            - {name: config, mountPath: /etc/officina-readiness, readOnly: true}
+            - {name: monitors, mountPath: /etc/ceph-mon, readOnly: true}
+            - {name: key, mountPath: /etc/ceph-client, readOnly: true}
+            - {name: work, mountPath: /run/ceph-readiness}
+      volumes:
+        - name: binary
+          emptyDir: {sizeLimit: 32Mi}
+        - name: work
+          emptyDir: {medium: Memory, sizeLimit: 16Mi}
+        - name: monitors
+          configMap: {name: rook-ceph-mon-endpoints}
+        - name: config
+          configMap: {name: officina-readiness}
+        - name: key
+          secret:
+            secretName: officina-readiness
+            defaultMode: 0440
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-readiness-to-mon
+  namespace: rook-ceph
+spec:
+  podSelector:
+    matchLabels:
+      app: rook-ceph-mon
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: officina-readiness
+      ports:
+        - protocol: TCP
+          port: 3300
+{{- end }}

@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# ClusterRole of Argo CD's application controller, replacing cluster-admin.
+# It grants get, list, watch, create, update, patch and delete only on the
+# API groups and kinds that the GitOps charts render on every lab (ci.charts
+# derives that list from each Application's chart rendered with its values
+# and conformance.enabled false, and compares it with this file; a wave that
+# adds a kind adds it here). The kinds that only a test lab renders are in
+# argocd-clusterrole-conformance.yaml, added only when conformance is
+# enabled. It grants bind and escalate
+# only on rbac.authorization.k8s.io, no Secrets (none is in Git; Argo CD
+# reads its own Secrets in argocd through its own Role), and no pods/exec,
+# pods/attach, nodes/proxy or impersonate.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-argocd-controller
+rules:
+  - apiGroups: [""]
+    resources: [namespaces, serviceaccounts, services, configmaps]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [argoproj.io]
+    resources: [workflowtemplates, cronworkflows, eventbus, eventsources, sensors]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [policy]
+    resources: [poddisruptionbudgets]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [networking.k8s.io]
+    resources: [networkpolicies]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [cilium.io]
+    resources: [ciliumnetworkpolicies]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [roles, rolebindings, clusterroles, clusterrolebindings]
+    verbs: [get, list, watch, create, update, patch, delete, bind, escalate]
+  - apiGroups: [apiextensions.k8s.io]
+    resources: [customresourcedefinitions]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [admissionregistration.k8s.io]
+    resources: [validatingwebhookconfigurations, mutatingwebhookconfigurations]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [httproutes]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [external-secrets.io]
+    resources: [externalsecrets, clustersecretstores]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [policies.kyverno.io]
+    resources: [imagevalidatingpolicies, validatingpolicies, generatingpolicies, mutatingpolicies]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [ceph.rook.io]
+    resources: [cephclusters, cephobjectstores, cephobjectstoreusers]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [postgresql.cnpg.io]
+    resources: [clusters]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [k8s.keycloak.org]
+    resources: [keycloaks]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [cert-manager.io]
+    resources: [certificates]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [apiregistration.k8s.io]
+    resources: [apiservices]
+    verbs: [get, list, watch, create, update, patch, delete]

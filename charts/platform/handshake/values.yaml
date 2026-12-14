@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+lab:
+  dnsZone: lab.example
+
+platform:
+  # Lab mirror of every locked image. Empty: derived from lab.dnsZone.
+  mirror: ""
+
+# Which templates to render. The Application handshake-storage sets only
+# storage; the Application handshake (wave 5) sets only clients: the
+# single sign-on, registry, secret store and S3 store jobs, the on-demand
+# break-glass jobs, the CI robot Secrets and the secret rotation workflow.
+components:
+  storage: false
+  clients: false
+
+# Contact of the first platform administrator; only the Application
+# handshake receives it.
+administrator:
+  email: ""
+  name: ""
+
+ci:
+  # CI identities: one registry robot account each, delivered as the pull
+  # Secret harbor-robot-<name> into its namespace.
+  identities: []
+
+clients:
+  # Issuer of the certificate whose ca.crt is the lab CA the jobs trust for
+  # the lab's endpoints (identity provider, registry).
+  caIssuer: officina-lab-ca
+  # Daily rotation of the CI robot accounts that are due.
+  robotsSchedule: "15 3 * * *"
+  # Hourly break-glass reconciliation.
+  reconcileSchedule: "7 * * * *"
+  # Daily secret rotation (scope due).
+  rotationSchedule: "30 3 * * *"
+  # Argo Workflows group claim value allowed to submit the rotation.
+  submitGroup: officina-admin
+  # The audit collector's endpoint of the secret store's http audit device.
+  collectorURL: https://audit-collector.officina-audit-collector.svc:9880/openbao
+  # The audit collector's syslog input the registry forwards its audit log
+  # to (TCP).
+  registryAuditEndpoint: audit-collector.officina-audit-collector.svc:5514
+
+image:
+  # Repository path of the image below the mirror: the released image's
+  # path. The root application replaces it with the path the deployer
+  # mirrored the image to, when that differs (a test lab's image).
+  path: officina-sdv/officina-handshake
+  # Locked digest of the released image (lock entry officina-handshake). The
+  # jobs are rendered only once it is set; never a tag.
+  digest: ""
+
+conformance:
+  # Creates the conformance-writer STS role (test labs).
+  enabled: false
+
+evidence:
+  # Default COMPLIANCE retention of the evidence and audit buckets.
+  retentionDays: 1095
+
+secrets:
+  maxAgeDays: 30
+
+storage:
+  # The S3 store's RGW service. Its port is not set here: the root
+  # application passes its one declaration as global.objectStore.port.
+  rgwHost: rook-ceph-rgw-officina.rook-ceph.svc
+  # Secret of the object store's administration user, written by its
+  # operator; the job reads it through the Kubernetes API.
+  adminSecret: rook-ceph/rook-ceph-object-user-officina-officina-rgw-admin
+  # The secret store inside the cluster.
+  openbaoAddr: http://openbao.openbao.svc:8200
+  # Kubernetes service-account issuer.
+  issuer: https://kubernetes.default.svc.cluster.local

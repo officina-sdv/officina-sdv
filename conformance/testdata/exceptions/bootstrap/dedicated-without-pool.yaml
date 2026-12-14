@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: a dedicated placement without a node pool.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: BootstrapExceptionList
+signature: []
+podSecurity:
+  - namespace: rook-ceph
+    level: privileged
+    reason: Ceph daemons need host paths and the raw storage partition
+    components:
+      - name: ceph-osd
+        pods: {ownerKind: Deployment, names: [rook-ceph-osd-], match: prefix}
+        reason: Privileged access to the raw officina-ceph partition
+        placement: {nodes: dedicated}

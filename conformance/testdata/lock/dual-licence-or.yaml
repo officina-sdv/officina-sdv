@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A component under an SPDX OR expression with one OSI, non-GPL alternative:
+# it passes without any approval, and that alternative is the elected licence.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: cilium
+    kind: chart
+    version: 1.20.4
+    source: https://helm.cilium.io
+    digest: sha256:9999999999999999999999999999999999999999999999999999999999999999
+    licence: Apache-2.0 AND (GPL-2.0-only OR BSD-2-Clause)
+    stage: stage1

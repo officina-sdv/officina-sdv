@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Size of the zeroed start of the partition, enough for Ceph's labels.
+ceph_partition_reset_zero_mib: 100

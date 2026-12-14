@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+store:
+  # Name of the ClusterSecretStore every ExternalSecret of the platform uses.
+  name: openbao
+  # The secret store inside the cluster (its listener is internal to the
+  # cluster; the gateway serves bao.<zone> over TLS).
+  server: http://openbao.openbao.svc:8200
+  # KV version 2 engine.
+  path: kv
+  # Kubernetes auth role and the service account it is bound to.
+  role: external-secrets
+  serviceAccount:
+    name: external-secrets
+    namespace: external-secrets
+
+# The store of the CI robot pull Secrets, with its own Kubernetes auth role
+# (policy: kv/officina/harbor/robots/* only).
+robotStore:
+  name: openbao-robots
+  role: external-secrets-robots
+
+# Refresh interval of every ExternalSecret.
+refreshInterval: 1h

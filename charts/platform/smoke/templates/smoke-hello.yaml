@@ -1,0 +1,90 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The smoke-hello WorkflowTemplate, submitted by the single sign-on smoke check
+with the administrator role, and the service account its pods run as. The
+workflow executor needs only to report task results to the Kubernetes API.
+*/ -}}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: smoke-workflow
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "smoke.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: smoke-workflow
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "smoke.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["workflowtaskresults"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: smoke-workflow
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "smoke.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: smoke-workflow
+subjects:
+  - kind: ServiceAccount
+    name: smoke-workflow
+    namespace: {{ .Values.namespace }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: smoke-workflow-api
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "smoke.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: workflows.argoproj.io/workflow
+        operator: Exists
+  policyTypes: ["Egress"]
+  egress:
+    - ports:
+        - protocol: TCP
+          port: 6443
+        - protocol: TCP
+          port: 443
+---
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: smoke-hello
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "smoke.labels" . | nindent 4 }}
+spec:
+  entrypoint: hello
+  serviceAccountName: smoke-workflow
+  ttlStrategy:
+    secondsAfterCompletion: 3600
+  podGC:
+    strategy: OnPodCompletion
+  activeDeadlineSeconds: 300
+  securityContext:
+    {{- include "smoke.podSecurityContext" . | nindent 4 }}
+  templates:
+    - name: hello
+      container:
+        image: {{ include "smoke.probeImage" . }}
+        command: ["/bin/sh", "-c", "echo hello from officina-smoke"]
+        securityContext:
+          {{- include "smoke.containerSecurityContext" . | nindent 10 }}
+        resources:
+          {{- include "smoke.resources" . | nindent 10 }}

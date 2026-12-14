@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Small component lock for the exception-list tests. The components with
+# bootstrapException: true are exactly those of the signature list in
+# bootstrap/valid.yaml.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: rke2
+    kind: binary
+    version: v1.36.5+rke2r1
+    source: https://github.com/rancher/rke2/releases/download/v1.36.5%2Brke2r1/rke2-images-core.linux-amd64.tar.zst
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: Apache-2.0
+    stage: stage1
+    bootstrapException: true
+  - name: cilium
+    kind: chart
+    version: 1.20.4
+    source: https://helm.cilium.io
+    digest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+    licence: Apache-2.0 AND (GPL-2.0-only OR BSD-2-Clause)
+    stage: stage1
+  - name: local-path-provisioner
+    kind: image
+    version: v0.0.37
+    source: docker.io/rancher/local-path-provisioner
+    digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+    licence: Apache-2.0
+    stage: stage2
+    bootstrapException: true
+    sbom:
+      path: charts/officina-sdv/sbom/local-path-provisioner.spdx.json
+      sha256: "3333333333333333333333333333333333333333333333333333333333333333"
+  - name: cert-manager
+    kind: chart
+    version: v1.21.3
+    source: https://charts.jetstack.io
+    digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+    licence: Apache-2.0
+    stage: stage2
+    bootstrapException: true
+  - name: openbao
+    kind: chart
+    version: 0.30.6
+    source: https://openbao.github.io/openbao-helm
+    chart:
+      name: openbao
+      images: [openbao-image]
+    digest: sha256:5555555555555555555555555555555555555555555555555555555555555555
+    licence: MPL-2.0
+    stage: stage3
+    bootstrapException: true
+  - name: openbao-image
+    kind: image
+    version: 2.7.2
+    source: quay.io/openbao/openbao
+    digest: sha256:5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+    licence: MPL-2.0
+    stage: stage3
+    sbom:
+      path: charts/officina-sdv/sbom/openbao-image.spdx.json
+      sha256: "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+  - name: harbor
+    kind: chart
+    version: 1.19.4
+    source: https://helm.goharbor.io
+    digest: sha256:6666666666666666666666666666666666666666666666666666666666666666
+    licence: Apache-2.0
+    stage: stage3
+    bootstrapException: true
+  - name: kyverno
+    kind: chart
+    version: 3.9.2
+    source: https://kyverno.github.io/kyverno
+    digest: sha256:7777777777777777777777777777777777777777777777777777777777777777
+    licence: Apache-2.0
+    stage: gitops

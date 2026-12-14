@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Node pool of a server, set at join time through RKE2's node-label and
+# node-taint options, which the rke2_server and rke2_agent roles write to a
+# drop-in that RKE2 reads when the node registers. A later pool change in the
+# configuration is planned and made by officina-bootloader through the
+# Kubernetes API (label and taint together), so the RKE2 configuration does
+# not change and RKE2 is not restarted. Lab servers are in the platform pool
+# and carry no taint; every other pool is tainted NoSchedule, so only
+# workloads that tolerate it run there.
+
+- name: Check the node pool name
+  ansible.builtin.assert:
+    that:
+      - officina_pool in node_pools_names
+    fail_msg: "unknown node pool {{ officina_pool }}"
+    quiet: true
+
+- name: Set the node label and taint of the pool
+  ansible.builtin.set_fact:
+    node_pools_labels:
+      - "{{ node_pools_key }}={{ officina_pool }}"
+    node_pools_taints: >-
+      {{ [] if officina_pool == 'platform' else [node_pools_key ~ '=' ~ officina_pool ~ ':NoSchedule'] }}

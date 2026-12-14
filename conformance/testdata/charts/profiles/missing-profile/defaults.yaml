@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A valid profile directory for the ci.charts profile tests: the defaults of
+# the values that no chart or module holds.
+preflight:
+  cores: 16
+  minMemoryGiB: 62
+  osPartitionGiB: 100
+  officinaDataGiB: 300
+  officinaCephGiB: 500
+  nonNvme: warn
+  linkBelow10GbE: warn
+checks:
+  notApplicable:
+    - {name: conf.test-lab, reason: profile}

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A GPL component locked directly with no approval entry for it.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: rsync-tool
+    kind: binary
+    version: 3.4.1
+    source: https://download.example.org/rsync-tool-3.4.1-linux-amd64.tar.gz
+    digest: sha256:8888888888888888888888888888888888888888888888888888888888888888
+    licence: GPL-3.0-or-later
+    stage: deployer

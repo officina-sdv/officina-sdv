@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rendered add-on manifests against a lab without a cluster: every object is new.
+diff -u -N /tmp/LIVE-1001/v1.Namespace..cilium-secrets /tmp/MERGED-1001/v1.Namespace..cilium-secrets
+--- /tmp/LIVE-1001/v1.Namespace..cilium-secrets	2026-10-30 09:00:00.000000000 +0000
++++ /tmp/MERGED-1001/v1.Namespace..cilium-secrets	2026-10-30 09:00:00.000000000 +0000
+@@ -0,0 +1,6 @@
++apiVersion: v1
++kind: Namespace
++metadata:
++  labels:
++    pod-security.kubernetes.io/enforce: restricted
++  name: cilium-secrets
+diff -u -N /tmp/LIVE-1001/apps.v1.Deployment.kube-system.cilium-operator /tmp/MERGED-1001/apps.v1.Deployment.kube-system.cilium-operator
+--- /tmp/LIVE-1001/apps.v1.Deployment.kube-system.cilium-operator	2026-10-30 09:00:00.000000000 +0000
++++ /tmp/MERGED-1001/apps.v1.Deployment.kube-system.cilium-operator	2026-10-30 09:00:00.000000000 +0000
+@@ -0,0 +1,5 @@
++apiVersion: apps/v1
++kind: Deployment
++metadata:
++  name: cilium-operator
++  namespace: kube-system
+diff -u -N /tmp/LIVE-1001/v1.ConfigMap.kube-system.coredns /tmp/MERGED-1001/v1.ConfigMap.kube-system.coredns
+--- /tmp/LIVE-1001/v1.ConfigMap.kube-system.coredns	2026-10-30 09:00:00.000000000 +0000
++++ /tmp/MERGED-1001/v1.ConfigMap.kube-system.coredns	2026-10-30 09:00:00.000000000 +0000
+@@ -0,0 +1,5 @@
++apiVersion: v1
++kind: ConfigMap
++metadata:
++  name: coredns
++  namespace: kube-system

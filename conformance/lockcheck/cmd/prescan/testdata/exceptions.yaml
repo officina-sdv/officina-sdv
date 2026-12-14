@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Vulnerability exception fixture for the prescan tests. The tests run with the
+# date 2026-10-30: the first entry is valid, the second has expired.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: VulnerabilityExceptions
+exceptions:
+  - vulnerability: CVE-2026-10001
+    components: [excepted-image]
+    reason: The affected code path is not reachable in the lab configuration.
+    expires: "2026-12-15"
+    approver: Officina SDV maintainers
+  - vulnerability: CVE-2026-10002
+    components: [expired-image]
+    reason: Accepted until the upstream fix was released, now overdue.
+    expires: "2026-09-01"
+    approver: Officina SDV maintainers

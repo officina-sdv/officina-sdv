@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The workload renders only with the locked digest of the released image,
+# which the deployer passes; there is never a fallback to a tag.
+{{- if .Values.image.digest }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: officina-sweeper
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "officina-sweeper.labels" . | nindent 4 }}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: officina-sweeper
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "officina-sweeper.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      {{- include "officina-sweeper.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "officina-sweeper.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: officina-sweeper
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: officina-sweeper
+          image: {{ include "officina-sweeper.image" . }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: officina-sweeper
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "officina-sweeper.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "officina-sweeper.selector" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+{{- end }}

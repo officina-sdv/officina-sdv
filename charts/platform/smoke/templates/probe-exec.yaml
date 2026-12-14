@@ -1,0 +1,34 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+smoke.netpol runs curl in the probe client with pod exec, as the deployer's
+per-run identity (group officina:deployer). This namespace only, exec only.
+*/ -}}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: smoke-probe-exec
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "smoke.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: smoke-probe-exec
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "smoke.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: smoke-probe-exec
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: officina:deployer

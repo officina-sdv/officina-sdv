@@ -1,0 +1,36 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The identity provider's login and admin events of realms officina and
+master (the sso job enables both and the jboss-logging listener) go to the
+audit collector over syslog with TLS, as JSON log records of the category
+org.keycloak.events; the collector keeps only those. The identity provider
+trusts the collector's certificate through the lab CA, from this ConfigMap.
+The egress flow from keycloak is allowed by the databases chart.
+*/ -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-ca
+  namespace: {{ .Release.Namespace }}
+data:
+  ca.crt: {{ required "lab.caCertificate is required" .Values.lab.caCertificate | quote }}
+
+{{- /* The Keycloak options of the event forwarding, included in keycloak.yaml. */}}
+{{- define "identity.eventOptions" -}}
+- name: log
+  value: console,syslog
+- name: log-syslog-endpoint
+  value: {{ printf "%s:%v" .Values.events.collector .Values.events.port | quote }}
+- name: log-syslog-protocol
+  value: ssl-tcp
+- name: log-syslog-output
+  value: json
+- name: log-syslog-app-name
+  value: keycloak
+- name: spi-events-listener--jboss-logging--success-level
+  value: info
+- name: spi-events-listener--jboss-logging--error-level
+  value: warn
+{{- end -}}

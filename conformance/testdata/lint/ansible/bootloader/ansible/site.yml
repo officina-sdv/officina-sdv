@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# One ansible-lint finding: a command task without changed_when.
+- name: Fixture play
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Run a command that always reports a change
+      ansible.builtin.command: /bin/true

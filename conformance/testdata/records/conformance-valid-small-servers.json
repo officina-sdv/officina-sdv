@@ -1,0 +1,52 @@
+{
+  "apiVersion": "evidence.officina-sdv.github.io/v1alpha1",
+  "kind": "ConformanceRun",
+  "runId": "01JBQ6A0B1C2D3E4F5G6H7J8K9",
+  "mode": "verify",
+  "labName": "lab1",
+  "labProfile": "small",
+  "labTarget": "servers",
+  "notApplicable": [
+    {"name": "conf.install-time", "reason": "profile", "detail": "the install time is measured only on minimum-profile hardware"},
+    {"name": "conf.ceph-node-loss", "reason": "profile"}
+  ],
+  "gitRevision": "0123456789abcdef0123456789abcdef01234567",
+  "deployerDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "componentsLockDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+  "runner": {
+    "image": "ghcr.io/officina-sdv/officina-conformance",
+    "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "operator": {"username": "jdoe", "verified": true},
+    "toolVersions": {"go": "1.27.3", "helm": "4.3.1"}
+  },
+  "startedAt": "2026-10-29T12:00:00Z",
+  "endedAt": "2026-10-29T14:00:00Z",
+  "verdict": "pass",
+  "suites": [
+    {
+      "suite": "smoke",
+      "verdict": "pass",
+      "checks": [
+        {"name": "smoke.cluster", "suite": "smoke", "verdict": "pass", "startedAt": "2026-10-29T12:00:00Z", "endedAt": "2026-10-29T12:00:05Z"}
+      ]
+    },
+    {
+      "suite": "conformance",
+      "verdict": "pass",
+      "checks": [
+        {"name": "conf.concurrent", "suite": "conformance", "verdict": "pass", "startedAt": "2026-10-29T12:10:00Z", "endedAt": "2026-10-29T12:20:00Z"}
+      ]
+    },
+    {
+      "suite": "offline",
+      "verdict": "pass",
+      "checks": [
+        {"name": "ci.spdx", "suite": "offline", "verdict": "pass", "startedAt": "2026-10-29T13:00:00Z", "endedAt": "2026-10-29T13:00:02Z"}
+      ]
+    }
+  ],
+  "installEvidenceRecords": ["records/lab1/2026/10/01JBQ5X3Z9K8M2N4P6R7T0V1W2.json"],
+  "artefacts": [
+    {"key": "conformance/lab1/2026/10/01JBQ6A0B1C2D3E4F5G6H7J8K9/runner.log", "sha256": "8888888888888888888888888888888888888888888888888888888888888888"}
+  ]
+}

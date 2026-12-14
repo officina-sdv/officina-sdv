@@ -1,0 +1,14 @@
+{
+  "bucket": "officina-evidence",
+  "etag": "\"3ab5238103524cb3bf969a6638e18df0\"",
+  "key": "conformance/lab1/2026/10/01JBQ6A0B1C2D3E4F5G6H7J8K9/runner.log",
+  "lastModified": "2026-10-29T10:00:00Z",
+  "objectLock": {
+    "legalHold": "OFF",
+    "mode": "COMPLIANCE",
+    "retainUntil": "2029-10-29T14:00:00Z"
+  },
+  "sha256": "3ab5238103524cb3bf969a6638e18df09e81893212216c4fdbcd71c735d0a316",
+  "size": 16,
+  "versionId": "v1-log"
+}

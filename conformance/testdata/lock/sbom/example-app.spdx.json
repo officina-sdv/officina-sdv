@@ -1,0 +1,20 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "quay.io/example/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "documentNamespace": "https://officina-sdv.github.io/testdata/sbom/example-app",
+  "creationInfo": { "created": "2026-10-30T00:00:00Z", "creators": ["Tool: hand-written-fixture"] },
+  "packages": [
+    {
+      "name": "coreutils", "SPDXID": "SPDXRef-Package-deb-coreutils", "versionInfo": "9.7-3",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "GPL-3.0-or-later", "licenseDeclared": "GPL-3.0-or-later",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/coreutils@9.7-3?arch=amd64&distro=debian-13" }]
+    },
+    {
+      "name": "tzdata", "SPDXID": "SPDXRef-Package-deb-tzdata", "versionInfo": "2025b-4",
+      "downloadLocation": "NOASSERTION", "licenseConcluded": "MIT", "licenseDeclared": "MIT",
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/tzdata@2025b-4?arch=all&distro=debian-13" }]
+    }
+  ]
+}

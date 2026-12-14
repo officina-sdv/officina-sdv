@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Static unseal key of OpenBao. The deployer generates the key in memory and
+# hands its unseal-key shares over before this role runs; it passes the key
+# (openbao_unseal_key_b64) and its SHA-256 (openbao_unseal_key_sha256) in an
+# extra-vars file. The role places the key only on servers that lack it
+# (mode 0400, owned by OpenBao's UID), never overwrites or reads back a key,
+# refuses a key file whose SHA-256 differs, and exposes the key as one static
+# local PersistentVolume per node that OpenBao mounts read-only.
+
+- name: Create the unseal key directory
+  ansible.builtin.file:
+    path: "{{ openbao_unseal_key_dir }}"
+    state: directory
+    owner: "{{ openbao_unseal_key_uid }}"
+    group: "{{ openbao_unseal_key_uid }}"
+    mode: "0500"
+
+- name: Look at the unseal key file (presence and SHA-256 only)
+  ansible.builtin.stat:
+    path: "{{ openbao_unseal_key_dir }}/{{ openbao_unseal_key_file }}"
+    get_checksum: true
+    checksum_algorithm: sha256
+  register: openbao_unseal_key_stat
+
+- name: Refuse a different unseal key
+  ansible.builtin.fail:
+    msg: >-
+      The unseal key on {{ inventory_hostname }} differs from the key of the unseal-key shares;
+      restore it with officina-bootloader recover-unseal-key.
+  when:
+    - openbao_unseal_key_stat.stat.exists
+    - openbao_unseal_key_sha256 | default('') | length > 0
+    - openbao_unseal_key_stat.stat.checksum != openbao_unseal_key_sha256
+
+- name: Refuse a missing unseal key that the deployer cannot restore
+  ansible.builtin.fail:
+    msg: >-
+      The unseal key is missing on {{ inventory_hostname }} and the deployer holds no unseal-key
+      shares; restore it with officina-bootloader recover-unseal-key.
+  when:
+    - not ansible_check_mode # plan passes no key; apply always decides first
+    - not openbao_unseal_key_stat.stat.exists
+    - openbao_unseal_key_b64 | default('') | length == 0
+
+- name: Place the unseal key where it is missing
+  ansible.builtin.copy:
+    content: "{{ openbao_unseal_key_b64 | b64decode }}"
+    dest: "{{ openbao_unseal_key_dir }}/{{ openbao_unseal_key_file }}"
+    owner: "{{ openbao_unseal_key_uid }}"
+    group: "{{ openbao_unseal_key_uid }}"
+    mode: "0400"
+    force: false
+  no_log: true
+  when:
+    - not openbao_unseal_key_stat.stat.exists
+    - openbao_unseal_key_b64 | default('') | length > 0
+    - not ansible_check_mode
+
+- name: Write the unseal key volumes
+  ansible.builtin.template:
+    src: unseal-volumes.yaml.j2
+    dest: /etc/rancher/rke2/officina-openbao-unseal.yaml
+    owner: root
+    group: root
+    mode: "0640"
+  when: inventory_hostname == officina_first_server
+
+- name: Apply the unseal key volumes
+  ansible.builtin.command: >-
+    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml
+    apply --server-side --field-manager=officina-bootloader -f /etc/rancher/rke2/officina-openbao-unseal.yaml
+  register: openbao_unseal_key_apply
+  changed_when: openbao_unseal_key_apply.stdout_lines | reject('search', ' unchanged$') | list | length > 0
+  retries: 30
+  delay: 10
+  until: openbao_unseal_key_apply.rc == 0
+  when:
+    - not ansible_check_mode
+    - inventory_hostname == officina_first_server

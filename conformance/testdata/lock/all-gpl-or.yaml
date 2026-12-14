@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# A component whose OR alternatives are all GPL: it needs its own approval.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: gpl-or-tool
+    kind: binary
+    version: 2.0.0
+    source: https://download.example.org/gpl-or-tool-2.0.0.tar.gz
+    digest: sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    licence: GPL-2.0-only OR GPL-3.0-only
+    stage: deployer

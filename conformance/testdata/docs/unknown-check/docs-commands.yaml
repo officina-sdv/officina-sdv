@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The command maps to a check that does not exist: fails.
+commands:
+  - command: sha256sum -c MANIFEST.sha256
+    page: docs/guide.md
+    check: conf.no-such-check
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false

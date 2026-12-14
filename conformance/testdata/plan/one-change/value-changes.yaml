@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Configuration fields that changed since the last apply, per Application whose
+# values they reach. administrator.* reaches only the Application handshake.
+handshake:
+  - administrator.email

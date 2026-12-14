@@ -1,0 +1,39 @@
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+officina-bootloader
+Copyright 2026 The Officina SDV Authors
+
+This image contains the officina-bootloader deployer, licensed under the
+Apache License, Version 2.0 (LICENSE in this directory). Source repository:
+https://github.com/officina-sdv/officina-sdv
+
+The image also contains the third-party software listed below. Each is
+installed unmodified from a hash-checked upstream artefact pinned in
+charts/officina-sdv/components.lock.yaml, and each runs as a separate program;
+none is linked to or modified by the deployer. The complete list, with versions
+and licences, is in inventory.yaml in this directory.
+
+Programs and collections
+  ansible-core            GPL-3.0-or-later   https://github.com/ansible/ansible
+  ansible.posix           GPL-3.0-or-later   https://github.com/ansible-collections/ansible.posix
+  OpenTofu                MPL-2.0            https://github.com/opentofu/opentofu
+  OpenTofu providers      MPL-2.0            hashicorp/helm, hashicorp/kubernetes
+  Helm                    Apache-2.0         https://github.com/helm/helm
+  kubectl                 Apache-2.0         https://github.com/kubernetes/kubernetes
+  cosign                  Apache-2.0         https://github.com/sigstore/cosign
+  crane                   Apache-2.0         https://github.com/google/go-containerregistry
+
+Python packages required by ansible-core
+  Listed with their licences in inventory.yaml (pythonPackages); installed with
+  pip --require-hashes from bootloader/requirements.txt.
+
+Distribution packages
+  The Debian packages of the base image (Debian 13 slim) and the packages
+  installed on it from a pinned Debian snapshot are listed with their licences
+  in inventory.yaml. The licence and copyright notice of each is kept in
+  /usr/share/doc/<package>/copyright in this image.
+
+Source code
+  SOURCE-OFFER.md in this directory explains how to obtain the complete
+  corresponding source code of the GPL-licensed software in this image.

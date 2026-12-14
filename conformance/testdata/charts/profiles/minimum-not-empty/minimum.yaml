@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The minimum profile must be the defaults; this one holds a value.
+preflight:
+  cores: 16

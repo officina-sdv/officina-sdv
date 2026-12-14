@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+image:
+  repository: lock-repository:cilium-agent
+  digest: lock-digest:cilium-agent
+operator:
+  image:
+    repository: lock-repository:cilium-operator
+    digest: lock-digest:cilium-operator
+k8sServiceHost: ""

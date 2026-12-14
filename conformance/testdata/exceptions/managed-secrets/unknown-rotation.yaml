@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: a rotation method that does not exist.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ManagedSecrets
+secrets:
+  - name: argocd-server-key
+    path: kv/officina/argocd/server-key
+    rotation: yearly
+    consumers:
+      - {namespace: argocd, kind: Deployment, name: argocd-server}

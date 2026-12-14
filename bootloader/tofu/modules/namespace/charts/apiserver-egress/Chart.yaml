@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Kubernetes API egress of one deployer namespace: a Cilium policy that
+# names the kube-apiserver entity. A chart, so that OpenTofu can plan it
+# before the cluster is reachable.
+apiVersion: v2
+name: officina-apiserver-egress
+description: Kubernetes API egress of one deployer namespace
+type: application
+version: 0.1.0

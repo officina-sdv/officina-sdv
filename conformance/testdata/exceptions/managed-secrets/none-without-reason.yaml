@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Refused: an entry that is not rotated, without a reason.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ManagedSecrets
+secrets:
+  - name: rgw-sts-key
+    path: kv/officina/rgw/sts-key
+    rotation: none

@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lock fixture for the prescan tests: three images, a chart (not scanned) and
+# the scanner binary.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: clean-image
+    kind: image
+    version: 1.0.0
+    source: registry.officina.test/upstream/clean
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/clean-image.spdx.json
+      sha256: "1111111111111111111111111111111111111111111111111111111111111111"
+  - name: excepted-image
+    kind: image
+    version: 2.0.0
+    source: registry.officina.test/upstream/excepted
+    digest: sha256:2222222222222222222222222222222222222222222222222222222222222222
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/excepted-image.spdx.json
+      sha256: "2222222222222222222222222222222222222222222222222222222222222222"
+  - name: expired-image
+    kind: image
+    version: 3.0.0
+    source: registry.officina.test/upstream/expired
+    digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/expired-image.spdx.json
+      sha256: "3333333333333333333333333333333333333333333333333333333333333333"
+  - name: some-chart
+    kind: chart
+    version: 1.2.3
+    source: oci://registry.officina.test/charts/some-chart
+    digest: sha256:4444444444444444444444444444444444444444444444444444444444444444
+    licence: Apache-2.0
+    stage: gitops
+  - name: trivy
+    kind: binary
+    version: 0.70.0
+    source: https://downloads.officina.test/trivy_0.70.0_Linux-64bit.tar.gz
+    digest: sha256:5555555555555555555555555555555555555555555555555555555555555555
+    licence: Apache-2.0
+    stage: deployer

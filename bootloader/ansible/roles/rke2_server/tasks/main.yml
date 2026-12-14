@@ -1,0 +1,166 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# RKE2 server from the locked artefacts, with system images by digest, no
+# bundled CNI, kube-proxy, CoreDNS, metrics-server, snapshot controller or
+# ingress controller, and the API server audit policy, webhook and log buffer.
+
+- name: Check that the audit collector address lies in the service network
+  ansible.builtin.assert:
+    that:
+      - rke2_server_audit_collector_ip is match('^' ~ (rke2_server_service_prefix | regex_escape) ~ '[0-9]{1,3}\.[0-9]{1,3}$')
+    fail_msg: "audit.collectorClusterIP {{ rke2_server_audit_collector_ip }} is not in {{ rke2_server_service_cidr }}"
+    quiet: true
+
+- name: Create the RKE2 directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - {path: /etc/rancher/rke2, mode: "0750"}
+    - {path: /etc/rancher/rke2/config.yaml.d, mode: "0750"}
+    - {path: /var/lib/rancher/rke2/agent/images, mode: "0750"}
+    - {path: /var/lib/officina/artefacts, mode: "0750"}
+    - {path: /var/lib/officina/audit, mode: "0750"}
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Copy the RKE2 artefacts
+  ansible.builtin.copy:
+    src: "{{ officina_artefacts_dir }}/{{ item.file }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0640"
+  loop:
+    - {file: "{{ rke2_server_tarball }}", dest: "/var/lib/officina/artefacts/{{ rke2_server_tarball }}"}
+    - {file: "{{ rke2_server_images_tarball }}", dest: "/var/lib/rancher/rke2/agent/images/{{ rke2_server_images_tarball }}"}
+  loop_control:
+    label: "{{ item.file }}"
+
+- name: Hash the RKE2 artefacts on the server
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    checksum_algorithm: sha256
+  loop:
+    - "/var/lib/officina/artefacts/{{ rke2_server_tarball }}"
+    - "/var/lib/rancher/rke2/agent/images/{{ rke2_server_images_tarball }}"
+  register: rke2_server_artefacts
+
+- name: Check the RKE2 artefacts against the lock
+  ansible.builtin.assert:
+    that:
+      - rke2_server_artefacts.results[0].stat.checksum == rke2_server_sha256
+      - rke2_server_artefacts.results[1].stat.checksum == rke2_server_images_sha256
+    fail_msg: an RKE2 artefact does not match its SHA-256 in the component lock
+    quiet: true
+  when: not ansible_check_mode
+
+- name: Install RKE2
+  ansible.builtin.unarchive:
+    src: "/var/lib/officina/artefacts/{{ rke2_server_tarball }}"
+    dest: /usr/local
+    remote_src: true
+    creates: /usr/local/bin/rke2
+  when: not ansible_check_mode
+
+- name: Create the cluster join token on the first server
+  ansible.builtin.shell: |
+    set -eu
+    umask 077
+    openssl rand -hex 32 > /etc/rancher/rke2/officina-token
+  args:
+    creates: /etc/rancher/rke2/officina-token
+    executable: /bin/bash
+  delegate_to: "{{ officina_first_server }}"
+  run_once: true
+
+- name: Read the cluster join token
+  ansible.builtin.slurp:
+    src: /etc/rancher/rke2/officina-token
+  delegate_to: "{{ officina_first_server }}"
+  run_once: true
+  register: rke2_server_token
+  failed_when: false
+  no_log: true
+
+- name: Write the API server audit policy
+  ansible.builtin.copy:
+    src: audit-policy.yaml
+    dest: /etc/rancher/rke2/audit-policy.yaml
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Restart RKE2
+
+- name: Write the audit webhook kubeconfig
+  ansible.builtin.template:
+    src: audit-webhook.kubeconfig.j2
+    dest: /etc/rancher/rke2/audit-webhook.kubeconfig
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Restart RKE2
+
+- name: Install the lab CA certificate for the lab registry
+  ansible.builtin.copy:
+    src: "{{ officina_ca_certificate }}"
+    dest: /etc/rancher/rke2/officina-lab-ca.crt
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart RKE2
+
+- name: Trust the lab CA for pulls from the lab registry
+  ansible.builtin.template:
+    src: registries.yaml.j2
+    dest: /etc/rancher/rke2/registries.yaml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart RKE2
+
+- name: Write the RKE2 server configuration
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/rke2/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart RKE2
+
+- name: Write the pool of the node for its registration
+  ansible.builtin.template:
+    src: pool.yaml.j2
+    dest: /etc/rancher/rke2/config.yaml.d/50-officina-pool.yaml
+    owner: root
+    group: root
+    mode: "0600"
+    force: false
+
+- name: Start RKE2
+  ansible.builtin.systemd_service:
+    name: rke2-server.service
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Check that the audit collector address is not taken by another Service
+  ansible.builtin.command: >-
+    {{ rke2_server_kubectl }} get services --all-namespaces
+    -o jsonpath='{range .items[*]}{.spec.clusterIP} {.metadata.namespace}/{.metadata.name}{"\n"}{end}'
+  register: rke2_server_services
+  changed_when: false
+  check_mode: false
+  failed_when: >-
+    rke2_server_services.rc == 0 and
+    (rke2_server_services.stdout_lines | select('match', '^' ~ (rke2_server_audit_collector_ip | regex_escape) ~ ' ')
+     | reject('search', ' officina-audit-collector/audit-collector$') | list | length > 0)
+  delegate_to: "{{ officina_first_server }}"
+  run_once: true
+  when: not ansible_check_mode

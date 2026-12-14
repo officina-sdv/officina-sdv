@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Lock entries of the RKE2 artefacts, the same as on the control plane.
+rke2_agent_component: rke2
+rke2_agent_images_component: rke2-images-core
+
+rke2_agent_version: >-
+  {{ (officina_lock.components | selectattr('name', 'equalto', rke2_agent_component) | first).version }}
+rke2_agent_sha256: >-
+  {{ (officina_lock.components | selectattr('name', 'equalto', rke2_agent_component) | first).digest | regex_replace('^sha256:', '') }}
+rke2_agent_images_sha256: >-
+  {{ (officina_lock.components | selectattr('name', 'equalto', rke2_agent_images_component) | first).digest | regex_replace('^sha256:', '') }}
+
+# Artefacts on the deployer, verified against the lock when the image was built.
+rke2_agent_tarball: rke2.linux-amd64.tar.gz
+rke2_agent_images_tarball: rke2-images-core.linux-amd64.tar.zst

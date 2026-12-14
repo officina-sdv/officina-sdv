@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Facts of a reference-profile server: 32 cores, a 128 GiB server (MemTotal
+# about 125.7 GiB), NVMe disks with partitions of 200, 600 and 1200 GiB, and
+# a 25 GbE link.
+osRelease: |
+  NAME="Ubuntu"
+  ID=ubuntu
+  VERSION_ID="24.04"
+kernel: 6.8.0-45-generic
+cores: 32
+memTotalKiB: 131806003
+speedMbps: 25000
+ntp: "yes"
+disks:
+  - name: nvme0n1
+    tran: nvme
+    sizeGiB: 256
+    parts:
+      - {name: nvme0n1p1, fstype: vfat, label: EFI, mount: /boot/efi, sizeGiB: 1}
+      - {name: nvme0n1p2, fstype: ext4, mount: /, sizeGiB: 200}
+  - name: nvme1n1
+    tran: nvme
+    sizeGiB: 1024
+    parts:
+      - {name: nvme1n1p1, fstype: xfs, label: officina-data, mount: /var/lib/officina, sizeGiB: 600}
+  - name: nvme2n1
+    tran: nvme
+    sizeGiB: 2048
+    parts:
+      - {name: nvme2n1p1, label: officina-ceph, sizeGiB: 1200}

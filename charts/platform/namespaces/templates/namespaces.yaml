@@ -1,0 +1,38 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+The namespaces of wave 0, each with its Pod Security label and its
+NetworkPolicies. The flows each one needs:
+  kyverno             API server (both ways: webhooks), Harbor core (registry
+                      signatures)
+  officina-handshake  API server, secret store, S3 store, identity provider,
+                      Harbor core (registry API), gateway
+  officina-workflows  API server, S3 store (artefacts), Harbor core
+                      (registry), gateway
+  officina-smoke      API server; the probe flows are opened by the smoke chart
+*/ -}}
+{{- $p := .Values.ports -}}
+{{- $gateway := list (printf "%s/32" (required "ingress.address is required" .Values.ingress.address)) -}}
+{{- $servers := list -}}
+{{- range .Values.lab.serverAddresses }}{{ $servers = append $servers (printf "%s/32" .) }}{{ end -}}
+{{- $toGateway := dict "name" "allow-gateway-egress" "toCIDRs" $gateway "ports" (list (dict "port" $p.gateway)) -}}
+{{- /* The registry: the cluster resolver answers harbor.<zone> with Harbor
+core's Service, which serves TLS itself (Cilium's Gateway refuses in-cluster
+clients). */ -}}
+{{- $toHarbor := dict "name" "allow-harbor-egress" "toNamespaces" (list "harbor") "toPods" (dict "app" "harbor" "component" "core") "ports" (list (dict "port" 8443)) -}}
+{{- $toOpenBao := dict "name" "allow-openbao-egress" "toNamespaces" (list "openbao") "ports" (list (dict "port" $p.openbao)) -}}
+{{- $toRGW := dict "name" "allow-s3-egress" "toNamespaces" (list "rook-ceph") "toPods" (dict "app" "rook-ceph-rgw") "ports" (list (dict "port" (include "officina.s3PodPort" .))) -}}
+{{- $toKeycloak := dict "name" "allow-keycloak-egress" "toNamespaces" (list "keycloak") "ports" (list (dict "port" $p.keycloak)) -}}
+{{- $webhooks := dict "name" "allow-webhooks-from-apiserver" "fromCIDRs" $servers "ports" (list (dict "port" $p.kyvernoWebhook)) -}}
+{{ include "officina.namespace" (dict "root" . "name" "kyverno" "apiserver" true
+  "ingress" (list $webhooks)
+  "egress" (list $toHarbor)) }}
+---
+{{ include "officina.namespace" (dict "root" . "name" "officina-handshake" "apiserver" true
+  "egress" (list $toOpenBao $toRGW $toKeycloak $toHarbor $toGateway)) }}
+---
+{{ include "officina.namespace" (dict "root" . "name" "officina-workflows" "apiserver" true
+  "egress" (list $toRGW $toHarbor $toGateway)) }}
+---
+{{ include "officina.namespace" (dict "root" . "name" "officina-smoke" "apiserver" true) }}

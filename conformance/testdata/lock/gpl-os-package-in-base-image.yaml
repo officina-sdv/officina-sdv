@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# GPL distribution packages of a locked base image and of a locked upstream
+# image, and the same base package in a project image built on that base.
+# They pass under the class entry distribution-packages and fail without it.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  - name: debian-13-slim
+    kind: image
+    version: "13.1"
+    source: docker.io/library/debian
+    digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    licence: MIT
+    stage: deployer
+    sbom:
+      path: charts/officina-sdv/sbom/debian-13-slim.spdx.json
+      sha256: 13c1662a1fabc8829924e3d565b195fa183d28d6951554b064092b05de1c5d54
+  - name: example-app
+    kind: image
+    version: 1.0.0
+    source: quay.io/example/app
+    digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    licence: Apache-2.0
+    stage: gitops
+    sbom:
+      path: charts/officina-sdv/sbom/example-app.spdx.json
+      sha256: 970b6501ea87a3d27c5a6523576c07ac31a6fd4f3a1383c5f13fa9c144e07fcf
+  - name: officina-sweeper
+    kind: image
+    version: 0.1.0
+    source: ghcr.io/officina-sdv/officina-sweeper
+    digest: sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    licence: Apache-2.0
+    stage: stage3
+    builtFrom: 0123456789abcdef0123456789abcdef01234567
+    baseImage: debian-13-slim
+    sbom:
+      path: charts/officina-sdv/sbom/project-on-base.spdx.json
+      sha256: 05ef1797e8e42340f5f81173cdcaf4510c98f05128b8e2f16eff9ee424f6c96a

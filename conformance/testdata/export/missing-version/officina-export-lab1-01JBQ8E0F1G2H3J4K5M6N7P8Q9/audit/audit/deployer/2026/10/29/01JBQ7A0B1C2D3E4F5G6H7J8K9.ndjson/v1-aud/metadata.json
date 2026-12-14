@@ -1,0 +1,14 @@
+{
+  "bucket": "officina-audit",
+  "etag": "\"e0edfe13f88902a55d74d252a7959b40\"",
+  "key": "audit/deployer/2026/10/29/01JBQ7A0B1C2D3E4F5G6H7J8K9.ndjson",
+  "lastModified": "2026-10-29T10:00:00Z",
+  "objectLock": {
+    "legalHold": "OFF",
+    "mode": "COMPLIANCE",
+    "retainUntil": "2029-10-29T10:00:00Z"
+  },
+  "sha256": "e0edfe13f88902a55d74d252a7959b40d258f2852ec4500e43a3bab82d94ebe0",
+  "size": 1645,
+  "versionId": "v1-aud"
+}

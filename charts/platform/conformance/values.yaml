@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+conformance:
+  # True only on test labs; false renders nothing.
+  enabled: false
+
+lab:
+  serverAddresses: []
+
+bootstrapExceptions: {}
+
+# The port of the S3 store's RGW pods, which the namespace may reach, is
+# not set here: the root application passes its one declaration as
+# global.objectStore.gatewayPodPort.
+
+gateway:
+  # Namespace of the shared Gateway, created at stage 2.
+  namespace: officina-gateway
+
+runnerCredentials:
+  # The Secret that holds the runner's identity-provider client credentials.
+  secretName: officina-conformance-keycloak
+  # Service accounts of officina-handshake that write it: the sso job and
+  # the secret rotation workflow.
+  writers:
+    - officina-handshake
+    - officina-secret-rotation
+  # The Secret that holds the stable smoke users' passwords, written only by
+  # the sso job (service account officina-handshake), which creates them.
+  smokeUsersSecretName: officina-conformance-smoke-users
+  smokeUsersWriter: officina-handshake
+
+certManager:
+  # The lab CA Secret in cert-manager's namespace, created at stage 2.
+  caSecretName: officina-lab-ca

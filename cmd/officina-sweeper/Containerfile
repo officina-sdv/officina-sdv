@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# officina-sweeper image. Build context: the repository root.
+#
+# Build reproducibly with BuildKit, SOURCE_DATE_EPOCH set to the commit time
+# and rewrite-timestamp=true; every base image is pinned by digest.
+
+FROM docker.io/library/golang:1.27.3-trixie@sha256:c65ecfe613b539ac74c62a4c3b2c27e8f8a6076384c8f27e8a3c0f3be17cc385 AS build
+ARG VCS_REVISION=""
+ENV CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local
+WORKDIR /src
+# The sweeper uses the standard library only, so no module is downloaded.
+COPY go.mod go.sum ./
+COPY cmd/officina-sweeper/ cmd/officina-sweeper/
+RUN go build -trimpath -buildvcs=false -ldflags="-buildid= -s -w" \
+      -o /out/officina-sweeper ./cmd/officina-sweeper
+
+FROM gcr.io/distroless/static-debian13@sha256:18f4cc26c9ffa7f20a359298be7deadac5c607c8e03a02b8119f1a5fc2f82c99
+ARG VCS_REVISION
+LABEL org.opencontainers.image.title="officina-sweeper" \
+      org.opencontainers.image.source="https://github.com/officina-sdv/officina-sdv" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.revision="${VCS_REVISION}"
+COPY --from=build /out/officina-sweeper /usr/local/bin/officina-sweeper
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/officina-sweeper"]

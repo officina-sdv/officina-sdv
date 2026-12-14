@@ -1,0 +1,8 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+SPDX-License-Identifier: Apache-2.0
+
+Wave 3 (identity): the identity provider, in the namespace the databases
+chart created with its database and policies.
+*/ -}}
+{{ include "officina.application" (dict "root" . "name" "identity" "wave" "identity" "chart" "identity" "namespace" "keycloak") }}

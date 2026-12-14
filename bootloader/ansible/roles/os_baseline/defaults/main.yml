@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# File system of officina-data, as created when the server was prepared
+# ("auto" lets mount detect it).
+os_baseline_data_fstype: auto
+
+os_baseline_kernel_modules:
+  - br_netfilter
+  - overlay
+  - rbd
+  - nf_conntrack
+
+os_baseline_sysctl:
+  net.ipv4.ip_forward: 1
+  net.ipv6.conf.all.forwarding: 1
+  net.bridge.bridge-nf-call-iptables: 1
+  net.bridge.bridge-nf-call-ip6tables: 1
+  fs.inotify.max_user_instances: 8192
+  fs.inotify.max_user_watches: 1048576
+  vm.max_map_count: 262144
+
+# Pod and service networks of the cluster (RKE2 defaults).
+os_baseline_cluster_cidrs:
+  - 10.42.0.0/16
+  - 10.43.0.0/16
+
+# Inter-node ports: RKE2 supervisor, etcd, kubelet, Cilium health and VXLAN,
+# Ceph monitors and daemons, and the metrics ports of the control plane.
+os_baseline_internode_tcp_ports:
+  - "9345"
+  - "2379-2380"
+  - "10250"
+  - "4240"
+  - "3300"
+  - "6789"
+  - "6800-7300"
+  - "10249-10259"
+os_baseline_internode_udp_ports:
+  - "8472"
+
+# Ports open to everyone; 80 and 443 only on the ingress address.
+os_baseline_public_tcp_ports:
+  - "22"
+  - "6443"
+os_baseline_ingress_tcp_ports:
+  - "80"
+  - "443"

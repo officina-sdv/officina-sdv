@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Gateway API CRDs (standard channel). The image build downloads the release
+# manifest into this directory as standard-install.yaml; the deployer applies
+# it unchanged after checking its SHA-256 against this lock entry.
+component: gateway-api-crds
+file: standard-install.yaml

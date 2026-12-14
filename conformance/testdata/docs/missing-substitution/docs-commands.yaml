@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The placeholder <ca certificate> has no substitutions entry: fails.
+commands:
+  - command: openssl x509 -in <ca certificate> -noout -subject
+    page: docs/guide.md
+    check: conf.preflight
+    kind: command
+    preconditions: []
+    substitutions: {}
+    interactive: none
+    destructive: false

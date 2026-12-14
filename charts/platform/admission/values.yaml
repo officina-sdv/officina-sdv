@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+platform:
+  # Public part of the platform signing key (PEM): every image must carry a
+  # signature that verifies with it, unless a signature exception lists it.
+  signingPublicKey: ""
+  mirror: ""
+
+# The bootstrap exception list (charts/officina-sdv/bootstrap-exceptions.yaml),
+# passed by the root chart. A signature entry by repository becomes a match
+# exclusion of the policy (one namespace and its repositories); a pinned image
+# is left out of the images the policy selects and refused outside its
+# namespace.
+bootstrapExceptions: {}
+
+# Namespaces whose Pod Security labels and NetworkPolicies a chart or a
+# deployer stage owns; the namespace defaults leave them alone.
+ownedNamespaces:
+  - kube-system
+  - cilium-secrets
+  - local-path-storage
+  - cert-manager
+  - officina-gateway
+  - officina-system
+  - openbao
+  - harbor
+  - external-secrets
+  - argocd
+  - officina-sweeper
+  - kyverno
+  - officina-handshake
+  - officina-workflows
+  - officina-smoke
+  - cnpg-system
+  - rook-ceph-operator
+  - rook-ceph
+  - keycloak
+  - kueue-system
+  - argo-events
+  - argo-workflows
+  - officina-audit-collector
+  - officina-conformance
+
+# The only binding to cluster-admin that the RBAC guard allows: RKE2's
+# runtime classes chart job, with exactly this subject.
+rke2Binding:
+  name: helm-kube-system-rke2-runtimeclasses
+  subject:
+    kind: ServiceAccount
+    namespace: kube-system
+    name: helm-rke2-runtimeclasses
+
+# Kyverno, from the locked chart. Every image is a signed mirror reference
+# pinned by digest (registry: the lab mirror; tag: <version>@<digest> from
+# the component lock), and every pod meets the "restricted" profile.
+kyverno:
+  global:
+    image:
+      # The lab mirror; the root application sets it from platform.mirror.
+      registry: harbor.lab.example/officina-mirror
+  # The CRDs of the policies.kyverno.io group come from the chart's
+  # kyverno-api dependency, which gives each of them the labels and
+  # annotations set here and, when there are none, an empty map of each.
+  # The API server never stores an empty map, so Argo CD would report these
+  # CRDs as different from the cluster after every sync. The annotation
+  # states what the Application's sync option already does for them: they
+  # are larger than the annotation client-side apply writes.
+  kyverno-api:
+    labels:
+      app.kubernetes.io/part-of: kyverno
+      app.kubernetes.io/component: crds
+    annotations:
+      argocd.argoproj.io/sync-options: ServerSideApply=true
+  # The chart's Helm test pods cannot be switched off in this chart version;
+  # Argo CD never runs Helm test hooks. They use the locked readiness checker
+  # by digest instead of its floating default tag. This image and the
+  # webhook clean-up hook take no global registry, so the root application
+  # sets the mirror for them too.
+  test:
+    image:
+      registry: harbor.lab.example/officina-mirror
+      repository: kyverno/readiness-checker
+      # Lock entry kyverno-readiness-checker.
+      tag: v1.19.2@sha256:02600428e7c956e222f4376413525866ed9fec28e6bcb1222774ce6bf5fc904a
+  crds:
+    migration:
+      image:
+        registry: null
+        # Lock entry kyverno-cli-image.
+        tag: v1.19.2@sha256:322ec5044d600930cb3af0e56dc33154a2d1d1fba58f4cadad3f47be7e78b11c
+      podSecurityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+  webhooksCleanup:
+    image:
+      registry: harbor.lab.example/officina-mirror
+      repository: kyverno/readiness-checker
+      # Lock entry kyverno-readiness-checker.
+      tag: v1.19.2@sha256:02600428e7c956e222f4376413525866ed9fec28e6bcb1222774ce6bf5fc904a
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+  # The chart's default resource filters make Kyverno ignore kube-public and
+  # kube-node-lease entirely, so the namespace defaults would never give them
+  # their default-deny policy. kube-system stays filtered: the stages own it.
+  config:
+    resourceFiltersExcludeNamespaces:
+      - kube-public
+      - kube-node-lease
+  admissionController:
+    replicas: 3
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    initContainer:
+      image:
+        registry: null
+        # Lock entry kyverno-pre.
+        tag: v1.19.2@sha256:27f3cc52e628559b56d08363b85316819802086c9808606914f7805a244148f4
+    container:
+      image:
+        registry: null
+        # Lock entry kyverno-image.
+        tag: v1.19.2@sha256:c8c4dd09e720d2cd7fd24ca73ac28e46651001372f988e0cba3f2f612f04b955
+  backgroundController:
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    image:
+      registry: null
+      # Lock entry kyverno-background-controller.
+      tag: v1.19.2@sha256:c46e124f21ef8a6bb4b48de57106808b1007edcd5ddd4ff7df5d23b9efa60ce2
+  cleanupController:
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    image:
+      registry: null
+      # Lock entry kyverno-cleanup-controller.
+      tag: v1.19.2@sha256:d7340aa7c9315080c3dafa7b765d090ced37353e89e5cd7a3f9ac69e8fb532b2
+  reportsController:
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    image:
+      registry: null
+      # Lock entry kyverno-reports-controller.
+      tag: v1.19.2@sha256:5fb6d3e738050dbce84f60ecabaede7665fbe0578d07c1e8c912443b035e79c3

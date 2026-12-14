@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Component entries with the CI-tool scope, for ci-tool-gpl.yaml and
+# ci-tool-scope-on-image.yaml, and the class entry for distribution packages.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: LicenceApprovals
+approvals:
+  - component: golangci-lint
+    licence: GPL-3.0-only
+    scope: CI tool, not shipped
+    rationale: The Go linter of `make lint`; it runs in CI and on workstations only.
+    conditions:
+      - Installed unmodified from the hash-checked upstream release archive.
+      - Never shipped in an image or in the lab.
+    approver: Officina SDV maintainers
+    date: "2026-10-30"
+  - component: yamllint
+    licence: GPL-3.0-or-later
+    scope: CI tool, not shipped
+    rationale: The YAML linter of `make lint`; it runs in CI and on workstations only.
+    conditions:
+      - Installed unmodified with pip from hash-pinned upstream packages.
+      - Never shipped in an image or in the lab.
+    approver: Officina SDV maintainers
+    date: "2026-10-30"
+  - component: gpl-image
+    licence: GPL-2.0-only
+    scope: CI tool, not shipped
+    rationale: An image that claims the CI-tool scope, which images cannot use.
+    conditions:
+      - Never shipped in an image or in the lab.
+    approver: Officina SDV maintainers
+    date: "2026-10-30"
+  - class: distribution-packages
+    licences:
+      - GPL-2.0-only
+      - GPL-2.0-or-later
+      - GPL-3.0-only
+      - GPL-3.0-or-later
+      - AGPL-3.0-or-later
+    scope: Unmodified distribution packages of locked base images, and installed on them from a pinned distribution snapshot
+    rationale: Container images need the operating system packages of their distribution, shipped unmodified.
+    conditions:
+      - Shipped unmodified from the pinned base image digest or the pinned distribution snapshot.
+      - Never linked to or modified by project code.
+      - Inventoried per image with their licences by its SBOM.
+      - Language packages and packages from unpinned sources are not covered.
+    approver: Officina SDV maintainers
+    date: "2026-10-30"

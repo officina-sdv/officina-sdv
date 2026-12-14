@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# One Gateway for every tool: HTTPS on 443 with the wildcard certificate
+# (Envoy's server-side TLS minimum is 1.2; smoke.tls verifies it), and HTTP
+# on 80, whose only route redirects to HTTPS with 308.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.gatewayName }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: {{ printf "*.%s" .Values.dnsZone | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+    {{- if .Values.conformance.enabled }}
+    # Test labs only: the certificate renewal scenario issues the one-hour
+    # certificate conf-renewal-tls in officina-conformance; the conformance
+    # chart's ReferenceGrant lets this Gateway serve it. The listener stays
+    # unresolved until the scenario has issued it.
+    - name: conf-renewal
+      protocol: HTTPS
+      port: 443
+      hostname: {{ printf "conf-renewal.%s" .Values.dnsZone | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: conf-renewal-tls
+            namespace: officina-conformance
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: officina-conformance
+    {{- end }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: https-redirect
+  namespace: {{ .Release.Namespace }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gatewayName }}
+      sectionName: http
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 308

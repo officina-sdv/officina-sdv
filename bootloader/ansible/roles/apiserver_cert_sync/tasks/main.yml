@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Serves api.<zone> on 6443 with the certificate that cert-manager issues
+# from the configured CA. Until that certificate exists, a self-signed
+# placeholder lets the API server start; a systemd timer copies the issued
+# certificate into place, and the API server reloads it from the files.
+
+- name: Create the API certificate directory
+  ansible.builtin.file:
+    path: /var/lib/officina/api-tls
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Create the placeholder API certificate
+  ansible.builtin.command: >-
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2
+    -subj /CN=api.{{ officina_dns_zone }}
+    -keyout /var/lib/officina/api-tls/tls.key -out /var/lib/officina/api-tls/tls.crt
+  args:
+    creates: /var/lib/officina/api-tls/tls.crt
+
+- name: Install the certificate sync script
+  ansible.builtin.template:
+    src: officina-api-cert-sync.sh.j2
+    dest: /usr/local/sbin/officina-api-cert-sync
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Install the certificate sync units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - officina-api-cert-sync.service
+    - officina-api-cert-sync.timer
+
+- name: Enable the certificate sync timer
+  ansible.builtin.systemd_service:
+    name: officina-api-cert-sync.timer
+    enabled: true
+    state: started
+    daemon_reload: true

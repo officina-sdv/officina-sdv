@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+node_pools_key: officina-sdv.github.io/pool
+node_pools_names: [platform, storage, build, rbe, vecu, sim, rt-hil, ai]

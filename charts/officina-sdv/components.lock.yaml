@@ -1,0 +1,1057 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Component lock: every pinned component of the lab, the deployer image and the
+# project's CI and conformance tools. Maintained with lock-resolve (maintainer
+# tooling); checked offline by `make lockcheck`.
+#
+# Images are pinned by index digest, charts by OCI manifest digest or archive
+# SHA-256, binaries and manifests by file SHA-256. Every image has an SPDX JSON
+# SBOM under charts/officina-sdv/sbom/, generated from its digest.
+#
+# Lock review notes (for the next review):
+# - 2026-11-01: upstream re-tagged keycloak-operator, keycloak (26.8.1) and
+#   openssl; their tags now resolve to other digests than the recorded ones.
+#   The recorded digests are kept until the next lock review decides on
+#   re-pinning; meanwhile resolve new entries with
+#   `lock-resolve resolve --only <name>`.
+apiVersion: platform.officina-sdv.github.io/v1alpha1
+kind: ComponentLock
+components:
+  # Stage 1: operating system, RKE2 and the cluster add-ons.
+  - name: rke2
+    kind: binary
+    version: v1.36.5+rke2r1
+    source: https://github.com/rancher/rke2/releases/download/v1.36.5%2Brke2r1/rke2.linux-amd64.tar.gz
+    digest: sha256:4fdbe8a8a32517fbcb6e80c71ca393b96828fbb87685102d9058b51527f9278d
+    licence: Apache-2.0
+    stage: stage1
+    bootstrapException: true
+    notes: Kubernetes v1.36.5. Its static control-plane images come from rke2-images-core.
+  - name: rke2-images-core
+    kind: binary
+    version: v1.36.5+rke2r1
+    source: https://github.com/rancher/rke2/releases/download/v1.36.5%2Brke2r1/rke2-images-core.linux-amd64.tar.zst
+    digest: sha256:adc5fe6ca25a3ebc8866e3dad3ff3690d38c8af4a5d312e71bf954e6e3213203
+    licence: Apache-2.0
+    stage: stage1
+    notes: Image tarball of the RKE2 release (static control-plane images).
+  - name: rke2-klipper-helm
+    kind: image
+    version: v0.13.3-build20260909
+    source: docker.io/rancher/klipper-helm
+    licence: Apache-2.0
+    stage: stage1
+    notes: Job image of RKE2's embedded helm-controller, set by digest through helm-job-image. Same digest as in rke2-images-core.
+    digest: sha256:e89ce639d4e7aec131aaf7aecb7fd9b3b26f21f5604bdc37c2336b8901a2d9b0
+    sbom:
+      path: charts/officina-sdv/sbom/rke2-klipper-helm.spdx.json
+      sha256: "28a297221eed44a526c25c0b67e93dd8f195064b8b43983ec4b299aed5a26678"
+  - name: gateway-api-crds
+    kind: binary
+    version: v1.6.3
+    source: https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
+    licence: Apache-2.0
+    stage: stage1
+    notes: Standard channel CRDs; the Gateway API version that Cilium 1.20.4 is built and documented against.
+    digest: sha256:356c2b8e286a964dc20995435659ad1095386329974793af10bbfe3eff977fe5
+  - name: cilium
+    kind: chart
+    version: 1.20.4
+    source: https://helm.cilium.io
+    chart:
+      name: cilium
+      images: [cilium-agent, cilium-operator, cilium-envoy]
+    licence: Apache-2.0 AND (GPL-2.0-only OR BSD-2-Clause)
+    stage: stage1
+    digest: sha256:505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed
+  - name: cilium-agent
+    kind: image
+    version: v1.20.4
+    source: quay.io/cilium/cilium
+    licence: Apache-2.0 AND (GPL-2.0-only OR BSD-2-Clause)
+    stage: stage1
+    digest: sha256:20fe92e4c86641233a450098c158d2d29085f3419931ab6bf681d2485dedf16e
+    sbom:
+      path: charts/officina-sdv/sbom/cilium-agent.spdx.json
+      sha256: "741b9016297867d190ef63a21849f8664654bbdec74e8634ce151056d19c1bd9"
+  - name: cilium-operator
+    kind: image
+    version: v1.20.4
+    source: quay.io/cilium/operator-generic
+    licence: Apache-2.0
+    stage: stage1
+    digest: sha256:7a7a3489dc66ad67e420d285c8a8d2e169b0957ad15e120f593d27081bf38d82
+    sbom:
+      path: charts/officina-sdv/sbom/cilium-operator.spdx.json
+      sha256: "fbe1cacc576c54e5063b9d92185faa9d5c78802646e24f3d39ae246b07845607"
+  - name: cilium-envoy
+    kind: image
+    version: v1.39.5-1792733054-8c73b2816bc8239e27f1fd53b271884688137459
+    source: quay.io/cilium/cilium-envoy
+    licence: Apache-2.0
+    stage: stage1
+    digest: sha256:547ab45f6092f681d9f54f3be9fa8fb1e705c9c5dc2df388efe3a52aa6965629
+    sbom:
+      path: charts/officina-sdv/sbom/cilium-envoy.spdx.json
+      sha256: "fb4b3d5d5f488716129c6faa3ddb70a186e42a2546e396501cbd80f899e54816"
+  - name: coredns
+    kind: chart
+    version: 1.49.0
+    source: https://coredns.github.io/helm
+    chart:
+      name: coredns
+      images: [coredns-image]
+    licence: Apache-2.0
+    stage: stage1
+    digest: sha256:394f972d9afeb0a5a6c425528f61c98bc9bce6b0e6d9798aa6ab3a954c672084
+  - name: coredns-image
+    kind: image
+    version: 1.14.7
+    source: docker.io/coredns/coredns
+    licence: Apache-2.0
+    stage: stage1
+    digest: sha256:7efd3c635b03efd68c4e8398fc45f0d993d0e9ab016f72c1cefb0fd6d01aa286
+    sbom:
+      path: charts/officina-sdv/sbom/coredns-image.spdx.json
+      sha256: "a10a7f5f52d66f1be513be8a0246e6d666da3560a1262990ee68452fdbdab2e4"
+  - name: metrics-server
+    kind: chart
+    version: 3.14.0
+    source: https://kubernetes-sigs.github.io/metrics-server
+    chart:
+      name: metrics-server
+      images: [metrics-server-image]
+    licence: Apache-2.0
+    stage: stage1
+    digest: sha256:c2ca1185c01e6e7f53dd1b7d131f0c9b3fa50e003ed068b784563a1b5a3422a1
+  - name: metrics-server-image
+    kind: image
+    version: v0.9.0
+    source: registry.k8s.io/metrics-server/metrics-server
+    licence: Apache-2.0
+    stage: stage1
+    digest: sha256:d9862115e7c7881280d3d75ca26bda8ffc0fc213315979575bf23ce9826205c0
+    sbom:
+      path: charts/officina-sdv/sbom/metrics-server-image.spdx.json
+      sha256: "011208c39ed449f4caafc9e153987e262463904b66eec19cd594ad74b8d98232"
+  # Stage 2: cluster infrastructure.
+  - name: local-path-provisioner-manifest
+    kind: binary
+    version: v0.0.37
+    source: https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.37/deploy/local-path-storage.yaml
+    licence: Apache-2.0
+    stage: stage2
+    digest: sha256:9781b39c24f3f651bd6d6e41b561e04e4904bbdb6d4f8c7a6009df3a702dcd65
+  - name: local-path-provisioner
+    kind: image
+    version: v0.0.37
+    source: docker.io/rancher/local-path-provisioner
+    licence: Apache-2.0
+    stage: stage2
+    bootstrapException: true
+    digest: sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f
+    sbom:
+      path: charts/officina-sdv/sbom/local-path-provisioner.spdx.json
+      sha256: "7c02caca209eb1e531ff87e76c434146142c7cd189d6b2fc839964deaadc7935"
+  - name: cert-manager
+    kind: chart
+    version: v1.21.3
+    source: https://charts.jetstack.io
+    chart:
+      name: cert-manager
+      images: [cert-manager-controller, cert-manager-webhook, cert-manager-cainjector, cert-manager-acmesolver, cert-manager-startupapicheck]
+    licence: Apache-2.0
+    stage: stage2
+    bootstrapException: true
+    digest: sha256:9ec67938b2981d8b333af61b3fcf53e26b4f6f5deb7ccda3de4ea116bb373a17
+  - name: cert-manager-controller
+    kind: image
+    version: v1.21.3
+    source: quay.io/jetstack/cert-manager-controller
+    licence: Apache-2.0
+    stage: stage2
+    digest: sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc
+    sbom:
+      path: charts/officina-sdv/sbom/cert-manager-controller.spdx.json
+      sha256: "862c7a1dbb2afe70db5bf73aae4a312cab72dfd958fd0813deb4aeb8b860bdc1"
+  - name: cert-manager-webhook
+    kind: image
+    version: v1.21.3
+    source: quay.io/jetstack/cert-manager-webhook
+    licence: Apache-2.0
+    stage: stage2
+    digest: sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458
+    sbom:
+      path: charts/officina-sdv/sbom/cert-manager-webhook.spdx.json
+      sha256: "f33034c68193a464ca2d7514c877e86f499d60233c3e60a7612093045c18f747"
+  - name: cert-manager-cainjector
+    kind: image
+    version: v1.21.3
+    source: quay.io/jetstack/cert-manager-cainjector
+    licence: Apache-2.0
+    stage: stage2
+    digest: sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f
+    sbom:
+      path: charts/officina-sdv/sbom/cert-manager-cainjector.spdx.json
+      sha256: "fac5a898f731261a6b676061b28e60962e89b48742b93fee1a4c55a2f72eeef6"
+  - name: cert-manager-acmesolver
+    kind: image
+    version: v1.21.3
+    source: quay.io/jetstack/cert-manager-acmesolver
+    licence: Apache-2.0
+    stage: stage2
+    digest: sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7
+    sbom:
+      path: charts/officina-sdv/sbom/cert-manager-acmesolver.spdx.json
+      sha256: "24d0235fdd8a6edae8cb5cc3349dd8fa82783b62cf428a69b9e498df720a6e0c"
+  - name: cert-manager-startupapicheck
+    kind: image
+    version: v1.21.3
+    source: quay.io/jetstack/cert-manager-startupapicheck
+    licence: Apache-2.0
+    stage: stage2
+    digest: sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1
+    sbom:
+      path: charts/officina-sdv/sbom/cert-manager-startupapicheck.spdx.json
+      sha256: "4d870636ee14b18367d139c43c1e17fb5e1d63f2e7e2bf4d05cd668b8b508da7"
+  # Stage 3: foundation services.
+  - name: openbao
+    kind: chart
+    version: 0.30.6
+    source: https://openbao.github.io/openbao-helm
+    chart:
+      name: openbao
+      images: [openbao-image]
+    licence: MPL-2.0
+    stage: stage3
+    bootstrapException: true
+    digest: sha256:76e90c2315a4922b4b0c6c63fd8a00b9f4bdf0cffda160664f8ea5762d59911c
+  - name: openbao-image
+    kind: image
+    version: 2.7.2
+    source: quay.io/openbao/openbao
+    licence: MPL-2.0
+    stage: stage3
+    digest: sha256:5046911075e137e154ce49ab051502f4ec7cf367d484ae4a4dce665d9b90561f
+    sbom:
+      path: charts/officina-sdv/sbom/openbao-image.spdx.json
+      sha256: "9dd10fd0876ded3dc009b3abb2fe591889f0e99f0ebdd6e753df27797d6f1b89"
+  - name: harbor
+    kind: chart
+    version: 1.19.4
+    source: https://helm.goharbor.io
+    chart:
+      name: harbor
+      images: [harbor-core, harbor-jobservice, harbor-portal, harbor-registry, harbor-registryctl, harbor-db, harbor-valkey, harbor-trivy-adapter]
+    licence: Apache-2.0
+    stage: stage3
+    bootstrapException: true
+    digest: sha256:759872bbabaf05524268096b9d551a480d3f6814d13ed08723036e2673859182
+  - name: harbor-core
+    kind: image
+    version: v2.15.4
+    source: docker.io/goharbor/harbor-core
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:7d2ba5304a729887cdec7cb222a82b500278423de230ae5150c386a6c332b112
+    sbom:
+      path: charts/officina-sdv/sbom/harbor-core.spdx.json
+      sha256: "6d3ad2697f212a9a46e991f4a1798f85e55fc8cc8e82ecd69d25f8ba332e5b8f"
+  - name: harbor-jobservice
+    kind: image
+    version: v2.15.4
+    source: docker.io/goharbor/harbor-jobservice
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:f143578ef30e2be5c48873298257ed0fca31545025958c534e536a06765d2b82
+    sbom:
+      path: charts/officina-sdv/sbom/harbor-jobservice.spdx.json
+      sha256: "b07d9617d9a1476b540bb2ac482ba53a30a12de39cea94dea16fbb7e54799f92"
+  - name: harbor-portal
+    kind: image
+    version: v2.15.4
+    source: docker.io/goharbor/harbor-portal
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:01edf478505b21dba23a83c095f6ecac0c1e705690093edbab41e9a4d6754a75
+    sbom:
+      path: charts/officina-sdv/sbom/harbor-portal.spdx.json
+      sha256: "e1ad75683fdfa18d50e084d5ac8ca580bc60192cc6abb30a679c3ddc9706b3a6"
+  - name: harbor-registry
+    kind: image
+    version: v2.15.4
+    source: docker.io/goharbor/registry-photon
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:dc0cb388a6445c69c8a0c406679290d2991c9698833d9e6e86a23bdfaf2f83c3
+    sbom:
+      path: charts/officina-sdv/sbom/harbor-registry.spdx.json
+      sha256: "0bca4e3953b7193391509d1b7945675d0cbbce61fe35e0031408ea570f42a466"
+  - name: harbor-registryctl
+    kind: image
+    version: v2.15.4
+    source: docker.io/goharbor/harbor-registryctl
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:30bd1ace4e3bb390d75b84673f98ddb4a69fcc6d116932ea764391df01943fb7
+    sbom:
+      path: charts/officina-sdv/sbom/harbor-registryctl.spdx.json
+      sha256: "c7d1e0e780fc2146604a99cabe69c5de0cbc536ed86aabf8b1792b473cdc78fa"
+  - name: harbor-db
+    kind: image
+    version: v2.15.4
+    source: docker.io/goharbor/harbor-db
+    licence: Apache-2.0 AND PostgreSQL
+    stage: stage3
+    digest: sha256:a32d51e636d76303e086a7c5251a2c8415c6f165b2f87bafa914efd866c5403f
+    sbom:
+      path: charts/officina-sdv/sbom/harbor-db.spdx.json
+      sha256: "2e41d47be0d2cc8d6f53fae59bd829d96841029a4263ec50b28d9eaf386e8197"
+  - name: harbor-valkey
+    kind: image
+    version: v2.15.4
+    source: docker.io/goharbor/valkey-photon
+    licence: Apache-2.0 AND BSD-3-Clause
+    stage: stage3
+    digest: sha256:bb022e8f236f56f53cee7bb1f609595e497da67d829048e0af2284f97e6eb54f
+    sbom:
+      path: charts/officina-sdv/sbom/harbor-valkey.spdx.json
+      sha256: "d47d6cb4d32b8429fa050c27ea1102f371a70a98b67f2bbfe8f84176917f1b88"
+  - name: harbor-trivy-adapter
+    kind: image
+    version: v2.15.4
+    source: docker.io/goharbor/trivy-adapter-photon
+    licence: Apache-2.0
+    stage: stage3
+    notes: Harbor scanner adapter v0.39.1 with Trivy v0.75.0.
+    digest: sha256:813ca81b4a4ea0f44f5fa81cca2645eeb58d4b1f6c66b428df9d506174bb71d9
+    sbom:
+      path: charts/officina-sdv/sbom/harbor-trivy-adapter.spdx.json
+      sha256: "058ddfe546ac6fd477df98446a795e0beb4ff0cadf5a09c83ed0e74ea8e4d1b9"
+  - name: external-secrets
+    kind: chart
+    version: 2.14.0
+    source: https://charts.external-secrets.io
+    chart:
+      name: external-secrets
+      images: [external-secrets-image]
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:0a6d9e91b1ff50adfdbf24b50b582babfa7c5b7df42b21974ca4b3fb88ee5e34
+  - name: external-secrets-image
+    kind: image
+    version: v2.14.0
+    source: ghcr.io/external-secrets/external-secrets
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:10608eb53e636e744903d5f3657a4d9c44e28d9d9c181b73e07bc7dd2e6884dc
+    sbom:
+      path: charts/officina-sdv/sbom/external-secrets-image.spdx.json
+      sha256: "e8fb262bf6d9d0e802e003e6f92b7e1ba97cbf26534c701e42449a6339807067"
+  - name: argo-cd
+    kind: chart
+    version: 10.11.6
+    source: https://argoproj.github.io/argo-helm
+    chart:
+      name: argo-cd
+      images: [argocd-image, argocd-redis]
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:d8f096d87513b41ff754053a7f9604c943bf29c15436a79226fd51595ea67d05
+  - name: argocd-image
+    kind: image
+    version: v3.5.6
+    source: quay.io/argoproj/argocd
+    licence: Apache-2.0
+    stage: stage3
+    digest: sha256:8e5cc5bb008df8a09dba439462e58c94c55b7735888d3ebde0c25fc05e4e5335
+    sbom:
+      path: charts/officina-sdv/sbom/argocd-image.spdx.json
+      sha256: "6e26b5e7195c3c453ba4b3808e6744cbc5a87ae573d874bc1e83a716289cfeec"
+  - name: argocd-redis
+    kind: image
+    version: 9.0.7-alpine
+    source: docker.io/valkey/valkey
+    licence: BSD-3-Clause
+    stage: stage3
+    notes: Valkey, set as the Argo CD chart's Redis image (the chart's default Redis 8 image is not used).
+    digest: sha256:2d04268dfa26ab31cfa3fdc538866e76438b2d00e41db41b8cb86d780ac5a416
+    sbom:
+      path: charts/officina-sdv/sbom/argocd-redis.spdx.json
+      sha256: "9f8d6610fe438874547200d83fda225890669d247d5cb6c6ec2ce98afeb7d6d7"
+  # GitOps waves.
+  - name: kyverno
+    kind: chart
+    version: 3.9.2
+    source: https://kyverno.github.io/kyverno
+    chart:
+      name: kyverno
+      images:
+        - kyverno-image
+        - kyverno-pre
+        - kyverno-background-controller
+        - kyverno-cleanup-controller
+        - kyverno-reports-controller
+        - kyverno-cli-image
+        - kyverno-readiness-checker
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:f6fe7184544d5e2ee33a77808c09e67aa603ce6560cc197038fde31d727c861e
+  - name: kyverno-image
+    kind: image
+    version: v1.19.2
+    source: reg.kyverno.io/kyverno/kyverno
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:c8c4dd09e720d2cd7fd24ca73ac28e46651001372f988e0cba3f2f612f04b955
+    sbom:
+      path: charts/officina-sdv/sbom/kyverno-image.spdx.json
+      sha256: "a5403198b462c5ab4fcde455a0639ef8213f209fb3a04c58638d15eaebcb45db"
+  - name: kyverno-pre
+    kind: image
+    version: v1.19.2
+    source: reg.kyverno.io/kyverno/kyvernopre
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:27f3cc52e628559b56d08363b85316819802086c9808606914f7805a244148f4
+    sbom:
+      path: charts/officina-sdv/sbom/kyverno-pre.spdx.json
+      sha256: "73eb2eddec4dbc9bb933eec4358932014da8c70cba2be548212fc1bd1c3f0dfc"
+  - name: kyverno-background-controller
+    kind: image
+    version: v1.19.2
+    source: reg.kyverno.io/kyverno/background-controller
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:c46e124f21ef8a6bb4b48de57106808b1007edcd5ddd4ff7df5d23b9efa60ce2
+    sbom:
+      path: charts/officina-sdv/sbom/kyverno-background-controller.spdx.json
+      sha256: "63919277221420e0c4a54c3514d070ef62d689f23dbf0acd75bda4aa4dbad423"
+  - name: kyverno-cleanup-controller
+    kind: image
+    version: v1.19.2
+    source: reg.kyverno.io/kyverno/cleanup-controller
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:d7340aa7c9315080c3dafa7b765d090ced37353e89e5cd7a3f9ac69e8fb532b2
+    sbom:
+      path: charts/officina-sdv/sbom/kyverno-cleanup-controller.spdx.json
+      sha256: "8d2df7d1c94e312dd94db86f87005bcea790303aacb789f69afe601925d66b21"
+  - name: kyverno-reports-controller
+    kind: image
+    version: v1.19.2
+    source: reg.kyverno.io/kyverno/reports-controller
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:5fb6d3e738050dbce84f60ecabaede7665fbe0578d07c1e8c912443b035e79c3
+    sbom:
+      path: charts/officina-sdv/sbom/kyverno-reports-controller.spdx.json
+      sha256: "5a52b12bbc0125c359a57365c6c3de384d6b06f89bbb1a23d6d5a7f54e9a1f96"
+  - name: kyverno-cli-image
+    kind: image
+    version: v1.19.2
+    source: reg.kyverno.io/kyverno/kyverno-cli
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:322ec5044d600930cb3af0e56dc33154a2d1d1fba58f4cadad3f47be7e78b11c
+    sbom:
+      path: charts/officina-sdv/sbom/kyverno-cli-image.spdx.json
+      sha256: "45732f5c9d75b6327f23012fc722de6ac62bfcb8040a32408ef9b0df2061a833"
+  - name: kyverno-readiness-checker
+    kind: image
+    version: v1.19.2
+    source: ghcr.io/kyverno/readiness-checker
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:02600428e7c956e222f4376413525866ed9fec28e6bcb1222774ce6bf5fc904a
+    sbom:
+      path: charts/officina-sdv/sbom/kyverno-readiness-checker.spdx.json
+      sha256: "64c5a4cdc19c21185f9f8bee009ff86fb2a8e2c272c47d9f1c81d4ab4a975fea"
+  - name: cloudnative-pg
+    kind: chart
+    version: 0.29.1
+    source: https://cloudnative-pg.github.io/charts
+    chart:
+      name: cloudnative-pg
+      images: [cloudnative-pg-image, postgresql]
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:b53d3991fe84bcf38767e7702cae78666265427a127a26fff168ab4207d2b1df
+  - name: cloudnative-pg-image
+    kind: image
+    version: 1.30.1
+    source: ghcr.io/cloudnative-pg/cloudnative-pg
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:923c267ec29636db3bee20f993d0ec4973fa22998e1adad37da79e4d32b5bc07
+    sbom:
+      path: charts/officina-sdv/sbom/cloudnative-pg-image.spdx.json
+      sha256: "a1f26cdd43099bd9c32954a95f95d43b46b9737a9ec2197ae40e9926ad5579e9"
+  - name: postgresql
+    kind: image
+    version: 18.6-system-trixie
+    source: ghcr.io/cloudnative-pg/postgresql
+    licence: PostgreSQL
+    stage: gitops
+    notes: PostgreSQL 18.6, the default operand image of CloudNativePG 1.30.1.
+    digest: sha256:348997438269fddc0e2825e00594367ad61751adb08a7698a0a14f793b0dc2ce
+    sbom:
+      path: charts/officina-sdv/sbom/postgresql.spdx.json
+      sha256: "2fec2969aa7e7e0783adcbb56f454946041e7220f062ec65bf6aad1b421eed1d"
+  - name: rook-ceph
+    kind: chart
+    version: v1.21.1
+    source: https://charts.rook.io/release
+    chart:
+      name: rook-ceph
+      images: [rook-ceph-image, ceph-csi-operator, cephcsi, csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter, csi-node-driver-registrar]
+    licence: Apache-2.0
+    stage: gitops
+    notes: The CSI images are the built-in defaults of ceph-csi-operator v1.1.0, which the chart installs.
+    digest: sha256:641243553695770d6efc3d649a64467e47ae51598c4f53c53b54cfe04d8368e6
+  - name: rook-ceph-cluster
+    kind: chart
+    version: v1.21.1
+    source: https://charts.rook.io/release
+    chart:
+      name: rook-ceph-cluster
+      images: [ceph]
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:aff0610c4b0e7ccd60d716b2cfc19985c10dd6f5b27b5102d244d96468ab4cd9
+  - name: rook-ceph-image
+    kind: image
+    version: v1.21.1
+    source: docker.io/rook/ceph
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:a9882f8220542cf0106478a5c41fd444501d6adf6fa713350e76b6df6ca71fb6
+    sbom:
+      path: charts/officina-sdv/sbom/rook-ceph-image.spdx.json
+      sha256: "22cb5d6775f06a651691510ff7eb1e5c7b47107cb3ba31012edff0deb7d5ed5a"
+  - name: ceph
+    kind: image
+    version: v20.2.4
+    source: quay.io/ceph/ceph
+    licence: LGPL-2.1-only OR LGPL-3.0-only
+    stage: gitops
+    digest: sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9
+    sbom:
+      path: charts/officina-sdv/sbom/ceph.spdx.json
+      sha256: "3b88f2acb0384727ab52d2fb366297bcdf01eaf0c36695507aa5988ffcc4fb37"
+  - name: ceph-csi-operator
+    kind: image
+    version: v1.1.0
+    source: quay.io/cephcsi/ceph-csi-operator
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:c42c95c36fa257266571ff7542c3e350bb93b152f8865538c8929eb2e2dbe7c6
+    sbom:
+      path: charts/officina-sdv/sbom/ceph-csi-operator.spdx.json
+      sha256: "f5e4f0e9ae92e90e51766aa2806349690f42f91a35644fafef00e9d8ddafdc0c"
+  - name: cephcsi
+    kind: image
+    version: v3.18.1
+    source: quay.io/cephcsi/cephcsi
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:a8c0653a9565049ee7b36a585753e5e0e8fe2e4e5a67e9db3a5f8d9d7e890635
+    sbom:
+      path: charts/officina-sdv/sbom/cephcsi.spdx.json
+      sha256: "ac3a37bec83b616db3f8600d0cf5e952598dc0a2110265939067d014b3ec018f"
+  - name: csi-provisioner
+    kind: image
+    version: v6.3.0
+    source: registry.k8s.io/sig-storage/csi-provisioner
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:a4b0b1a37605b7b04a293e136edf7006ec1786a8eb3f4e5a945f81d667dcc371
+    sbom:
+      path: charts/officina-sdv/sbom/csi-provisioner.spdx.json
+      sha256: "689d08b83b74f247a2671ae7798847cfe8bf6e21bb4eb54211b7e0dd8c4a4d05"
+  - name: csi-attacher
+    kind: image
+    version: v4.13.0
+    source: registry.k8s.io/sig-storage/csi-attacher
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:d1a26170efed45491074ca4545c81844eee2b9043fb885ac01fb4aed6f8b72d2
+    sbom:
+      path: charts/officina-sdv/sbom/csi-attacher.spdx.json
+      sha256: "0d645a1275bc94b5cac22b5b2a87c82540ff9bad457d80a735a98345fb0ca2b4"
+  - name: csi-resizer
+    kind: image
+    version: v2.2.1
+    source: registry.k8s.io/sig-storage/csi-resizer
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:ea1d25e23479000c7e8eeb92d827df66258df4e482ca054c5e7ce3fc0f5c41a5
+    sbom:
+      path: charts/officina-sdv/sbom/csi-resizer.spdx.json
+      sha256: "2eee80048fafa4b5a71590c87e7393ba5673496d1c7149f195aac7bf16d97cad"
+  - name: csi-snapshotter
+    kind: image
+    version: v8.6.0
+    source: registry.k8s.io/sig-storage/csi-snapshotter
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:42af0929bcd60a43499825c078a60ff0534e08af8fbeb283aa391be40feb9f3e
+    sbom:
+      path: charts/officina-sdv/sbom/csi-snapshotter.spdx.json
+      sha256: "fd1f20e21ce8608e6ec08a3dc891dce84cafb322ef6c762ca614967156283ae5"
+  - name: csi-node-driver-registrar
+    kind: image
+    version: v2.18.0
+    source: registry.k8s.io/sig-storage/csi-node-driver-registrar
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:b7fefd08651f00ac4df1a196ed4c621c2451fbb899297fe9fad9e36c667af0c0
+    sbom:
+      path: charts/officina-sdv/sbom/csi-node-driver-registrar.spdx.json
+      sha256: "39b45a75480c12e6c931ce670711a7f2142b0eda03ff3230790af90586242505"
+  - name: keycloak-operator-manifest
+    kind: binary
+    version: 26.8.1
+    source: https://raw.githubusercontent.com/keycloak/keycloak-k8s-resources/26.8.1/kubernetes/kubernetes.yml
+    licence: Apache-2.0
+    stage: gitops
+    notes: Re-pinned 2026-11-01 after upstream rebuilt the release under its tag (build of 2026-10-31); the objects, rules and settings are unchanged.
+    digest: sha256:18d4f940294bd9b2f73fe7a52c84d6b21e8fc6e5be771dce5453304c6923b28c
+  - name: keycloak-crd
+    kind: binary
+    version: 26.8.1
+    source: https://raw.githubusercontent.com/keycloak/keycloak-k8s-resources/26.8.1/kubernetes/keycloaks.k8s.keycloak.org-v1.yml
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:20c51247cb6cbc6158098caabeaf6b429dc8c016e35829f5ddd9c468b7582667
+  - name: keycloak-realm-import-crd
+    kind: binary
+    version: 26.8.1
+    source: https://raw.githubusercontent.com/keycloak/keycloak-k8s-resources/26.8.1/kubernetes/keycloakrealmimports.k8s.keycloak.org-v1.yml
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:8d552e1864d78117a07e535479ddb36e16a42b2695726c875f44828e1323edd4
+  - name: keycloak-oidc-client-crd
+    kind: binary
+    version: 26.8.1
+    source: https://raw.githubusercontent.com/keycloak/keycloak-k8s-resources/26.8.1/kubernetes/keycloakoidcclients.k8s.keycloak.org-v1.yml
+    licence: Apache-2.0
+    stage: gitops
+    notes: The operator runs a controller for this resource; the platform creates none.
+    digest: sha256:15d9199822d1918438bd1d093eee3ec8406e7f9d0837c4527fd6da99c63b058a
+  - name: keycloak-saml-client-crd
+    kind: binary
+    version: 26.8.1
+    source: https://raw.githubusercontent.com/keycloak/keycloak-k8s-resources/26.8.1/kubernetes/keycloaksamlclients.k8s.keycloak.org-v1.yml
+    licence: Apache-2.0
+    stage: gitops
+    notes: The operator runs a controller for this resource; the platform creates none.
+    digest: sha256:7c69d146f610f3c40acf4466518e89615b6fce7ee2a03d75cd93b7a9a7bf259e
+  - name: keycloak-operator
+    kind: image
+    version: 26.8.1
+    source: quay.io/keycloak/keycloak-operator
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:2f80ad73eaddbf2420e0b235cfe72ec568d053823f1ef4e3ff80b73d0984a0bc
+    sbom:
+      path: charts/officina-sdv/sbom/keycloak-operator.spdx.json
+      sha256: "e165bc80ed9b637f93828139ed4a41929b55cfaf8ca1f5068ce97c97423acfeb"
+  - name: keycloak
+    kind: image
+    version: 26.8.1
+    source: quay.io/keycloak/keycloak
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b
+    sbom:
+      path: charts/officina-sdv/sbom/keycloak.spdx.json
+      sha256: "9f65ebf9b60bd99687bfae175375d480a4491c943a83aabc354971e46aed2389"
+  - name: kueue
+    kind: chart
+    version: 0.20.4
+    source: oci://registry.k8s.io/kueue/charts
+    chart:
+      name: kueue
+      images: [kueue-image]
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:f583edffec554671dba5c0d4df0676b35984b7c678b0f722298a53db562bfd8b
+  - name: kueue-image
+    kind: image
+    version: v0.20.4
+    source: registry.k8s.io/kueue/kueue
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:f246385dc769c5d51b4ee875a1119c372bf5191e5a12612f0edbc3780c21b625
+    sbom:
+      path: charts/officina-sdv/sbom/kueue-image.spdx.json
+      sha256: "a148e2269fb6b9576063bd93652092f13f9539c8f3705592beb8a23c670257dd"
+  - name: argo-events
+    kind: chart
+    version: 2.4.27
+    source: https://argoproj.github.io/argo-helm
+    chart:
+      name: argo-events
+      images: [argo-events-image]
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:d994938f2a763ca23d0fd47eccd22d34c71af004fe32aee76344fe08186eeaa9
+  - name: argo-events-image
+    kind: image
+    version: v1.9.11
+    source: quay.io/argoproj/argo-events
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:fa07b2c9ece6ec60a3a8377866dfe21e8bad062d5b5407f1f181d3f1d24fb861
+    sbom:
+      path: charts/officina-sdv/sbom/argo-events-image.spdx.json
+      sha256: "8b629b01ea2c8d042ca4caa55134073f1bc3362e35d1ae98bbf4a893683d8e4f"
+  # The JetStream EventBus of Argo Events: the latest upstream releases (the
+  # versions the locked argo-events chart names carry critical findings).
+  - name: nats-image
+    kind: image
+    version: 2.15.2
+    source: docker.io/library/nats
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:991242c32d2738ffd358fd6614dd96c735017b4b3b34bfdb2c52a072d66db211
+    sbom:
+      path: charts/officina-sdv/sbom/nats-image.spdx.json
+      sha256: "8ba4d6bc0afeaf3390d7e09c4b144af284fd4f909f5228331b03684cc48183a2"
+  - name: nats-metrics-exporter-image
+    kind: image
+    version: 0.20.3
+    source: docker.io/natsio/prometheus-nats-exporter
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:4b8ddc1c86fec360b5cd3d5e1fbc6fb52bdafd5805bba3901cc52926538af255
+    sbom:
+      path: charts/officina-sdv/sbom/nats-metrics-exporter-image.spdx.json
+      sha256: "d05f0de3a9895976c03dbb7cc2180905a14b0b2aa15622fb18dccd2828620d60"
+  - name: nats-config-reloader-image
+    kind: image
+    version: 0.25.0
+    source: docker.io/natsio/nats-server-config-reloader
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:24bacde6b844f8875f93424ed153d33b3d9e9367fcccc14b683eb71fab3a4d8c
+    sbom:
+      path: charts/officina-sdv/sbom/nats-config-reloader-image.spdx.json
+      sha256: "9ca8949ec1692d980e9fb46c253066fa42d1eda543ac2a5162a991ca9d2bf485"
+  - name: argo-workflows
+    kind: chart
+    version: 2.0.14
+    source: https://argoproj.github.io/argo-helm
+    chart:
+      name: argo-workflows
+      images: [argo-workflows-controller, argo-workflows-cli, argo-workflows-exec, argo-workflows-crdinstaller]
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:7e794f0376c67a09c684a8b31eb55cfb2948182546457859f8260707eae82bae
+  - name: argo-workflows-controller
+    kind: image
+    version: v4.1.6
+    source: quay.io/argoproj/workflow-controller
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:a012a639ead374a4a9306093d6b29dfdc7e6c4c1a85c684582cb961a6cc8bcf3
+    sbom:
+      path: charts/officina-sdv/sbom/argo-workflows-controller.spdx.json
+      sha256: "45edce7e8ccbed45ff8f77022c46242026167e9d7dc69b68802a2d19b11b4e72"
+  - name: argo-workflows-cli
+    kind: image
+    version: v4.1.6
+    source: quay.io/argoproj/argocli
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:acb4c1de9a9c5fa109fb3094eebbc3eac42d2dd328181b0a395488cc97de75e5
+    sbom:
+      path: charts/officina-sdv/sbom/argo-workflows-cli.spdx.json
+      sha256: "de0ff70b4dd78b914814b2dcc88c3b7769ada8f86d38cbd836bd5c0c7eaed767"
+  - name: argo-workflows-exec
+    kind: image
+    version: v4.1.6
+    source: quay.io/argoproj/argoexec
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+    sbom:
+      path: charts/officina-sdv/sbom/argo-workflows-exec.spdx.json
+      sha256: "277a4030f4024bfe4fcacb76222ce908a7f0e0f088d77e7eed39c6594d2d310b"
+  - name: argo-workflows-crdinstaller
+    kind: image
+    version: v4.1.6
+    source: quay.io/argoproj/argo-workflows-crdinstaller
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:b9be70ef3f4a0709d771e9c098a99fd2d97be1b095c1b160c668a2fde61dc237
+    sbom:
+      path: charts/officina-sdv/sbom/argo-workflows-crdinstaller.spdx.json
+      sha256: "e65a5edc3f07a0948389546050c1ba00301b6abc8e89237771b44f5b7e0306e3"
+  - name: fluent-bit
+    kind: chart
+    version: 0.58.3
+    source: https://fluent.github.io/helm-charts
+    chart:
+      name: fluent-bit
+      images: [fluent-bit-image]
+    licence: Apache-2.0
+    stage: gitops
+    notes: Fluent Bit 5.1.3, the newest release with a chart (5.1.5 has none). The chart's test hook image is not used.
+    digest: sha256:99e025e461fa080e68dcfe65b8bc0bf64dd74d2c04b87cb910f9192fbf954f20
+  - name: fluent-bit-image
+    kind: image
+    version: 5.1.3
+    source: cr.fluentbit.io/fluent/fluent-bit
+    licence: Apache-2.0
+    stage: gitops
+    digest: sha256:c5542543523c9678398dd78d927c05e8425ec15b038f226b67b3b019b1a70845
+    sbom:
+      path: charts/officina-sdv/sbom/fluent-bit-image.spdx.json
+      sha256: "5602194d145489cb13a50c06c9b18bb4ed69c62e66ff892614e2ce6ee2ad7952"
+  # Deployer image content and build inputs.
+  - name: debian-13-slim
+    kind: image
+    version: trixie-20261027-slim
+    source: docker.io/library/debian
+    licence: Apache-2.0
+    stage: deployer
+    notes: Base image of officina-bootloader and helper-pod image of local-path-provisioner (replaces busybox).
+    digest: sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
+    sbom:
+      path: charts/officina-sdv/sbom/debian-13-slim.spdx.json
+      sha256: "0f3f31ac80445f95f6a0988bff739fbe3d9402c70f91f8cebaeb342bd2e809a0"
+  - name: distroless-static
+    kind: image
+    version: nonroot-0594a8442f4306b60e301f6a7b956ff304bbf7d9
+    source: gcr.io/distroless/static-debian13
+    licence: Apache-2.0
+    stage: gitops
+    notes: Base image (nonroot) of officina-handshake and officina-sweeper.
+    digest: sha256:18f4cc26c9ffa7f20a359298be7deadac5c607c8e03a02b8119f1a5fc2f82c99
+    sbom:
+      path: charts/officina-sdv/sbom/distroless-static.spdx.json
+      sha256: "c876b1cafc35113d53ca2e61a594f404fab1a7989db95bfaecab42f10bf38f6e"
+  - name: golang
+    kind: image
+    version: 1.27.3-trixie
+    source: docker.io/library/golang
+    licence: BSD-3-Clause
+    stage: deployer
+    notes: Build stage of the project images only; not shipped.
+    digest: sha256:c65ecfe613b539ac74c62a4c3b2c27e8f8a6076384c8f27e8a3c0f3be17cc385
+    sbom:
+      path: charts/officina-sdv/sbom/golang.spdx.json
+      sha256: "2449300e085b979ca99915e7df13753a56955c55491e4c573882432de7cb629c"
+  - name: go
+    kind: toolchain
+    version: 1.27.3
+    source: https://go.dev/dl/
+    licence: BSD-3-Clause
+    stage: deployer
+  - name: opentofu
+    kind: binary
+    version: v1.13.2
+    source: https://github.com/opentofu/opentofu/releases/download/v1.13.2/tofu_1.13.2_linux_amd64.tar.gz
+    digest: sha256:ac05d9952662c7db28dd57e93f0a68018837bfdf9342384ec0987977c16a9645
+    licence: MPL-2.0
+    stage: deployer
+  - name: tofu-provider-helm
+    kind: toolchain
+    version: 3.3.0
+    source: registry.opentofu.org/hashicorp/helm
+    licence: MPL-2.0
+    stage: deployer
+    notes: Provider hashes are pinned in the .terraform.lock.hcl of each module.
+  - name: tofu-provider-kubernetes
+    kind: toolchain
+    version: 3.4.0
+    source: registry.opentofu.org/hashicorp/kubernetes
+    licence: MPL-2.0
+    stage: deployer
+    notes: Provider hashes are pinned in the .terraform.lock.hcl of each module.
+  - name: ansible-core
+    kind: toolchain
+    version: 2.21.5
+    source: bootloader/requirements.txt
+    digest: sha256:eb77d25b7ca0296d4448f50cc4864cb5eaaf1a1edb59f280dd206a9de2c0cbdf
+    licence: GPL-3.0-or-later
+    stage: deployer
+    notes: Installed with pip --require-hashes from the requirements file, whose SHA-256 is the digest.
+  - name: ansible-posix
+    kind: binary
+    version: 2.2.2
+    source: https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/ansible-posix-2.2.2.tar.gz
+    digest: sha256:00a58c5d804c9adc99c3c3dc1b9f2246f4bb5f7337941440e0956f0e31c3b82b
+    licence: GPL-3.0-or-later
+    stage: deployer
+  - name: helm
+    kind: binary
+    version: v4.3.1
+    source: https://get.helm.sh/helm-v4.3.1-linux-amd64.tar.gz
+    digest: sha256:0403a88ae20913d11b10a2467b50087721fea7581736da6b9d3992f5357fe54b
+    licence: Apache-2.0
+    stage: deployer
+  - name: kubectl
+    kind: binary
+    version: v1.36.5
+    source: https://dl.k8s.io/release/v1.36.5/bin/linux/amd64/kubectl
+    digest: sha256:33bc88a24c3b09cf55bfd59e6ca977881b61fc3f25ab65bc80c65b430248648e
+    licence: Apache-2.0
+    stage: deployer
+  - name: cosign
+    kind: binary
+    version: v3.1.4
+    source: https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-linux-amd64
+    digest: sha256:424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa
+    licence: Apache-2.0
+    stage: deployer
+  - name: crane
+    kind: binary
+    version: v0.22.1
+    source: https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
+    digest: sha256:0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0
+    licence: Apache-2.0
+    stage: deployer
+  # CI and conformance tools (not shipped in the lab).
+  - name: trivy
+    kind: binary
+    version: 0.75.0
+    source: https://github.com/aquasecurity/trivy/releases/download/v0.75.0/trivy_0.75.0_Linux-64bit.tar.gz
+    digest: sha256:c6e65abddb348e25f10549df887045629cf28cc72453cd1c63acb717316b3f3f
+    licence: Apache-2.0
+    stage: deployer
+    notes: The Trivy version bundled by the Harbor scanner adapter v0.39.1 of Harbor v2.15.4. Pre-gate scan and SBOM generation.
+  - name: kyverno-cli
+    kind: binary
+    version: v1.19.2
+    source: https://github.com/kyverno/kyverno/releases/download/v1.19.2/kyverno-cli_v1.19.2_linux_x86_64.tar.gz
+    digest: sha256:357eaf1df8bc24ddd5a73979fadeaae6a032e8710f11af264229756e4956bf4a
+    licence: Apache-2.0
+    stage: deployer
+  - name: kubeconform
+    kind: binary
+    version: v0.8.0
+    source: https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+    digest: sha256:9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+    licence: Apache-2.0
+    stage: deployer
+  - name: golangci-lint
+    kind: binary
+    version: v2.15.0
+    source: https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-amd64.tar.gz
+    digest: sha256:9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea
+    licence: GPL-3.0-only
+    stage: deployer
+    notes: CI tool for `make lint`, not shipped.
+  - name: yamllint
+    kind: toolchain
+    version: 1.38.0
+    source: ci/requirements/yamllint.txt
+    digest: sha256:56e76cf1bd80a2ccd2406ee3b263511595e0911b89b6b6571e2ae1fb37f0762b
+    licence: GPL-3.0-or-later
+    stage: deployer
+    notes: CI tool for `make lint`, not shipped. Installed with pip --require-hashes from the requirements file, whose SHA-256 is the digest.
+  - name: ansible-lint
+    kind: toolchain
+    version: 26.10.1
+    source: ci/requirements/ansible-lint.txt
+    digest: sha256:199c5d7330451282b6f8c34537a085e042d2d1696b8c323341e9799d5a6625a4
+    licence: GPL-3.0-or-later
+    stage: deployer
+    notes: CI tool for `make lint`, not shipped. Installed with pip --require-hashes from the requirements file, whose SHA-256 is the digest.
+  - name: buildkit
+    kind: image
+    version: v0.34.1
+    source: docker.io/moby/buildkit
+    licence: Apache-2.0
+    stage: deployer
+    digest: sha256:99368f3e46177c6405b9740e4461d91cee004128daeecca78d4ceac50ec1da5c
+    sbom:
+      path: charts/officina-sdv/sbom/buildkit.spdx.json
+      sha256: "9808366cd412546e68a77635042309e6f02611329f5de076c0f374b503e7f4ec"
+  - name: oci-registry
+    kind: image
+    version: 3.1.2
+    source: docker.io/library/registry
+    licence: Apache-2.0
+    stage: deployer
+    notes: Local OCI registry of the VM test lab and of the release tests.
+    digest: sha256:d4032d4cc323c1731c707931ecada07a53076eac38e3b61ae57533f170f2c6c3
+    sbom:
+      path: charts/officina-sdv/sbom/oci-registry.spdx.json
+      sha256: "547507b63794ef3b2edd5af0b81e3f5b17303df639b11495feddf3b0c04434c5"
+  - name: image-scan-fixture
+    kind: image
+    version: 3.10.0
+    source: docker.io/library/alpine
+    licence: MIT
+    stage: deployer
+    notes: Known-vulnerable fixture image (critical findings in apk-tools and musl); conformance tests only, never deployed as a workload.
+    digest: sha256:ca1c944a4f8486a153024d9965aafbe24f5723c1d5c02f4964c045a16d19dc54
+    sbom:
+      path: charts/officina-sdv/sbom/image-scan-fixture.spdx.json
+      sha256: "aa1adb7c32dfb85e9f5ae49873203d53a443f89aa2382a70692be31172b47e0f"
+  - name: curl
+    kind: image
+    version: 8.23.0
+    source: docker.io/curlimages/curl
+    licence: curl
+    stage: gitops
+    digest: sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    sbom:
+      path: charts/officina-sdv/sbom/curl.spdx.json
+      sha256: "7bbcd5765a4a26ef8d00b4f9d8ae4a343910a08d939c880440fd303b23012c80"
+  - name: openssl
+    kind: image
+    version: 3.5.9
+    source: docker.io/alpine/openssl
+    licence: Apache-2.0
+    stage: deployer
+    digest: sha256:1c361a204e9791bec6202bccbd1065eafaa65cb5a1a9a06ae000238569fba6a2
+    sbom:
+      path: charts/officina-sdv/sbom/openssl.spdx.json
+      sha256: "4b3be475c3afbe1555d036e026f9fb58b14f1ac8602b5f6a8837cbdf2910a46f"
+  - name: aws-cli
+    kind: image
+    version: 2.39.2
+    source: docker.io/amazon/aws-cli
+    licence: Apache-2.0
+    stage: deployer
+    digest: sha256:ed0f6b551cd77b6f34e240488739e4cb90b7534409d404a0c9a2be05c4690ca1
+    sbom:
+      path: charts/officina-sdv/sbom/aws-cli.spdx.json
+      sha256: "5096038efbf552f38899a91bb8fd829dab7083341e997a9c0e82a08122a925e8"
+  - name: ceph-s3-tests
+    kind: toolchain
+    version: 7f793731f1b39eb4f465e960113d2363c311b964
+    source: https://github.com/ceph/ceph
+    licence: MIT
+    stage: deployer
+    notes: Commit of Ceph tag v20.2.4, directory src/test/rgw/s3-tests (the S3 compatibility tests moved there from the archived ceph/s3-tests repository).
+  # Existing-cluster test labs (lab-runner kind): test tooling of the
+  # maintainer workstation, never installed on a lab.
+  - name: kind
+    kind: binary
+    version: v0.33.0
+    source: https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+    licence: Apache-2.0
+    stage: deployer
+    notes: Creates and deletes the kind cluster of an existing-cluster test lab (lab-runner kind create|delete).
+    digest: sha256:aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+  - name: kind-node
+    kind: image
+    version: v1.36.4
+    source: docker.io/kindest/node
+    licence: Apache-2.0
+    stage: deployer
+    notes: >-
+      Node image of the existing-cluster test lab; Kubernetes v1.36.4, the release of the v1.36
+      line that kind v0.33.0 publishes closest to RKE2 v1.36.5. lab-runner kind create refuses any
+      other image.
+    digest: sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    sbom:
+      path: charts/officina-sdv/sbom/kind-node.spdx.json
+      sha256: "10507110bcbf814f2fd9cb7dfbef62df18323d5cd6f0212bd4b3a4a73ac0516e"

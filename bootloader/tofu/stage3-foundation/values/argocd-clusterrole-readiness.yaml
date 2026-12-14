@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Reconciliation rights only when the isolated storage observer is enabled.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: officina-argocd-controller
+rules:
+  - apiGroups: [ceph.rook.io]
+    resources: [cephclients]
+    verbs: [get, list, watch, create, update, patch, delete]

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The shared gateway of stage 2: address pool and L2 announcement, the
+# Gateway with its wildcard certificate, the HTTP redirect and the api.<zone>
+# certificate. A chart, so that OpenTofu can plan it before the CRDs exist.
+apiVersion: v2
+name: officina-gateway
+description: Shared Cilium Gateway of the lab
+type: application
+version: 0.1.0

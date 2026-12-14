@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The Officina SDV Authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="520" viewBox="0 0 880 520" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>Officina SDV lab overview</title>
+  <rect width="880" height="520" fill="#ffffff"/>
+  <!-- Users and deployer -->
+  <rect x="20" y="20" width="200" height="56" rx="8" fill="#eef3f8" stroke="#33557a"/>
+  <text x="120" y="44" text-anchor="middle" font-weight="bold">Users and tools</text>
+  <text x="120" y="64" text-anchor="middle">browser, CLI, CI</text>
+  <rect x="660" y="20" width="200" height="56" rx="8" fill="#eef3f8" stroke="#33557a"/>
+  <text x="760" y="44" text-anchor="middle" font-weight="bold">officina-bootloader</text>
+  <text x="760" y="64" text-anchor="middle">SSH and Kubernetes API</text>
+  <!-- Gateway -->
+  <rect x="240" y="110" width="400" height="48" rx="8" fill="#fff4e0" stroke="#a66b00"/>
+  <text x="440" y="132" text-anchor="middle" font-weight="bold">Gateway (Cilium) on the ingress address</text>
+  <text x="440" y="150" text-anchor="middle">HTTPS for *.&lt;zone&gt;, certificates from your CA</text>
+  <line x1="120" y1="76" x2="320" y2="110" stroke="#33557a" stroke-width="2"/>
+  <line x1="760" y1="76" x2="760" y2="190" stroke="#33557a" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- Cluster -->
+  <rect x="20" y="180" width="840" height="320" rx="10" fill="#f7f7f7" stroke="#666666"/>
+  <text x="40" y="204" font-weight="bold">Kubernetes cluster (RKE2) on three or more servers</text>
+  <!-- GitOps layer -->
+  <rect x="40" y="220" width="800" height="90" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="60" y="244" font-weight="bold">Platform, installed by GitOps (Argo CD)</text>
+  <text x="60" y="268">Keycloak (single sign-on) · Kyverno (signed images, Pod Security) · Rook Ceph (block and S3)</text>
+  <text x="60" y="290">Kueue · Argo Events · Argo Workflows · audit collector · officina-handshake</text>
+  <!-- Foundation -->
+  <rect x="40" y="322" width="800" height="70" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="60" y="346" font-weight="bold">Foundation, installed by the deployer</text>
+  <text x="60" y="370">Harbor (registry and scanner) · OpenBao (secret store) · External Secrets · Argo CD · cert-manager</text>
+  <!-- Servers -->
+  <rect x="40" y="404" width="250" height="80" rx="8" fill="#ffffff" stroke="#666666"/>
+  <text x="165" y="430" text-anchor="middle" font-weight="bold">server 1</text>
+  <text x="165" y="452" text-anchor="middle">control plane, etcd</text>
+  <text x="165" y="472" text-anchor="middle">Ceph OSD, local volumes</text>
+  <rect x="315" y="404" width="250" height="80" rx="8" fill="#ffffff" stroke="#666666"/>
+  <text x="440" y="430" text-anchor="middle" font-weight="bold">server 2</text>
+  <text x="440" y="452" text-anchor="middle">control plane, etcd</text>
+  <text x="440" y="472" text-anchor="middle">Ceph OSD, local volumes</text>
+  <rect x="590" y="404" width="250" height="80" rx="8" fill="#ffffff" stroke="#666666"/>
+  <text x="715" y="430" text-anchor="middle" font-weight="bold">server 3</text>
+  <text x="715" y="452" text-anchor="middle">control plane, etcd</text>
+  <text x="715" y="472" text-anchor="middle">Ceph OSD, local volumes</text>
+</svg>

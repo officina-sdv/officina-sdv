@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# No stage and no wave creates the namespace nowhere.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orphan
+  namespace: nowhere

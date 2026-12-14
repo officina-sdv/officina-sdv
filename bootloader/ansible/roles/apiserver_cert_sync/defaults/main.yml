@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Secret of the api.<zone> certificate issued by cert-manager.
+apiserver_cert_sync_namespace: officina-gateway
+apiserver_cert_sync_secret: api-tls

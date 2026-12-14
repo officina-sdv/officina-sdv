@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lab values every chart is rendered with by the chart and lock checks. They
+# are the values the deployer passes to the root application for the example
+# lab configuration (conformance/testdata/config/valid/lab.yaml). They hold no
+# secret: the signing key is a public key generated for these checks only.
+lab:
+  name: lab1
+  dnsZone: lab1.example.org
+  serverAddresses: [192.0.2.11, 192.0.2.12, 192.0.2.13]
+  # The lab CA certificate (public), a self-signed certificate made for these
+  # checks only; its key was not kept.
+  caCertificate: |
+    -----BEGIN CERTIFICATE-----
+    MIIBajCCARGgAwIBAgIBATAKBggqhkjOPQQDAjAdMRswGQYDVQQDExJDaGFydCBj
+    aGVjayBsYWIgQ0EwHhcNMjYwMTAxMDAwMDAwWhcNMzYwMTAxMDAwMDAwWjAdMRsw
+    GQYDVQQDExJDaGFydCBjaGVjayBsYWIgQ0EwWTATBgcqhkjOPQIBBggqhkjOPQMB
+    BwNCAAQT+l8m7qrllD+YklTLYEyCn0tlH91J5/RtzO8861m6HvZbfKmXb6//Yv/s
+    j9DiIBMyeR2z26i0YUV6mp/YVZeeo0IwQDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0T
+    AQH/BAUwAwEB/zAdBgNVHQ4EFgQUjrIsORwpNdV1kvQo0QpkNS9m7YIwCgYIKoZI
+    zj0EAwIDRwAwRAIgZao0VhT/2z8BuTEMfTfJhUvktwNBndY3MifCo9zDOuwCIA5G
+    /Xi9nJ2bIisYRH4XmI6nY+a4mbwVpe3XP/6QeSE0
+    -----END CERTIFICATE-----
+ingress:
+  address: 192.0.2.10
+git:
+  url: https://github.com/officina-sdv/officina-sdv.git
+  revision: 0123456789abcdef0123456789abcdef01234567
+platform:
+  # Public part of the platform signing key, rendered into the admission policy.
+  signingPublicKey: |
+    -----BEGIN PUBLIC KEY-----
+    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEWvtlmO2gWHxdPIZKPluY4LFQ4+L6
+    1u1EDbwS4jNM+a4icDzxP75CArfHl4WedF6NCHVF6xamwdAdLIWewe/eEA==
+    -----END PUBLIC KEY-----
+  # Lab mirror of every locked image: <mirror>/<upstream path>@<locked digest>.
+  mirror: harbor.lab1.example.org/officina-mirror
+# A placeholder pinned digest of the handshake image, so that the chart
+# check renders the handshake jobs, CronJob and workflow objects as a
+# released lab does (it is not an image that exists).
+handshake:
+  image:
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+administrator:
+  email: admin@example.org
+  name: Lab Administrator
+evidence:
+  retentionDays: 1095
+secrets:
+  maxAgeDays: 30
+# A lab without conformance, as in the example configuration. The chart check
+# renders every chart a second time with lab-values-conformance.yaml over
+# these values, as a test lab does.
+conformance:
+  enabled: false
+audit:
+  collectorClusterIP: 10.43.0.250
+# What the root application passes to every platform chart from its own
+# objectStore values. The root chart does not read it; it is here for the
+# platform charts that the checks also render on their own, which have no
+# default for the S3 store's ports.
+global:
+  objectStore:
+    port: 8080
+    gatewayPodPort: 8080

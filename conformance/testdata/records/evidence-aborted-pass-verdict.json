@@ -1,0 +1,69 @@
+{
+  "apiVersion": "evidence.officina-sdv.github.io/v1alpha1",
+  "header": {
+    "configHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "deployerDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "deployerImage": "ghcr.io/officina-sdv/officina-bootloader",
+    "endedAt": "2026-10-29T08:20:00Z",
+    "gitRevision": "0123456789abcdef0123456789abcdef01234567",
+    "labName": "lab1",
+    "profile": "minimum",
+    "target": "servers",
+    "operator": {
+      "declaredName": "jdoe",
+      "osUser": "officina",
+      "username": "jdoe",
+      "verified": false
+    },
+    "startedAt": "2026-10-29T08:00:00Z",
+    "uploadedLate": false
+  },
+  "kind": "InstallEvidenceRecord",
+  "manifest": {
+    "components": [
+      {
+        "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "kind": "chart",
+        "licence": "Apache-2.0",
+        "name": "cert-manager",
+        "version": "1.21.3"
+      },
+      {
+        "bootstrapException": false,
+        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "kind": "image",
+        "name": "officina-bootloader",
+        "signed": true,
+        "version": "0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    "deviations": [],
+    "running": []
+  },
+  "outcome": {
+    "exitCode": 1,
+    "reason": "stage 1 failed: the cluster nodes did not become ready",
+    "result": "aborted",
+    "stageReached": 1
+  },
+  "recordId": "01JBQ5X3Z9K8M2N4P6R7T0V1W2",
+  "smoke": {
+    "checks": [],
+    "verdict": "pass"
+  },
+  "timings": {
+    "firstPlanAt": "2026-10-29T07:30:00Z",
+    "stages": [
+      {
+        "endedAt": "2026-10-29T08:05:00Z",
+        "name": "stage0",
+        "startedAt": "2026-10-29T08:00:00Z"
+      },
+      {
+        "endedAt": "2026-10-29T08:20:00Z",
+        "name": "stage1",
+        "startedAt": "2026-10-29T08:05:00Z"
+      }
+    ]
+  }
+}

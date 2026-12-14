@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The Officina SDV Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rendered manifest whose environment names an image by a digest that the lock
+# does not record.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: events-controller
+  namespace: example
+spec:
+  selector:
+    matchLabels:
+      app: events-controller
+  template:
+    metadata:
+      labels:
+        app: events-controller
+    spec:
+      containers:
+        - name: controller
+          image: quay.io/example/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          env:
+            - name: ARGO_EVENTS_IMAGE
+              value: quay.io/argoproj/argo-events@sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
