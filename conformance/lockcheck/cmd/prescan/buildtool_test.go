@@ -21,19 +21,21 @@ const (
 // (trivy 0.75.0, database of 2026-12-15) reported for each build tool image
 // digest. A new build tool digest in the lock needs its scan recorded here.
 var recordedBuildToolScans = map[string][]string{
-	// moby/buildkit v0.34.1
-	"sha256:99368f3e46177c6405b9740e4461d91cee004128daeecca78d4ceac50ec1da5c": {
-		"CVE-2026-111497", "CVE-2026-123158", "CVE-2026-60002",
-	},
 	// moby/buildkit v0.35.2
 	"sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c": {},
 }
 
-// TestLockedBuildToolHasNoUncoveredCriticalFinding runs prescan on the
-// repository's lock and exceptions, with the recorded scan of the locked
-// build tool image: every critical finding of that image must be covered by an
-// unexpired exception for it.
-func TestLockedBuildToolHasNoUncoveredCriticalFinding(t *testing.T) {
+// TestRecordedScan20261215OfLockedBuildToolDigest proves that the lock and the
+// vulnerability exceptions list are consistent with the scan recorded on
+// 2026-12-15 for the locked build tool digest: every critical finding of that
+// recorded scan is covered by an exception for the build tool. A build tool
+// digest without a recorded scan fails.
+//
+// It is not a scan: it does not see findings published after the recorded
+// date. The image scan of the locked digests is the prescan command
+// (`make prescan`). When the build tool digest in the lock changes, its
+// recorded entry is replaced by the scan of the new digest.
+func TestRecordedScan20261215OfLockedBuildToolDigest(t *testing.T) {
 	var lock lockFile
 	if err := load(repoLock, "components-lock", &lock); err != nil {
 		t.Fatal(err)
