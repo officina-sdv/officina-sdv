@@ -28,7 +28,7 @@ This page is generated with `make bom`; do not edit it by hand. The licence appr
 | argocd-image | image | v3.5.6 | `sha256:8e5cc5bb008df8a09dba439462e58c94c55b7735888d3ebde0c25fc05e4e5335` | Apache-2.0 |  |
 | argocd-redis | image | 9.0.7-alpine | `sha256:2d04268dfa26ab31cfa3fdc538866e76438b2d00e41db41b8cb86d780ac5a416` | BSD-3-Clause |  |
 | aws-cli | image | 2.39.2 | `sha256:ed0f6b551cd77b6f34e240488739e4cb90b7534409d404a0c9a2be05c4690ca1` | Apache-2.0 |  |
-| buildkit | image | v0.34.1 | `sha256:99368f3e46177c6405b9740e4461d91cee004128daeecca78d4ceac50ec1da5c` | Apache-2.0 |  |
+| buildkit | image | v0.35.2 | `sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c` | Apache-2.0 |  |
 | ceph | image | v20.2.4 | `sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9` | LGPL-2.1-only OR LGPL-3.0-only | LGPL-2.1-only |
 | ceph-csi-operator | image | v1.1.0 | `sha256:c42c95c36fa257266571ff7542c3e350bb93b152f8865538c8929eb2e2dbe7c6` | Apache-2.0 |  |
 | ceph-s3-tests | toolchain | 7f793731f1b39eb4f465e960113d2363c311b964 | `` | MIT |  |
@@ -259,30 +259,30 @@ class `distribution-packages` covers.
 | aws-cli | sed | 4.8-7.amzn2023.0.2 | GPL-3.0-or-later |
 | aws-cli | tzdata | 2026e-1.amzn2023.0.1 | LicenseRef-Fedora-Public-Domain AND GPL-2.0-only WITH Classpath-exception-2.0 |
 | aws-cli | yum | 4.14.0-1.amzn2023.0.9 | GPL-2.0-or-later |
-| buildkit | alpine-baselayout | 3.7.2-r0 | GPL-2.0-only |
-| buildkit | alpine-baselayout-data | 3.7.2-r0 | GPL-2.0-only |
-| buildkit | apk-tools | 3.0.8-r0 | GPL-2.0-only |
-| buildkit | busybox | 1.37.0-r30 | GPL-2.0-only |
-| buildkit | busybox-binsh | 1.37.0-r30 | GPL-2.0-only |
+| buildkit | alpine-baselayout | 3.7.2-r1 | GPL-2.0-only |
+| buildkit | alpine-baselayout-data | 3.7.2-r1 | GPL-2.0-only |
+| buildkit | apk-tools | 3.0.9-r0 | GPL-2.0-only |
+| buildkit | busybox | 1.37.0-r31 | GPL-2.0-only |
+| buildkit | busybox-binsh | 1.37.0-r31 | GPL-2.0-only |
 | buildkit | fuse-common | 3.18.3-r0 | GPL-2.0-only AND LGPL-2.1-only |
 | buildkit | fuse3 | 3.18.3-r0 | GPL-2.0-only AND LGPL-2.1-only |
 | buildkit | fuse3-libs | 3.18.3-r0 | GPL-2.0-only AND LGPL-2.1-only |
-| buildkit | git | 2.52.0-r0 | GPL-2.0-only |
-| buildkit | git-init-template | 2.52.0-r0 | GPL-2.0-only |
-| buildkit | iptables | 1.8.11-r1 | GPL-2.0-or-later |
-| buildkit | libapk | 3.0.8-r0 | GPL-2.0-only |
+| buildkit | git | 2.54.1-r0 | GPL-2.0-only |
+| buildkit | git-init-template | 2.54.1-r0 | GPL-2.0-only |
+| buildkit | iptables | 1.8.13-r0 | GPL-2.0-or-later |
+| buildkit | libapk | 3.0.9-r0 | GPL-2.0-only |
 | buildkit | libidn2 | 2.3.8-r0 | GPL-2.0-or-later AND LGPL-3.0-or-later |
-| buildkit | libnftnl | 1.3.0-r0 | GPL-2.0-or-later |
-| buildkit | libunistring | 1.4.1-r0 | GPL-2.0-or-later AND LGPL-3.0-or-later |
-| buildkit | libxtables | 1.8.11-r1 | GPL-2.0-or-later |
-| buildkit | musl-utils | 1.2.5-r23 | MIT AND BSD-2-Clause AND GPL-2.0-or-later |
-| buildkit | scanelf | 1.3.8-r2 | GPL-2.0-only |
-| buildkit | setarch | 2.41.6-r1 | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND LicenseRef-1ccb5c3ceeb27ca8 |
-| buildkit | ssl_client | 1.37.0-r30 | GPL-2.0-only |
-| buildkit | util-linux-misc | 2.41.6-r1 | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND LicenseRef-1ccb5c3ceeb27ca8 |
-| buildkit | xz | 5.8.4-r0 | GPL-2.0-or-later AND 0BSD AND LicenseRef-1ccb5c3ceeb27ca8 AND LGPL-2.1-or-later |
-| buildkit | xz-libs | 5.8.4-r0 | GPL-2.0-or-later AND 0BSD AND LicenseRef-1ccb5c3ceeb27ca8 AND LGPL-2.1-or-later |
-| buildkit | zstd-libs | 1.5.7-r2 | BSD-3-Clause AND GPL-2.0-or-later |
+| buildkit | libnftnl | 1.3.1-r0 | GPL-2.0-or-later |
+| buildkit | libunistring | 1.4.2-r0 | GPL-2.0-or-later AND LGPL-3.0-or-later |
+| buildkit | libxtables | 1.8.13-r0 | GPL-2.0-or-later |
+| buildkit | musl-utils | 1.2.6-r3 | MIT AND BSD-2-Clause AND GPL-2.0-or-later |
+| buildkit | scanelf | 1.3.9-r1 | GPL-2.0-only |
+| buildkit | setarch | 2.42.3-r1 | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND LicenseRef-1ccb5c3ceeb27ca8 |
+| buildkit | ssl_client | 1.37.0-r31 | GPL-2.0-only |
+| buildkit | util-linux-misc | 2.42.3-r1 | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND LicenseRef-1ccb5c3ceeb27ca8 |
+| buildkit | xz | 5.8.5-r0 | GPL-2.0-or-later AND 0BSD AND LicenseRef-1ccb5c3ceeb27ca8 AND LGPL-2.1-or-later |
+| buildkit | xz-libs | 5.8.5-r0 | GPL-2.0-or-later AND 0BSD AND LicenseRef-1ccb5c3ceeb27ca8 AND LGPL-2.1-or-later |
+| buildkit | zstd-libs | 1.6.0-r1 | BSD-3-Clause AND GPL-2.0-or-later |
 | ceph | acl | 2.4.0-2.el9 | GPL-2.0-or-later |
 | ceph | alternatives | 1.24-2.el9 | GPL-2.0-only |
 | ceph | attr | 2.6.0-2.el9 | GPL-2.0-or-later |

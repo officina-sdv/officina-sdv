@@ -964,14 +964,14 @@ components:
     notes: CI tool for `make lint`, not shipped. Installed with pip --require-hashes from the requirements file, whose SHA-256 is the digest.
   - name: buildkit
     kind: image
-    version: v0.34.1
+    version: v0.35.2
     source: docker.io/moby/buildkit
     licence: Apache-2.0
     stage: deployer
-    digest: sha256:99368f3e46177c6405b9740e4461d91cee004128daeecca78d4ceac50ec1da5c
+    digest: sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
     sbom:
       path: charts/officina-sdv/sbom/buildkit.spdx.json
-      sha256: "9808366cd412546e68a77635042309e6f02611329f5de076c0f374b503e7f4ec"
+      sha256: "d06831b57d276228254c2a6b91d1a599a144da607466b9dd64b7d53a3c52222c"
   - name: oci-registry
     kind: image
     version: 3.1.2
