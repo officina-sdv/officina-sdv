@@ -35,6 +35,10 @@ var recordedBuildToolScans = map[string][]string{
 // date. The image scan of the locked digests is the prescan command
 // (`make prescan`). When the build tool digest in the lock changes, its
 // recorded entry is replaced by the scan of the new digest.
+//
+// The Go build image (golang) has no recorded scan in this test: its scan has
+// critical findings without an exception. The image scan of the locked
+// components (`make prescan`) is the only check that reports them.
 func TestRecordedScan20261215OfLockedBuildToolDigest(t *testing.T) {
 	var lock lockFile
 	if err := load(repoLock, "components-lock", &lock); err != nil {
