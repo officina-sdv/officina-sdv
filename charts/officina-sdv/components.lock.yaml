@@ -836,15 +836,15 @@ components:
       sha256: "c876b1cafc35113d53ca2e61a594f404fab1a7989db95bfaecab42f10bf38f6e"
   - name: golang
     kind: image
-    version: 1.27.3-trixie
+    version: 1.27.5-trixie
     source: docker.io/library/golang
     licence: BSD-3-Clause
     stage: deployer
     notes: Build stage of the project images only; not shipped.
-    digest: sha256:c65ecfe613b539ac74c62a4c3b2c27e8f8a6076384c8f27e8a3c0f3be17cc385
+    digest: sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
     sbom:
       path: charts/officina-sdv/sbom/golang.spdx.json
-      sha256: "2449300e085b979ca99915e7df13753a56955c55491e4c573882432de7cb629c"
+      sha256: "b340e3efb00978b65056fa3bdf6ff1adb096fbf5acd9561a8d8fee775a3be835"
   - name: go
     kind: toolchain
     version: 1.27.3
