@@ -6,7 +6,7 @@
 # Build reproducibly with BuildKit, SOURCE_DATE_EPOCH set to the commit time
 # and rewrite-timestamp=true; every base image is pinned by digest.
 
-FROM docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS build
+FROM docker.io/library/golang:1.27.5-alpine3.25@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS build
 ARG VCS_REVISION=""
 ENV CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local
 WORKDIR /src
