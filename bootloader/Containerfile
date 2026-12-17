@@ -29,12 +29,32 @@
 ARG DISTRIBUTION_SNAPSHOT=https://snapshot.debian.org/archive/debian/20261027T000000Z/
 ARG DISTRIBUTION_SECURITY_SNAPSHOT=https://snapshot.debian.org/archive/debian-security/20261027T000000Z/
 
-FROM docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS golang
+FROM docker.io/library/golang:1.27.5-alpine3.25@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS golang
 
-FROM golang AS build
+# The Go toolchain of the stage above on the Debian base of the runtime stage,
+# with Git and the CA certificates from the two pinned snapshots only. The
+# toolchain is statically linked, so the C library of either base does not
+# matter to it.
+FROM docker.io/library/debian:trixie-slim@sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4 AS build
+ARG DISTRIBUTION_SNAPSHOT
+ARG DISTRIBUTION_SECURITY_SNAPSHOT
+ENV DEBIAN_FRONTEND=noninteractive
+RUN --mount=type=bind,from=golang,source=/etc/ssl/certs/ca-certificates.crt,target=/run/build-ca.crt \
+    set -eu; \
+    rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*; \
+    { \
+      echo "deb [check-valid-until=no] ${DISTRIBUTION_SNAPSHOT} trixie main"; \
+      echo "deb [check-valid-until=no] ${DISTRIBUTION_SECURITY_SNAPSHOT} trixie-security main"; \
+    } > /etc/apt/sources.list.d/snapshot.list; \
+    ca=-oAcquire::https::CaInfo=/run/build-ca.crt; \
+    apt-get "$ca" update; \
+    apt-get "$ca" install -y --no-install-recommends git ca-certificates; \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=golang /usr/local/go /usr/local/go
+ENV PATH=/usr/local/go/bin:/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    GOPATH=/go CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local
 ARG VCS_REVISION=""
 ARG BINARY_SHA256=""
-ENV CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

@@ -32,13 +32,13 @@ case "$1" in
 esac
 `
 
-const gitLockYAML = lockYAML + `  - name: golang
+const gitLockYAML = lockYAML + `  - name: argocd-image
     kind: image
-    version: 1.27.3-trixie
-    source: docker.io/library/golang
+    version: v3.5.6
+    source: quay.io/argoproj/argocd
     digest: sha256:3333333333333333333333333333333333333333333333333333333333333333
-    licence: BSD-3-Clause
-    stage: deployer
+    licence: Apache-2.0
+    stage: stage3
 `
 
 // writeCA writes a lab CA certificate and key.
@@ -114,7 +114,8 @@ func (e *gitEnv) runs() []string {
 // lab-runner kind git-server runs the test-only Git server of a kind lab: a
 // container on the kind network at its fixed address, with a read-only root
 // filesystem, the workstation user, no capabilities and no new privileges,
-// from the locked golang image (which has git). The checkout's Git directory
+// from the locked Argo CD image (which has Git and the C library of the
+// workstation's lab-runner binary). The checkout's Git directory
 // and the server certificate are mounted read-only, and the lab-runner binary
 // serves them; no port is published on the workstation. The certificate is
 // for git.<zone>, server authentication only, from the lab CA. The command
@@ -166,7 +167,7 @@ func TestGitServerRunsReadOnlyFromTheLabCA(t *testing.T) {
 		"-v " + filepath.Join(state, "git") + ":/srv/tls:ro",
 		"-v " + e.runnerAt + ":/srv/lab-runner:ro",
 		"--entrypoint /srv/lab-runner",
-		"docker.io/library/golang@sha256:3333333333333333333333333333333333333333333333333333333333333333",
+		"quay.io/argoproj/argocd@sha256:3333333333333333333333333333333333333333333333333333333333333333",
 		"kind git-serve --root /srv --cert /srv/tls/tls.crt --key /srv/tls/tls.key --listen :443",
 	} {
 		if !strings.Contains(run, want) {
