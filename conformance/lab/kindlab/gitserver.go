@@ -27,7 +27,7 @@ import (
 const (
 	// GitRepository is the repository's name below the server's root.
 	GitRepository  = "officina-sdv.git"
-	gitImageEntry  = "golang" // the locked image that holds git
+	gitImageEntry  = "argocd-image" // the locked image that holds Git and the C library of the workstation's binary
 	gitRoot        = "/srv"
 	gitTLSDir      = "/srv/tls"
 	gitRunner      = "/srv/lab-runner"
